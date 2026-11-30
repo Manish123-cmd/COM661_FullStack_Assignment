@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ReviewCard } from '../../components/review-card/review-card';
+import { EmptyState } from '../../components/states/empty-state';
+import { ErrorState } from '../../components/states/error-state';
 import { ReviewService } from '../../services/review.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Review } from '../../models/recipe';
@@ -11,11 +13,12 @@ import { MyReview } from '../../models/review';
 // Every review the logged-in user has written (GET /user/reviews).
 @Component({
   selector: 'app-my-reviews',
-  imports: [RouterLink, ReviewCard],
+  imports: [RouterLink, ReviewCard, EmptyState, ErrorState],
   templateUrl: './my-reviews.html',
 })
 export class MyReviews {
   private reviewService = inject(ReviewService);
+  private destroyRef = inject(DestroyRef);
 
   items = signal<MyReview[]>([]);
   loading = signal(true);
@@ -29,9 +32,15 @@ export class MyReviews {
   );
 
   constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
     this.reviewService
       .getMyReviews()
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: response => {
           this.items.set(response.reviews);

@@ -1,13 +1,25 @@
 <h1 class="h3 mb-3">{{ editId === null ? 'Add a recipe' : 'Edit recipe' }}</h1>
 
 @if (loading()) {
-  <div class="text-center py-5">
-    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  <p class="visually-hidden" role="status">Loading recipe…</p>
+  <div class="col-lg-9 placeholder-glow" aria-hidden="true">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="card card-body mb-4">
+        <span class="placeholder col-3 mb-2"></span>
+        <span class="placeholder col-12 mb-2" style="height: 2.25rem;"></span>
+        <span class="placeholder col-12" style="height: 2.25rem;"></span>
+      </div>
+    }
   </div>
-} @else if (loadError()) {
-  <div class="alert alert-danger">
-    {{ loadError() }} <a routerLink="/recipes" class="alert-link">Back to recipes</a>
-  </div>
+} @else if (notFound()) {
+  <app-empty-state icon="🥄" title="Recipe not found"
+                   message="It may have been deleted, so there is nothing to edit.">
+    <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
+  </app-empty-state>
+} @else if (loadError(); as message) {
+  <app-error-state title="Couldn't load this recipe" [message]="message" (retry)="retryLoad()">
+    <a class="btn btn-sm btn-link" routerLink="/recipes">Back to recipes</a>
+  </app-error-state>
 } @else {
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="col-lg-9">
     <!-- Basic details -->
@@ -123,7 +135,7 @@
     </fieldset>
 
     @if (error()) {
-      <div class="alert alert-danger">{{ error() }}</div>
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
     }
 
     <div class="d-flex gap-2">

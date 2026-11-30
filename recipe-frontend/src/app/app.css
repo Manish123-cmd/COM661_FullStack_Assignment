@@ -1,0 +1,4 @@
+/* <main> receives focus from the skip link; don't draw an outline around the whole page. */
+#main-content:focus {
+  outline: none;
+}

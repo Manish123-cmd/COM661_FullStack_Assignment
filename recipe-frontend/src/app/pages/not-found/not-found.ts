@@ -1,15 +1,18 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { EmptyState } from '../../components/states/empty-state';
+
 @Component({
   selector: 'app-not-found',
-  imports: [RouterLink],
+  imports: [RouterLink, EmptyState],
   template: `
-    <div class="text-center py-5">
-      <h1 class="display-4">404</h1>
-      <p class="lead">Sorry, that page doesn't exist.</p>
-      <a routerLink="/recipes" class="btn btn-primary">Go to recipes</a>
-    </div>
+    <h1 class="visually-hidden">Page not found</h1>
+    <app-empty-state icon="🍳" title="404 – this page doesn't exist"
+                     message="The link may be broken, or the page may have moved.">
+      <a routerLink="/" class="btn btn-primary">Go to home</a>
+      <a routerLink="/recipes" class="btn btn-outline-primary">Browse recipes</a>
+    </app-empty-state>
   `,
 })
 export class NotFound {}

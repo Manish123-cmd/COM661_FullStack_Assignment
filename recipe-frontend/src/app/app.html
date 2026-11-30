@@ -1,51 +1,80 @@
-<nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+<a class="visually-hidden-focusable btn btn-light position-absolute top-0 start-0 m-2" style="z-index: 1100;"
+   href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
+
+<!-- Collapses into a hamburger below the lg breakpoint; toggled with a signal (no Bootstrap JS). -->
+<nav class="navbar navbar-expand-lg navbar-dark site-nav mb-4" aria-label="Main"
+     (keydown.escape)="closeMenu(true)">
   <div class="container">
-    <a class="navbar-brand" routerLink="/recipes">Recipe Finder</a>
-    <ul class="navbar-nav">
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/recipes" routerLinkActive="active">Recipes</a>
-      </li>
-      @if (auth.isLoggedIn()) {
+    <a class="navbar-brand fw-semibold" routerLink="/"><span aria-hidden="true">🍲</span> Recipe Finder</a>
+
+    <button #menuToggle type="button" class="navbar-toggler" aria-controls="main-nav"
+            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+    </button>
+
+    <div id="main-nav" class="collapse navbar-collapse" [class.show]="menuOpen()">
+      <ul class="navbar-nav me-auto">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/my-reviews" routerLinkActive="active">My reviews</a>
+          <a class="nav-link" routerLink="/recipes" routerLinkActive="active"
+             ariaCurrentWhenActive="page">Recipes</a>
         </li>
-      }
-      @if (auth.isAdmin()) {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/recipes/new" routerLinkActive="active">Add recipe</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/analytics" routerLinkActive="active">Analytics</a>
-        </li>
-      }
-    </ul>
-    <ul class="navbar-nav ms-auto align-items-center">
-      @if (auth.currentUser(); as user) {
-        <li class="nav-item">
-          <span class="navbar-text me-3">
-            Hi, {{ user.username }}
-            @if (auth.isAdmin()) {
-              <span class="badge text-bg-warning ms-1">Admin</span>
-            }
-          </span>
-        </li>
-        <li class="nav-item">
-          <button type="button" class="btn btn-sm btn-outline-light" (click)="auth.logout()">
-            Logout
-          </button>
-        </li>
-      } @else {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/register" routerLinkActive="active">Register</a>
-        </li>
-      }
-    </ul>
+        @if (auth.isLoggedIn()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/my-reviews" routerLinkActive="active"
+               ariaCurrentWhenActive="page">My reviews</a>
+          </li>
+        }
+        @if (auth.isAdmin()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/recipes/new" routerLinkActive="active"
+               ariaCurrentWhenActive="page">Add recipe</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/analytics" routerLinkActive="active"
+               ariaCurrentWhenActive="page">Analytics</a>
+          </li>
+        }
+      </ul>
+      <ul class="navbar-nav align-items-lg-center gap-lg-2 pb-2 pb-lg-0">
+        @if (auth.currentUser(); as user) {
+          <li class="nav-item">
+            <span class="navbar-text d-inline-block py-2 py-lg-0">
+              Hi, {{ user.username }}
+              @if (auth.isAdmin()) {
+                <span class="badge text-bg-warning ms-1">Admin</span>
+              }
+            </span>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="btn btn-sm btn-outline-light" (click)="logout()">
+              Log out
+            </button>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active"
+               ariaCurrentWhenActive="page">Log in</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/register" routerLinkActive="active"
+               ariaCurrentWhenActive="page">Register</a>
+          </li>
+        }
+      </ul>
+    </div>
   </div>
 </nav>
 
-<main class="container pb-5">
+<main id="main-content" tabindex="-1" class="container pb-5 flex-grow-1">
   <router-outlet />
 </main>
+
+<footer class="site-footer py-4 mt-auto">
+  <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small">
+    <span>© {{ year }} Recipe Finder</span>
+    <span>Recipes and reviews from the Food.com dataset.</span>
+  </div>
+</footer>
+
+<app-toasts />

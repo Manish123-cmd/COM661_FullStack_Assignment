@@ -1,1 +1,210 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles. Bootstrap is loaded before this file (see angular.json),
+   so the variables and rules below override it. */
+
+/* ---------- Theme ----------
+   Warm, food-friendly palette. Contrast checked against WCAG AA:
+   primary on white 5.9:1, primary links on page bg 5.7:1, body text 15:1,
+   muted text 6.3:1, stars 5:1, tag chips 8:1. */
+:root {
+  --rf-primary: #b23c17;          /* terracotta */
+  --rf-primary-rgb: 178, 60, 23;
+  --rf-primary-hover: #8f2f12;
+  --rf-primary-active: #7a2810;
+  --rf-primary-subtle: #fbe9dd;
+  --rf-primary-subtle-hover: #f6d6c3;
+  --rf-primary-text: #7a2e14;     /* text on --rf-primary-subtle */
+  --rf-bg: #fffaf5;               /* warm off-white page */
+  --rf-surface: #ffffff;
+  --rf-text: #2b2118;
+  --rf-muted: #6b5a4e;
+  --rf-border: #eaded4;
+  --rf-star: #b45309;
+  --rf-nav: #3d2b1f;              /* navbar and footer */
+  --rf-nav-text: #d9cfc7;
+  --rf-focus: #1d6fb8;            /* focus outline, distinct from the brand colour */
+
+  /* Bootstrap overrides */
+  --bs-primary: var(--rf-primary);
+  --bs-primary-rgb: var(--rf-primary-rgb);
+  --bs-primary-text-emphasis: var(--rf-primary-text);
+  --bs-primary-bg-subtle: var(--rf-primary-subtle);
+  --bs-primary-border-subtle: #f0c4ad;
+  --bs-link-color: var(--rf-primary);
+  --bs-link-color-rgb: var(--rf-primary-rgb);
+  --bs-link-hover-color: var(--rf-primary-hover);
+  --bs-link-hover-color-rgb: 143, 47, 18;
+  --bs-body-bg: var(--rf-bg);
+  --bs-body-color: var(--rf-text);
+  --bs-secondary-color: var(--rf-muted);   /* .text-muted, .form-text */
+  --bs-border-color: var(--rf-border);
+  --bs-light-rgb: 248, 240, 233;           /* .bg-light becomes a warm cream */
+  --bs-focus-ring-color: rgba(var(--rf-primary-rgb), 0.25);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--rf-primary);
+  --bs-btn-border-color: var(--rf-primary);
+  --bs-btn-hover-bg: var(--rf-primary-hover);
+  --bs-btn-hover-border-color: var(--rf-primary-hover);
+  --bs-btn-active-bg: var(--rf-primary-active);
+  --bs-btn-active-border-color: var(--rf-primary-active);
+  --bs-btn-disabled-bg: var(--rf-primary);
+  --bs-btn-disabled-border-color: var(--rf-primary);
+  --bs-btn-focus-shadow-rgb: var(--rf-primary-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--rf-primary);
+  --bs-btn-border-color: var(--rf-primary);
+  --bs-btn-hover-bg: var(--rf-primary);
+  --bs-btn-hover-border-color: var(--rf-primary);
+  --bs-btn-active-bg: var(--rf-primary-active);
+  --bs-btn-active-border-color: var(--rf-primary-active);
+  --bs-btn-disabled-color: var(--rf-primary);
+  --bs-btn-disabled-border-color: var(--rf-primary);
+  --bs-btn-focus-shadow-rgb: var(--rf-primary-rgb);
+}
+
+.pagination {
+  --bs-pagination-color: var(--rf-primary);
+  --bs-pagination-hover-color: var(--rf-primary-hover);
+  --bs-pagination-focus-color: var(--rf-primary-hover);
+  --bs-pagination-active-bg: var(--rf-primary);
+  --bs-pagination-active-border-color: var(--rf-primary);
+}
+
+.progress {
+  --bs-progress-bar-bg: var(--rf-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #d98a6c;
+  box-shadow: 0 0 0 0.25rem rgba(var(--rf-primary-rgb), 0.2);
+}
+
+.card {
+  --bs-card-border-color: var(--rf-border);
+}
+
+/* ---------- Layout: footer stays at the bottom on short pages ---------- */
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---------- Visible focus for keyboard users ----------
+   Bootstrap replaces the outline with a faint glow on .btn and form controls;
+   put a clear outline back for keyboard focus (not for mouse clicks). */
+:focus-visible,
+.btn:focus-visible,
+.page-link:focus-visible,
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+.navbar-toggler:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 3px solid var(--rf-focus);
+  outline-offset: 2px;
+}
+
+/* On the dark navbar/footer a light outline is easier to see. */
+.site-nav :focus-visible,
+.site-footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Navbar and footer ---------- */
+.site-nav {
+  background-color: var(--rf-nav);
+  --bs-navbar-color: rgba(255, 255, 255, 0.8);
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-active-color: #ffffff;
+}
+
+.site-footer {
+  background-color: var(--rf-nav);
+  color: var(--rf-nav-text);
+}
+
+.site-footer a {
+  color: #ffffff;
+}
+
+/* ---------- Reusable bits ---------- */
+
+/* Review comments keep the line breaks decoded from "<br/>". */
+.review-comment {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Tag "chips". position/z-index keeps them clickable above a card's stretched link. */
+.tag-chip {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background-color: var(--rf-primary-subtle);
+  color: var(--rf-primary-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.tag-chip:hover {
+  background-color: var(--rf-primary-subtle-hover);
+  color: var(--rf-primary-text);
+  text-decoration: underline;
+}
+
+.text-star {
+  color: var(--rf-star);
+}
+
+/* Recipe cards: lift on hover / keyboard focus, equal heights via .h-100. */
+.recipe-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.recipe-card:hover,
+.recipe-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1.25rem rgba(61, 43, 31, 0.12);
+}
+
+.recipe-card-title {
+  /* Long names: at most 2 lines so cards in a row line up. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.time-badge {
+  background-color: var(--rf-surface);
+  color: var(--rf-text);
+  border: 1px solid var(--rf-border);
+  font-weight: 500;
+}
+
+/* Home page hero */
+.hero {
+  background: linear-gradient(135deg, var(--rf-primary-subtle) 0%, #fff3e3 100%);
+  border-radius: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-card {
+    transition: none;
+  }
+
+  .recipe-card:hover,
+  .recipe-card:focus-within {
+    transform: none;
+  }
+}

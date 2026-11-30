@@ -3,14 +3,14 @@
     <h1 class="h3 mb-3">Create an account</h1>
 
     @if (registered(); as username) {
-      <div class="alert alert-success">
+      <div class="alert alert-success" role="status">
         Account <strong>{{ username }}</strong> was created.
         <a routerLink="/login" class="alert-link">Log in</a> to continue.
       </div>
     }
 
     @if (error()) {
-      <div class="alert alert-danger">{{ error() }}</div>
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
     }
 
     <!-- Sent to POST /auth/register -->

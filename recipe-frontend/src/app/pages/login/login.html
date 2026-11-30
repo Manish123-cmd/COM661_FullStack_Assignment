@@ -3,7 +3,7 @@
     <h1 class="h3 mb-3">Log in</h1>
 
     @if (error()) {
-      <div class="alert alert-danger">{{ error() }}</div>
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
     }
 
     <!-- Sent to POST /auth/login -->

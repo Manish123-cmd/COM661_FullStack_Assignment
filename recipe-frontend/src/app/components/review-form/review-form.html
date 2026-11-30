@@ -1,16 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <div class="mb-3">
     <div class="form-label" [id]="id + '-rating'">Rating</div>
-    <div role="radiogroup" [attr.aria-labelledby]="id + '-rating'">
-      @for (n of ratings; track n) {
-        <button type="button" role="radio"
-                class="btn btn-link p-0 me-1 fs-4 lh-1 text-warning text-decoration-none"
-                [attr.aria-checked]="form.controls.rating.value === n"
-                [attr.aria-label]="n === 1 ? '1 star' : n + ' stars'"
-                [disabled]="saving()"
-                (click)="setRating(n)">{{ n <= form.controls.rating.value ? '★' : '☆' }}</button>
-      }
-    </div>
+    <app-star-rating interactive size="lg" formControlName="rating" [labelledBy]="id + '-rating'" />
     @if (invalid('rating')) {
       <div class="invalid-feedback d-block">Choose a rating from 1 to 5 stars.</div>
     }
@@ -19,9 +10,10 @@
   <div class="mb-3">
     <label [attr.for]="id + '-comment'" class="form-label">Comment</label>
     <textarea [id]="id + '-comment'" formControlName="comment" rows="3" class="form-control"
-              [class.is-invalid]="invalid('comment')"></textarea>
+              [class.is-invalid]="invalid('comment')"
+              [attr.aria-describedby]="invalid('comment') ? id + '-comment-error' : null"></textarea>
     @if (invalid('comment')) {
-      <div class="invalid-feedback">Please write a comment.</div>
+      <div class="invalid-feedback" [id]="id + '-comment-error'">Please write a comment.</div>
     }
   </div>
 

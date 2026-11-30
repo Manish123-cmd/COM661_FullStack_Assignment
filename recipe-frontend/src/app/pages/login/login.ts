@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { apiErrorMessage } from '../../services/api-error';
 
 @Component({
@@ -16,6 +17,7 @@ export class Login {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private toast = inject(ToastService);
 
   form = this.fb.nonNullable.group({
     username: ['', Validators.required],
@@ -45,7 +47,10 @@ export class Login {
       .login({ username: username.trim(), password })
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl(this.returnUrl()),
+        next: response => {
+          this.toast.success(`Welcome back, ${response.username}!`);
+          this.router.navigateByUrl(this.returnUrl());
+        },
         error: err => {
           this.error.set(apiErrorMessage(err));
           this.form.controls.password.reset();

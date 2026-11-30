@@ -1,0 +1,59 @@
+<!-- Hero -->
+<section class="hero p-4 p-md-5 mb-5" aria-labelledby="hero-title">
+  <div class="col-lg-8 px-0">
+    <h1 id="hero-title" class="display-6 fw-bold mb-2">Find your next favourite recipe</h1>
+    <p class="lead mb-4">Search over a hundred home-cooked recipes by what's already in your kitchen.</p>
+
+    <form class="mb-3" role="search" (ngSubmit)="search()">
+      <label for="home-ingredient" class="form-label fw-semibold">Search by ingredient</label>
+      <div class="input-group input-group-lg">
+        <input id="home-ingredient" name="ingredient" type="search" class="form-control"
+               placeholder="e.g. chicken" [(ngModel)]="ingredient">
+        <button type="submit" class="btn btn-primary px-4">Search</button>
+      </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2" aria-label="Shortcuts" role="group">
+      <a class="btn btn-outline-primary" routerLink="/recipes" [queryParams]="{ max_minutes: 30 }">
+        <span aria-hidden="true">⏱</span> Quick: under 30 min
+      </a>
+      <a class="btn btn-outline-primary" routerLink="/" fragment="top-rated">
+        <span aria-hidden="true">★</span> Top rated
+      </a>
+      <a class="btn btn-link" routerLink="/recipes">Browse all recipes →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Top rated -->
+<section id="top-rated" aria-labelledby="top-rated-title" class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+    <h2 id="top-rated-title" class="h4 mb-0">Top rated</h2>
+    <a routerLink="/recipes">See all recipes</a>
+  </div>
+
+  @if (loading()) {
+    <p class="visually-hidden" role="status">Loading top rated recipes…</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      @for (i of skeletons; track i) {
+        <div class="col"><app-recipe-card-skeleton /></div>
+      }
+    </div>
+  } @else if (error(); as message) {
+    <app-error-state title="Couldn't load top rated recipes" [message]="message"
+                     (retry)="loadTopRated()" />
+  } @else if (topRated().length === 0) {
+    <app-empty-state icon="⭐" title="No ratings yet"
+                     message="Once people start reviewing recipes, the best ones will show up here.">
+      <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
+    </app-empty-state>
+  } @else {
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      @for (recipe of topRated(); track recipe.recipe_id) {
+        <div class="col">
+          <app-recipe-card [recipe]="recipe" [headingLevel]="3" />
+        </div>
+      }
+    </div>
+  }
+</section>

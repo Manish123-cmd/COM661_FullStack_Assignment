@@ -1,20 +1,28 @@
 <h1 class="h3 mb-3">My reviews</h1>
 
-@if (loading()) {
-  <div class="text-center py-5">
-    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
-  </div>
-} @else if (error()) {
-  <div class="alert alert-danger">{{ error() }}</div>
-} @else {
-  @if (items().length > 0) {
-    <p class="text-muted">
-      {{ items().length }} {{ items().length === 1 ? 'review' : 'reviews' }}
-    </p>
-  }
+<div class="row">
+  <div class="col-lg-8">
+    @if (loading()) {
+      <p class="visually-hidden" role="status">Loading your reviews…</p>
+      @for (i of [1, 2, 3]; track i) {
+        <div class="card mb-3" aria-hidden="true">
+          <div class="card-body placeholder-glow">
+            <span class="placeholder col-6 mb-2"></span>
+            <span class="placeholder col-3 d-block mb-3"></span>
+            <span class="placeholder col-12"></span>
+            <span class="placeholder col-8"></span>
+          </div>
+        </div>
+      }
+    } @else if (error(); as message) {
+      <app-error-state title="Couldn't load your reviews" [message]="message" (retry)="load()" />
+    } @else {
+      @if (items().length > 0) {
+        <p class="text-muted">
+          {{ items().length }} {{ items().length === 1 ? 'review' : 'reviews' }}
+        </p>
+      }
 
-  <div class="row">
-    <div class="col-lg-8">
       @for (item of sortedItems(); track item.review.review_id) {
         <app-review-card [recipeId]="item.recipe_id" [review]="item.review" [showAuthor]="false"
                          (updated)="onReviewUpdated($event)" (deleted)="onReviewDeleted($event)">
@@ -23,11 +31,11 @@
           </h2>
         </app-review-card>
       } @empty {
-        <div class="alert alert-info">
-          You haven't written any reviews yet.
-          <a routerLink="/recipes" class="alert-link">Browse recipes</a> to find one to review.
-        </div>
+        <app-empty-state icon="📝" title="You haven't written any reviews yet"
+                         message="Find a recipe you've cooked and tell others how it turned out.">
+          <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
+        </app-empty-state>
       }
-    </div>
+    }
   </div>
-}
+</div>

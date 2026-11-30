@@ -1,25 +1,48 @@
 <button type="button" class="btn btn-link px-0 mb-3" (click)="back()">← Back to recipes</button>
 
 @if (loading()) {
-  <div class="text-center py-5">
-    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  <!-- Skeleton in the shape of the page -->
+  <p class="visually-hidden" role="status">Loading recipe…</p>
+  <div class="placeholder-glow" aria-hidden="true">
+    <span class="placeholder col-8 col-md-6 placeholder-lg mb-3" style="height: 2rem;"></span>
+    <div class="mb-4"><span class="placeholder col-5 col-md-3"></span></div>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <span class="placeholder col-12 mb-2"></span>
+        }
+      </div>
+      <div class="col-lg-8">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <span class="placeholder col-12 mb-2" style="height: 3rem;"></span>
+        }
+      </div>
+    </div>
   </div>
 } @else if (notFound()) {
-  <div class="alert alert-warning">
-    That recipe doesn't exist. <a routerLink="/recipes">Browse all recipes</a>.
-  </div>
-} @else if (error()) {
-  <div class="alert alert-danger">{{ error() }}</div>
+  <app-empty-state icon="🥄" title="Recipe not found"
+                   message="It may have been deleted, or the link is wrong.">
+    <a class="btn btn-primary" routerLink="/recipes">Browse all recipes</a>
+  </app-empty-state>
+} @else if (error(); as message) {
+  <app-error-state title="Couldn't load this recipe" [message]="message" (retry)="retry()" />
 } @else if (recipe(); as r) {
   <h1 class="h2 text-capitalize">{{ r.name }}</h1>
-  <p class="text-muted">
-    {{ r.minutes }} minutes ·
-    @if (avgRating(); as avg) {
-      ★ {{ avg | number: '1.1-1' }} from {{ r.reviews.length }} reviews
-    } @else {
-      No ratings yet
-    }
-  </p>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <span class="badge time-badge fs-6"><span aria-hidden="true">⏱</span> {{ time() }}</span>
+    <span class="text-muted">{{ r.ingredients.length }} ingredients · {{ r.steps.length }} steps</span>
+    <span class="d-inline-flex align-items-center gap-2">
+      @if (avgRating(); as avg) {
+        <app-star-rating [rating]="avg" />
+        <span class="d-inline-flex gap-1">
+          <span class="fw-semibold">{{ avg | number: '1.1-1' }}</span>
+          <span class="text-muted">from {{ r.reviews.length }} {{ r.reviews.length === 1 ? 'review' : 'reviews' }}</span>
+        </span>
+      } @else {
+        <span class="text-muted">No ratings yet</span>
+      }
+    </span>
+  </div>
 
   @if (auth.isAdmin()) {
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -44,16 +67,23 @@
       }
     </div>
     @if (deleteError()) {
-      <div class="alert alert-danger py-2">{{ deleteError() }}</div>
+      <div class="alert alert-danger py-2" role="alert">{{ deleteError() }}</div>
     }
   }
 
-  <div class="mb-4">
-    @for (tag of r.tags; track tag) {
-      <a class="badge text-bg-light border text-decoration-none me-1 mb-1"
-         [routerLink]="['/recipes']" [queryParams]="{ tag: tag }">{{ tag }}</a>
-    }
-  </div>
+  @if (r.tags.length > 0) {
+    <div class="d-flex flex-wrap align-items-center gap-1 mb-4" id="recipe-tags">
+      @for (tag of visibleTags(); track tag) {
+        <a class="tag-chip" [routerLink]="['/recipes']" [queryParams]="{ tag: tag }">{{ tagLabel(tag) }}</a>
+      }
+      @if (hiddenTagCount() > 0) {
+        <button type="button" class="btn btn-link btn-sm py-0" aria-controls="recipe-tags"
+                [attr.aria-expanded]="showAllTags()" (click)="showAllTags.set(!showAllTags())">
+          {{ showAllTags() ? 'Show fewer tags' : 'Show all (' + hiddenTagCount() + ' more)' }}
+        </button>
+      }
+    </div>
+  }
 
   <div class="row g-4">
     <div class="col-lg-4">
@@ -91,22 +121,25 @@
         <div class="card card-body bg-light mb-4">
           <h3 class="h6">Write a review</h3>
           @if (postError()) {
-            <div class="alert alert-danger py-2">{{ postError() }}</div>
+            <div class="alert alert-danger py-2" role="alert">{{ postError() }}</div>
           }
           <app-review-form #addForm submitLabel="Post review" [saving]="posting()"
                            (submitted)="addReview($event)" />
         </div>
       } @else {
-        <p class="mb-4">
-          <a routerLink="/login" [queryParams]="{ returnUrl: currentUrl() }">Log in to write a review</a>
-        </p>
+        <div class="card card-body bg-light mb-4 d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+          <span class="flex-grow-1">Tried this recipe? Share how it went.</span>
+          <a class="btn btn-outline-primary btn-sm" routerLink="/login"
+             [queryParams]="{ returnUrl: currentUrl() }">Log in to write a review</a>
+        </div>
       }
 
       @for (review of sortedReviews(); track review.review_id) {
         <app-review-card [recipeId]="r.recipe_id" [review]="review"
                          (updated)="onReviewUpdated($event)" (deleted)="onReviewDeleted($event)" />
       } @empty {
-        <p class="text-muted">No reviews yet.</p>
+        <app-empty-state icon="💬" title="No reviews yet"
+                         message="Be the first to tell others what you thought of this recipe." />
       }
     </div>
   </div>

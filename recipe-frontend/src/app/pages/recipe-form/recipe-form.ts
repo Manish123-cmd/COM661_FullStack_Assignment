@@ -14,8 +14,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, finalize, map, of, switchMap } from 'rxjs';
 
+import { EmptyState } from '../../components/states/empty-state';
+import { ErrorState } from '../../components/states/error-state';
 import { AdminService } from '../../services/admin.service';
 import { RecipeService } from '../../services/recipe.service';
+import { ToastService } from '../../services/toast.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Nutrition, Recipe } from '../../models/recipe';
 import { RecipeInput } from '../../models/admin';
@@ -43,7 +46,7 @@ const notBlank = Validators.pattern(/\S/);
 //   admin/recipes/:id/edit   -> PUT  /admin/recipes/:id (prefilled from GET /guest/recipes/:id)
 @Component({
   selector: 'app-recipe-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, EmptyState, ErrorState],
   templateUrl: './recipe-form.html',
 })
 export class RecipeForm {
@@ -53,6 +56,7 @@ export class RecipeForm {
   private destroyRef = inject(DestroyRef);
   private recipeService = inject(RecipeService);
   private adminService = inject(AdminService);
+  private toast = inject(ToastService);
 
   readonly nutritionFields = NUTRITION_FIELDS;
 
@@ -61,6 +65,7 @@ export class RecipeForm {
 
   loading = signal(false);
   loadError = signal<string | null>(null);
+  notFound = signal(false);
   saving = signal(false);
   error = signal<string | null>(null);
 
@@ -153,7 +158,10 @@ export class RecipeForm {
     this.saving.set(true);
     this.error.set(null);
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: recipeId => this.router.navigate(['/recipes', recipeId]),
+      next: recipeId => {
+        this.toast.success(editId === null ? 'Recipe created.' : 'Recipe saved.');
+        this.router.navigate(['/recipes', recipeId]);
+      },
       error: err => this.error.set(apiErrorMessage(err)),
     });
   }
@@ -184,9 +192,17 @@ export class RecipeForm {
       });
   }
 
+  retryLoad(): void {
+    if (this.editId !== null) {
+      this.loadRecipe(this.editId);
+    }
+  }
+
   private loadRecipe(recipeId: number): void {
+    this.loadError.set(null);
+    this.notFound.set(false);
     if (!Number.isInteger(recipeId) || recipeId < 1) {
-      this.loadError.set('Recipe not found.');
+      this.notFound.set(true);
       return;
     }
     this.loading.set(true);
@@ -198,12 +214,13 @@ export class RecipeForm {
       )
       .subscribe({
         next: recipe => this.fillForm(recipe),
-        error: err =>
-          this.loadError.set(
-            err instanceof HttpErrorResponse && err.status === 404
-              ? 'Recipe not found.'
-              : apiErrorMessage(err),
-          ),
+        error: err => {
+          if (err instanceof HttpErrorResponse && err.status === 404) {
+            this.notFound.set(true);
+          } else {
+            this.loadError.set(apiErrorMessage(err));
+          }
+        },
       });
   }
 

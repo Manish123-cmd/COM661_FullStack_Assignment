@@ -1,0 +1,21 @@
+@if (interactive()) {
+  <div class="star-input" [class]="'star-' + size()" role="radiogroup"
+       [attr.aria-labelledby]="labelledBy()"
+       (keydown)="onKeydown($event)" (focusout)="onFocusOut($event)" (mouseleave)="hover.set(0)">
+    @for (n of stars; track n) {
+      <button #star type="button" role="radio" class="star-btn"
+              [attr.aria-checked]="value() === n"
+              [attr.aria-label]="n === 1 ? '1 star' : n + ' stars'"
+              [tabIndex]="tabIndexFor(n)"
+              [disabled]="disabled()"
+              (click)="select(n)" (mouseenter)="hover.set(n)">
+        <span aria-hidden="true">{{ n <= shown() ? '★' : '☆' }}</span>
+      </button>
+    }
+  </div>
+} @else {
+  <span class="star-display" [class]="'star-' + size()" role="img" [attr.aria-label]="displayLabel()">
+    <span class="star-track" aria-hidden="true">☆☆☆☆☆<span class="star-fill"
+          [style.width.%]="fillPercent()">★★★★★</span></span>
+  </span>
+}

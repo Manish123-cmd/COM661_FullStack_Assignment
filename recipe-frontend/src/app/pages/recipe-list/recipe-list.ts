@@ -2,16 +2,19 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { Subject, catchError, combineLatest, of, startWith, switchMap, tap } from 'rxjs';
 
+import { RecipeCard } from '../../components/recipe-card/recipe-card';
+import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
+import { EmptyState } from '../../components/states/empty-state';
+import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
 import { apiErrorMessage } from '../../services/api-error';
-import { Recipe, averageRating } from '../../models/recipe';
+import { Recipe } from '../../models/recipe';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, DecimalPipe],
+  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -38,12 +41,17 @@ export class RecipeList {
   tag = '';
   maxMinutes: number | null = null;
 
+  readonly skeletons = Array.from({ length: 6 }, (_, i) => i);
+
+  // "Try again" after an error re-runs the current search.
+  private reload$ = new Subject<void>();
+
   constructor() {
     // The URL query string is the single source of truth for filters and page,
     // so searches can be bookmarked and survive a page refresh.
-    this.route.queryParamMap
+    combineLatest([this.route.queryParamMap, this.reload$.pipe(startWith(undefined))])
       .pipe(
-        tap(params => {
+        tap(([params]) => {
           this.ingredient = params.get('ingredient') ?? '';
           this.tag = params.get('tag') ?? '';
           const max = params.get('max_minutes');
@@ -95,13 +103,12 @@ export class RecipeList {
     });
   }
 
-  clearFilters(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+  retry(): void {
+    this.reload$.next();
   }
 
-  filterByTag(tag: string): void {
-    this.tag = tag;
-    this.search();
+  clearFilters(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
   }
 
   goToPage(page: number): void {
@@ -130,9 +137,5 @@ export class RecipeList {
 
   hasFilters(): boolean {
     return !!(this.ingredient || this.tag || this.maxMinutes !== null);
-  }
-
-  rating(recipe: Recipe): number | null {
-    return averageRating(recipe.reviews);
   }
 }

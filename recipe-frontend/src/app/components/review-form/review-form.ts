@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { StarRating } from '../star-rating/star-rating';
 import { ReviewInput } from '../../models/review';
 
 // Gives each form on the page its own element ids (several can be open at once).
@@ -9,7 +10,7 @@ let nextId = 0;
 // Rating (1-5 stars) + comment form, used both to add and to edit a review.
 @Component({
   selector: 'app-review-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, StarRating],
   templateUrl: './review-form.html',
 })
 export class ReviewForm implements OnInit {
@@ -25,7 +26,6 @@ export class ReviewForm implements OnInit {
   cancelled = output<void>();
 
   readonly id = `review-form-${nextId++}`;
-  readonly ratings = [1, 2, 3, 4, 5];
 
   form = this.fb.nonNullable.group({
     // 0 means "no stars chosen yet".
@@ -39,12 +39,6 @@ export class ReviewForm implements OnInit {
     if (initial) {
       this.form.setValue({ rating: initial.rating, comment: initial.comment });
     }
-  }
-
-  setRating(rating: number): void {
-    const control = this.form.controls.rating;
-    control.setValue(rating);
-    control.markAsTouched();
   }
 
   invalid(name: 'rating' | 'comment'): boolean {

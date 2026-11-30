@@ -3,7 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { Title } from '@angular/platform-browser';
+import { Subject, catchError, combineLatest, finalize, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { ReviewCard } from '../../components/review-card/review-card';
 import { ReviewForm } from '../../components/review-form/review-form';
@@ -14,10 +15,16 @@ import { ReviewService } from '../../services/review.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe, Review, averageRating } from '../../models/recipe';
 import { ReviewInput } from '../../models/review';
+import { formatMinutes, titleCase } from '../../utils/text';
+import { StarRating } from '../../components/star-rating/star-rating';
+import { EmptyState } from '../../components/states/empty-state';
+import { ErrorState } from '../../components/states/error-state';
+import { ToastService } from '../../services/toast.service';
+import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 
 @Component({
   selector: 'app-recipe-detail',
-  imports: [RouterLink, DecimalPipe, ReviewCard, ReviewForm],
+  imports: [RouterLink, DecimalPipe, ReviewCard, ReviewForm, StarRating, EmptyState, ErrorState],
   templateUrl: './recipe-detail.html',
 })
 export class RecipeDetail {
@@ -27,6 +34,8 @@ export class RecipeDetail {
   private reviewService = inject(ReviewService);
   private adminService = inject(AdminService);
   private location = inject(Location);
+  private title = inject(Title);
+  private toast = inject(ToastService);
   protected auth = inject(AuthService);
 
   recipe = signal<Recipe | null>(null);
@@ -45,6 +54,14 @@ export class RecipeDetail {
   deleteError = signal<string | null>(null);
 
   avgRating = computed(() => averageRating(this.recipe()?.reviews));
+  time = computed(() => formatMinutes(this.recipe()?.minutes ?? 0));
+
+  // Tags: meaningful ones by default, every tag after "Show all".
+  showAllTags = signal(false);
+  private meaningful = computed(() => meaningfulTags(this.recipe()?.tags));
+  visibleTags = computed(() => (this.showAllTags() ? (this.recipe()?.tags ?? []) : this.meaningful()));
+  hiddenTagCount = computed(() => (this.recipe()?.tags.length ?? 0) - this.meaningful().length);
+  readonly tagLabel = tagLabel;
 
   // Newest reviews first (handles both ISO and HTTP-style date strings).
   sortedReviews = computed(() =>
@@ -70,9 +87,13 @@ export class RecipeDetail {
     ];
   });
 
+  // "Try again" after a load error.
+  private reload$ = new Subject<void>();
+
   constructor() {
-    this.route.paramMap
+    combineLatest([this.route.paramMap, this.reload$.pipe(startWith(undefined))])
       .pipe(
+        map(([params]) => params),
         tap(() => {
           this.loading.set(true);
           this.error.set(null);
@@ -80,6 +101,7 @@ export class RecipeDetail {
           this.confirmingDelete.set(false);
           this.deleteError.set(null);
           this.postError.set(null);
+          this.showAllTags.set(false);
         }),
         switchMap(params => {
           const id = Number(params.get('id'));
@@ -103,11 +125,25 @@ export class RecipeDetail {
       .subscribe(recipe => {
         this.recipe.set(recipe);
         this.loading.set(false);
+        if (recipe) {
+          // Browser tab shows the recipe name instead of the generic route title.
+          this.title.setTitle(titleCase(recipe.name));
+        }
       });
   }
 
+  // Go back within the app; if the page was opened directly (no earlier page
+  // in this app), go to the recipe list instead of leaving the site.
   back(): void {
-    this.location.back();
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/recipes']);
+    }
+  }
+
+  retry(): void {
+    this.reload$.next();
   }
 
   // Current page, so the login page can send the user back here.
@@ -129,6 +165,7 @@ export class RecipeDetail {
         next: response => {
           this.setReviews(reviews => [...reviews, response.review]);
           this.addForm()?.reset();
+          this.toast.success('Thanks! Your review was posted.');
         },
         error: err => this.postError.set(apiErrorMessage(err)),
       });
@@ -151,7 +188,10 @@ export class RecipeDetail {
       .deleteRecipe(recipe.recipe_id)
       .pipe(finalize(() => this.deleting.set(false)))
       .subscribe({
-        next: () => this.router.navigate(['/recipes']),
+        next: () => {
+          this.toast.success('Recipe deleted.');
+          this.router.navigate(['/recipes']);
+        },
         error: err => this.deleteError.set(apiErrorMessage(err)),
       });
   }

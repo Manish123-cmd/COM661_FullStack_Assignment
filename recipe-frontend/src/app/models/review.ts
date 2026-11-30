@@ -38,9 +38,3 @@ export interface MyReviewsResponse {
 export function isOwnReview(review: Review, user: CurrentUser | null): boolean {
   return !!user?.user_id && review.source === 'application' && review.user_id === user.user_id;
 }
-
-// "★★★☆☆" for a rating of 3.
-export function starString(rating: number): string {
-  const full = Math.max(0, Math.min(5, Math.round(rating)));
-  return '★'.repeat(full) + '☆'.repeat(5 - full);
-}
