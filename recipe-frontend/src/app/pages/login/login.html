@@ -1,0 +1,43 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <h1 class="h3 mb-3">Log in</h1>
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <!-- Sent to POST /auth/login -->
+    <form class="card card-body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input id="username" formControlName="username" class="form-control"
+               autocomplete="username" [class.is-invalid]="invalid('username')">
+        @if (invalid('username')) {
+          <div class="invalid-feedback">Username is required.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" formControlName="password" class="form-control"
+               autocomplete="current-password" [class.is-invalid]="invalid('password')">
+        @if (invalid('password')) {
+          <div class="invalid-feedback">Password is required.</div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <span role="status">Logging in…</span>
+        } @else {
+          Log in
+        }
+      </button>
+    </form>
+
+    <p class="text-center mt-3 mb-0">
+      No account yet? <a routerLink="/register">Register</a>
+    </p>
+  </div>
+</div>

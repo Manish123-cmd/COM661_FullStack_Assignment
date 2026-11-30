@@ -1,0 +1,66 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <h1 class="h3 mb-3">Create an account</h1>
+
+    @if (registered(); as username) {
+      <div class="alert alert-success">
+        Account <strong>{{ username }}</strong> was created.
+        <a routerLink="/login" class="alert-link">Log in</a> to continue.
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <!-- Sent to POST /auth/register -->
+    <form class="card card-body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input id="username" formControlName="username" class="form-control"
+               autocomplete="username" [class.is-invalid]="invalid('username')">
+        @if (invalid('username')) {
+          <div class="invalid-feedback">Username is required.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" formControlName="password" class="form-control"
+               autocomplete="new-password" [class.is-invalid]="invalid('password')">
+        @if (invalid('password')) {
+          <div class="invalid-feedback">
+            @if (form.controls.password.hasError('required')) {
+              Password is required.
+            } @else {
+              Password must be at least {{ minPasswordLength }} characters.
+            }
+          </div>
+        } @else {
+          <div class="form-text">At least {{ minPasswordLength }} characters.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">Confirm password</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword"
+               class="form-control" autocomplete="new-password"
+               [class.is-invalid]="invalid('confirmPassword') || mismatch()">
+        @if (invalid('confirmPassword')) {
+          <div class="invalid-feedback">Please confirm your password.</div>
+        } @else if (mismatch()) {
+          <div class="invalid-feedback">Passwords do not match.</div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          <span role="status">Creating account…</span>
+        } @else {
+          Register
+        }
+      </button>
+    </form>
+  </div>
+</div>
