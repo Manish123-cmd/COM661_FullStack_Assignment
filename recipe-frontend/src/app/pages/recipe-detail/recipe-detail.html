@@ -1,0 +1,84 @@
+<button type="button" class="btn btn-link px-0 mb-3" (click)="back()">← Back to recipes</button>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  </div>
+} @else if (notFound()) {
+  <div class="alert alert-warning">
+    That recipe doesn't exist. <a routerLink="/recipes">Browse all recipes</a>.
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else if (recipe(); as r) {
+  <h1 class="h2 text-capitalize">{{ r.name }}</h1>
+  <p class="text-muted">
+    {{ r.minutes }} minutes ·
+    @if (avgRating(); as avg) {
+      ★ {{ avg | number: '1.1-1' }} from {{ r.reviews.length }} reviews
+    } @else {
+      No ratings yet
+    }
+  </p>
+
+  <div class="mb-4">
+    @for (tag of r.tags; track tag) {
+      <a class="badge text-bg-light border text-decoration-none me-1 mb-1"
+         [routerLink]="['/recipes']" [queryParams]="{ tag: tag }">{{ tag }}</a>
+    }
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <h2 class="h5">Ingredients</h2>
+      <ul class="list-group mb-4">
+        @for (ingredient of r.ingredients; track $index) {
+          <li class="list-group-item">{{ ingredient }}</li>
+        }
+      </ul>
+
+      <h2 class="h5">Nutrition</h2>
+      <table class="table table-sm">
+        <tbody>
+          @for (row of nutritionRows(); track row.label) {
+            <tr>
+              <th scope="row" class="fw-normal">{{ row.label }}</th>
+              <td class="text-end">{{ row.value }} {{ row.unit }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col-lg-8">
+      <h2 class="h5">Method</h2>
+      <ol class="mb-4">
+        @for (step of r.steps; track $index) {
+          <li class="mb-2">{{ step }}</li>
+        }
+      </ol>
+
+      <h2 class="h5">Reviews ({{ r.reviews.length }})</h2>
+      @for (review of sortedReviews(); track review.review_id) {
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <span class="text-warning">{{ stars(review.rating) }}</span>
+              <small class="text-muted">{{ review.date | date: 'mediumDate' }}</small>
+            </div>
+            <p class="mb-1 mt-2">{{ review.comment }}</p>
+            <small class="text-muted">
+              @if (review.source === 'application') {
+                by {{ review.username }}
+              } @else {
+                from {{ review.source }}
+              }
+            </small>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-muted">No reviews yet.</p>
+      }
+    </div>
+  </div>
+}

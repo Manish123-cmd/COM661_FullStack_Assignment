@@ -1,0 +1,5 @@
+/* Tag buttons must sit above the card's stretched link so they stay clickable. */
+.tag-row {
+  position: relative;
+  z-index: 2;
+}
