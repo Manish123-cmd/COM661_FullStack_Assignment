@@ -1,0 +1,107 @@
+<h1 class="h3 mb-3">Analytics</h1>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else if (data(); as d) {
+  <!-- Summary cards -->
+  <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
+    <div class="col">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Total recipes</div>
+          <div class="display-6">{{ d.total_recipes | number }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Total reviews</div>
+          <div class="display-6">{{ d.total_reviews | number }}</div>
+          <div class="text-muted small">{{ d.rated_reviews | number }} with a 1–5 rating</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Average rating</div>
+          <div class="display-6">
+            @if (d.average_rating !== null) {
+              <span class="text-warning">★</span> {{ d.average_rating | number: '1.2-2' }}
+            } @else {
+              –
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recipe ratings -->
+    <div class="col-lg-8">
+      <h2 class="h5">Recipe ratings</h2>
+      <div class="table-responsive border rounded" style="max-height: 32rem; overflow-y: auto;">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light sticky-top">
+            <tr>
+              <th scope="col">Recipe</th>
+              <th scope="col" class="text-end"
+                  [attr.aria-sort]="sortDirection() === 'desc' ? 'descending' : 'ascending'">
+                <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none"
+                        (click)="toggleSort()">
+                  Average rating {{ sortDirection() === 'desc' ? '↓' : '↑' }}
+                </button>
+              </th>
+              <th scope="col" class="text-end">Ratings</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of sortedRatings(); track row.recipe_id) {
+              <tr>
+                <td class="text-capitalize">
+                  <a [routerLink]="['/recipes', row.recipe_id]">{{ row.name }}</a>
+                </td>
+                <td class="text-end">
+                  @if (row.average_rating !== null) {
+                    ★ {{ row.average_rating | number: '1.2-2' }}
+                  } @else {
+                    <span class="text-muted">No ratings</span>
+                  }
+                </td>
+                <td class="text-end">{{ row.rated_reviews }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="text-muted">No recipes yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top tags -->
+    <div class="col-lg-4">
+      <h2 class="h5">Top {{ topTags().length }} tags</h2>
+      <ul class="list-group">
+        @for (t of topTags(); track t.tag) {
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <a [routerLink]="['/recipes']" [queryParams]="{ tag: t.tag }">{{ t.tag }}</a>
+              <span class="badge text-bg-secondary rounded-pill">{{ t.recipe_count }}</span>
+            </div>
+            <div class="progress mt-1" style="height: 4px;" role="presentation">
+              <div class="progress-bar" [style.width.%]="(t.recipe_count / maxTagCount()) * 100"></div>
+            </div>
+          </li>
+        } @empty {
+          <li class="list-group-item text-muted">No tags yet.</li>
+        }
+      </ul>
+    </div>
+  </div>
+}

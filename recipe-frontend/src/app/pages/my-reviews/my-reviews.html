@@ -1,0 +1,33 @@
+<h1 class="h3 mb-3">My reviews</h1>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else {
+  @if (items().length > 0) {
+    <p class="text-muted">
+      {{ items().length }} {{ items().length === 1 ? 'review' : 'reviews' }}
+    </p>
+  }
+
+  <div class="row">
+    <div class="col-lg-8">
+      @for (item of sortedItems(); track item.review.review_id) {
+        <app-review-card [recipeId]="item.recipe_id" [review]="item.review" [showAuthor]="false"
+                         (updated)="onReviewUpdated($event)" (deleted)="onReviewDeleted($event)">
+          <h2 class="h6 mb-2 text-capitalize">
+            <a [routerLink]="['/recipes', item.recipe_id]">{{ item.recipe_name }}</a>
+          </h2>
+        </app-review-card>
+      } @empty {
+        <div class="alert alert-info">
+          You haven't written any reviews yet.
+          <a routerLink="/recipes" class="alert-link">Browse recipes</a> to find one to review.
+        </div>
+      }
+    </div>
+  </div>
+}

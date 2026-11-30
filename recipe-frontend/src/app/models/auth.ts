@@ -29,9 +29,18 @@ export interface SessionCheckResponse {
   role: string;
 }
 
+// Response of GET /user/profile
+export interface UserProfile {
+  user_id: string;
+  username: string;
+  role: string;
+}
+
 // The logged-in user, kept in a signal and in localStorage.
+// user_id comes from GET /user/profile, so it is missing until that has loaded.
 export interface CurrentUser {
   username: string;
   role: string;
   token: string;
+  user_id?: string;
 }

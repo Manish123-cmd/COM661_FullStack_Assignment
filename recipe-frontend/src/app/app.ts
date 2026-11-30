@@ -11,4 +11,11 @@ import { AuthService } from './services/auth.service';
 })
 export class App {
   protected auth = inject(AuthService);
+
+  constructor() {
+    // Restored session: confirm the token with the backend and refresh user_id.
+    if (this.auth.isLoggedIn()) {
+      this.auth.loadProfile().subscribe();
+    }
+  }
 }

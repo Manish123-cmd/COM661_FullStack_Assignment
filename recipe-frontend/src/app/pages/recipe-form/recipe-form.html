@@ -1,0 +1,140 @@
+<h1 class="h3 mb-3">{{ editId === null ? 'Add a recipe' : 'Edit recipe' }}</h1>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+  </div>
+} @else if (loadError()) {
+  <div class="alert alert-danger">
+    {{ loadError() }} <a routerLink="/recipes" class="alert-link">Back to recipes</a>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="col-lg-9">
+    <!-- Basic details -->
+    <div class="card card-body mb-4">
+      <div class="row g-3">
+        @if (editId === null) {
+          <div class="col-sm-4">
+            <label for="recipe_id" class="form-label">Recipe ID</label>
+            <input id="recipe_id" type="number" min="1" step="1" formControlName="recipe_id"
+                   class="form-control" [class.is-invalid]="invalid(form.controls.recipe_id)">
+            @if (invalid(form.controls.recipe_id)) {
+              <div class="invalid-feedback">Enter a whole number of 1 or more.</div>
+            } @else {
+              <div class="form-text">Suggested: next free ID.</div>
+            }
+          </div>
+        }
+        <div [class]="editId === null ? 'col-sm-8' : 'col-sm-9'">
+          <label for="name" class="form-label">Name</label>
+          <input id="name" formControlName="name" class="form-control"
+                 [class.is-invalid]="invalid(form.controls.name)">
+          @if (invalid(form.controls.name)) {
+            <div class="invalid-feedback">Name is required.</div>
+          }
+        </div>
+        <div class="col-sm-4">
+          <label for="minutes" class="form-label">Minutes</label>
+          <input id="minutes" type="number" min="0" step="1" formControlName="minutes"
+                 class="form-control" [class.is-invalid]="invalid(form.controls.minutes)">
+          @if (invalid(form.controls.minutes)) {
+            <div class="invalid-feedback">Enter a whole number of 0 or more.</div>
+          }
+        </div>
+        <div class="col-sm-8">
+          <label for="tags" class="form-label">Tags</label>
+          <input id="tags" formControlName="tags" class="form-control"
+                 placeholder="e.g. vegetarian, quick, easy">
+          <div class="form-text">Separate tags with commas. Optional.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ingredients (FormArray) -->
+    <fieldset class="card card-body mb-4">
+      <legend class="h5">Ingredients</legend>
+      <div formArrayName="ingredients">
+        @for (control of ingredients.controls; track control; let i = $index) {
+          <div class="input-group has-validation mb-2">
+            <span class="input-group-text">{{ i + 1 }}</span>
+            <input class="form-control" [formControlName]="i"
+                   [attr.aria-label]="'Ingredient ' + (i + 1)"
+                   [class.is-invalid]="invalid(control)">
+            <button type="button" class="btn btn-outline-danger"
+                    [disabled]="ingredients.length === 1"
+                    [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+                    (click)="removeItem(ingredients, i)">Remove</button>
+            @if (invalid(control)) {
+              <div class="invalid-feedback">Enter an ingredient or remove this row.</div>
+            }
+          </div>
+        }
+      </div>
+      <div>
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+                (click)="addItem(ingredients)">+ Add ingredient</button>
+      </div>
+    </fieldset>
+
+    <!-- Steps (FormArray) -->
+    <fieldset class="card card-body mb-4">
+      <legend class="h5">Method</legend>
+      <div formArrayName="steps">
+        @for (control of steps.controls; track control; let i = $index) {
+          <div class="input-group has-validation mb-2">
+            <span class="input-group-text">{{ i + 1 }}</span>
+            <textarea class="form-control" rows="2" [formControlName]="i"
+                      [attr.aria-label]="'Step ' + (i + 1)"
+                      [class.is-invalid]="invalid(control)"></textarea>
+            <button type="button" class="btn btn-outline-danger"
+                    [disabled]="steps.length === 1"
+                    [attr.aria-label]="'Remove step ' + (i + 1)"
+                    (click)="removeItem(steps, i)">Remove</button>
+            @if (invalid(control)) {
+              <div class="invalid-feedback">Describe this step or remove it.</div>
+            }
+          </div>
+        }
+      </div>
+      <div>
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+                (click)="addItem(steps)">+ Add step</button>
+      </div>
+    </fieldset>
+
+    <!-- Nutrition -->
+    <fieldset class="card card-body mb-4" formGroupName="nutrition">
+      <legend class="h5">Nutrition</legend>
+      <div class="row g-3">
+        @for (field of nutritionFields; track field.key) {
+          <div class="col-sm-6 col-md-4">
+            <label [attr.for]="'nutrition-' + field.key" class="form-label">
+              {{ field.label }} <span class="text-muted small">({{ field.unit }})</span>
+            </label>
+            <input [id]="'nutrition-' + field.key" type="number" min="0" step="any"
+                   class="form-control" [formControlName]="field.key"
+                   [class.is-invalid]="invalid(form.get(['nutrition', field.key]))">
+            @if (invalid(form.get(['nutrition', field.key]))) {
+              <div class="invalid-feedback">Enter a number of 0 or more.</div>
+            }
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
+        {{ editId === null ? 'Create recipe' : 'Save changes' }}
+      </button>
+      <a class="btn btn-outline-secondary"
+         [routerLink]="editId === null ? ['/recipes'] : ['/recipes', editId]">Cancel</a>
+    </div>
+  </form>
+}

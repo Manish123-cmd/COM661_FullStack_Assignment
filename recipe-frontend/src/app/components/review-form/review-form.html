@@ -1,0 +1,40 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <div class="form-label" [id]="id + '-rating'">Rating</div>
+    <div role="radiogroup" [attr.aria-labelledby]="id + '-rating'">
+      @for (n of ratings; track n) {
+        <button type="button" role="radio"
+                class="btn btn-link p-0 me-1 fs-4 lh-1 text-warning text-decoration-none"
+                [attr.aria-checked]="form.controls.rating.value === n"
+                [attr.aria-label]="n === 1 ? '1 star' : n + ' stars'"
+                [disabled]="saving()"
+                (click)="setRating(n)">{{ n <= form.controls.rating.value ? '★' : '☆' }}</button>
+      }
+    </div>
+    @if (invalid('rating')) {
+      <div class="invalid-feedback d-block">Choose a rating from 1 to 5 stars.</div>
+    }
+  </div>
+
+  <div class="mb-3">
+    <label [attr.for]="id + '-comment'" class="form-label">Comment</label>
+    <textarea [id]="id + '-comment'" formControlName="comment" rows="3" class="form-control"
+              [class.is-invalid]="invalid('comment')"></textarea>
+    @if (invalid('comment')) {
+      <div class="invalid-feedback">Please write a comment.</div>
+    }
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      }
+      {{ submitLabel() }}
+    </button>
+    @if (showCancel()) {
+      <button type="button" class="btn btn-outline-secondary" [disabled]="saving()"
+              (click)="cancelled.emit()">Cancel</button>
+    }
+  </div>
+</form>

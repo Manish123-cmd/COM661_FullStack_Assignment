@@ -1,0 +1,61 @@
+<div class="card mb-3">
+  <div class="card-body">
+    <ng-content />
+
+    @if (mode() === 'edit') {
+      <app-review-form [initial]="review()" submitLabel="Save" [saving]="busy()" [showCancel]="true"
+                       (submitted)="save($event)" (cancelled)="cancel()" />
+    } @else {
+      <div class="d-flex justify-content-between">
+        <span class="text-warning" [attr.aria-label]="review().rating + ' out of 5 stars'">
+          {{ stars(review().rating) }}
+        </span>
+        <small class="text-muted">{{ review().date | date: 'mediumDate' }}</small>
+      </div>
+      <p class="mb-1 mt-2">{{ review().comment }}</p>
+
+      @if (showAuthor()) {
+        <small class="text-muted">
+          @if (review().source === 'application') {
+            by {{ review().username }}
+            @if (mine()) {
+              (you)
+            }
+          } @else {
+            from {{ review().source }}
+          }
+        </small>
+      }
+
+      @if (mine() || canRemove()) {
+        @if (mode() === 'confirm-delete') {
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <span class="small">{{ mine() ? 'Delete this review?' : 'Remove this review as admin?' }}</span>
+            <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()"
+                    (click)="confirmDelete()">
+              @if (busy()) {
+                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              }
+              Confirm
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy()"
+                    (click)="cancel()">Cancel</button>
+          </div>
+        } @else if (mine()) {
+          <div class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="startEdit()">Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="askDelete()">Delete</button>
+          </div>
+        } @else {
+          <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="askDelete()">Remove</button>
+          </div>
+        }
+      }
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger py-2 mt-2 mb-0">{{ error() }}</div>
+    }
+  </div>
+</div>

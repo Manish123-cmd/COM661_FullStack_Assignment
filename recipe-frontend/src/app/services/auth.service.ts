@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { API_URL } from '../api.config';
 import {
@@ -10,6 +10,7 @@ import {
   LoginResponse,
   RegisterResponse,
   SessionCheckResponse,
+  UserProfile,
 } from '../models/auth';
 
 const STORAGE_KEY = 'currentUser';
@@ -39,17 +40,37 @@ export class AuthService {
 
   // POST /auth/login
   // 200 -> LoginResponse (with token), 401 -> wrong username or password
+  // Completes after the profile (user_id) has also been loaded.
   login(credentials: Credentials): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${API_URL}/auth/login`, credentials).pipe(
-      tap(response => {
-        const user: CurrentUser = {
-          username: response.username,
-          role: response.role,
-          token: response.token,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-        this.user.set(user);
+      tap(response =>
+        this.saveUser({ username: response.username, role: response.role, token: response.token }),
+      ),
+      switchMap(response => this.loadProfile().pipe(map(() => response))),
+    );
+  }
+
+  // GET /user/profile
+  getProfile(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${API_URL}/user/profile`);
+  }
+
+  // Fetch the profile and store user_id (needed to recognise the user's own reviews).
+  // Errors are ignored here: a 401 already logs the user out via the interceptor.
+  loadProfile(): Observable<UserProfile | null> {
+    return this.getProfile().pipe(
+      tap(profile => {
+        const user = this.user();
+        if (user) {
+          this.saveUser({
+            ...user,
+            user_id: profile.user_id,
+            username: profile.username,
+            role: profile.role,
+          });
+        }
       }),
+      catchError(() => of(null)),
     );
   }
 
@@ -70,6 +91,8 @@ export class AuthService {
 
   // Load the user saved by a previous visit, unless the token has expired.
   // This does not navigate: a guest reading recipes should not be sent to /login.
+  // The profile is refreshed later by App (calling HttpClient from this constructor
+  // would make the auth interceptor inject AuthService while it is still being created).
   private restoreSession(): void {
     let saved: CurrentUser | null = null;
     try {
@@ -83,6 +106,11 @@ export class AuthService {
     } else {
       this.clearSession();
     }
+  }
+
+  private saveUser(user: CurrentUser): void {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    this.user.set(user);
   }
 
   private clearSession(): void {

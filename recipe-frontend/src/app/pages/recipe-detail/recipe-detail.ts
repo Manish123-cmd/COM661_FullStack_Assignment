@@ -1,28 +1,48 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DatePipe, DecimalPipe, Location } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, of, switchMap, tap } from 'rxjs';
 
+import { ReviewCard } from '../../components/review-card/review-card';
+import { ReviewForm } from '../../components/review-form/review-form';
+import { AdminService } from '../../services/admin.service';
+import { AuthService } from '../../services/auth.service';
 import { RecipeService } from '../../services/recipe.service';
+import { ReviewService } from '../../services/review.service';
 import { apiErrorMessage } from '../../services/api-error';
-import { Recipe, averageRating } from '../../models/recipe';
+import { Recipe, Review, averageRating } from '../../models/recipe';
+import { ReviewInput } from '../../models/review';
 
 @Component({
   selector: 'app-recipe-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, ReviewCard, ReviewForm],
   templateUrl: './recipe-detail.html',
 })
 export class RecipeDetail {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private recipeService = inject(RecipeService);
+  private reviewService = inject(ReviewService);
+  private adminService = inject(AdminService);
   private location = inject(Location);
+  protected auth = inject(AuthService);
 
   recipe = signal<Recipe | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);
   notFound = signal(false);
+
+  // "Write a review" form state
+  private addForm = viewChild<ReviewForm>('addForm');
+  posting = signal(false);
+  postError = signal<string | null>(null);
+
+  // Admin "Delete recipe" state
+  confirmingDelete = signal(false);
+  deleting = signal(false);
+  deleteError = signal<string | null>(null);
 
   avgRating = computed(() => averageRating(this.recipe()?.reviews));
 
@@ -57,6 +77,9 @@ export class RecipeDetail {
           this.loading.set(true);
           this.error.set(null);
           this.notFound.set(false);
+          this.confirmingDelete.set(false);
+          this.deleteError.set(null);
+          this.postError.set(null);
         }),
         switchMap(params => {
           const id = Number(params.get('id'));
@@ -87,7 +110,64 @@ export class RecipeDetail {
     this.location.back();
   }
 
-  stars(rating: number): string {
-    return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+  // Current page, so the login page can send the user back here.
+  currentUrl(): string {
+    return this.router.url;
+  }
+
+  addReview(input: ReviewInput): void {
+    const recipe = this.recipe();
+    if (!recipe) {
+      return;
+    }
+    this.posting.set(true);
+    this.postError.set(null);
+    this.reviewService
+      .addReview(recipe.recipe_id, input)
+      .pipe(finalize(() => this.posting.set(false)))
+      .subscribe({
+        next: response => {
+          this.setReviews(reviews => [...reviews, response.review]);
+          this.addForm()?.reset();
+        },
+        error: err => this.postError.set(apiErrorMessage(err)),
+      });
+  }
+
+  askDeleteRecipe(): void {
+    this.deleteError.set(null);
+    this.confirmingDelete.set(true);
+  }
+
+  // Admin: DELETE /admin/recipes/<id>, then back to the list.
+  deleteRecipe(): void {
+    const recipe = this.recipe();
+    if (!recipe) {
+      return;
+    }
+    this.deleting.set(true);
+    this.deleteError.set(null);
+    this.adminService
+      .deleteRecipe(recipe.recipe_id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => this.router.navigate(['/recipes']),
+        error: err => this.deleteError.set(apiErrorMessage(err)),
+      });
+  }
+
+  onReviewUpdated(updated: Review): void {
+    this.setReviews(reviews =>
+      reviews.map(r => (r.review_id === updated.review_id ? updated : r)),
+    );
+  }
+
+  onReviewDeleted(reviewId: string): void {
+    this.setReviews(reviews => reviews.filter(r => r.review_id !== reviewId));
+  }
+
+  // Change the review list in place; the average rating and order recompute.
+  private setReviews(change: (reviews: Review[]) => Review[]): void {
+    this.recipe.update(r => (r ? { ...r, reviews: change(r.reviews) } : r));
   }
 }

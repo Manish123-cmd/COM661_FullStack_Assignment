@@ -21,6 +21,33 @@
     }
   </p>
 
+  @if (auth.isAdmin()) {
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <a class="btn btn-sm btn-outline-primary" [routerLink]="['/admin/recipes', r.recipe_id, 'edit']">
+        Edit recipe
+      </a>
+      @if (confirmingDelete()) {
+        <span class="small">Delete this recipe and all its reviews?</span>
+        <button type="button" class="btn btn-sm btn-danger" [disabled]="deleting()"
+                (click)="deleteRecipe()">
+          @if (deleting()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          }
+          Confirm
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="deleting()"
+                (click)="confirmingDelete.set(false)">Cancel</button>
+      } @else {
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="askDeleteRecipe()">
+          Delete recipe
+        </button>
+      }
+    </div>
+    @if (deleteError()) {
+      <div class="alert alert-danger py-2">{{ deleteError() }}</div>
+    }
+  }
+
   <div class="mb-4">
     @for (tag of r.tags; track tag) {
       <a class="badge text-bg-light border text-decoration-none me-1 mb-1"
@@ -59,23 +86,25 @@
       </ol>
 
       <h2 class="h5">Reviews ({{ r.reviews.length }})</h2>
-      @for (review of sortedReviews(); track review.review_id) {
-        <div class="card mb-3">
-          <div class="card-body">
-            <div class="d-flex justify-content-between">
-              <span class="text-warning">{{ stars(review.rating) }}</span>
-              <small class="text-muted">{{ review.date | date: 'mediumDate' }}</small>
-            </div>
-            <p class="mb-1 mt-2">{{ review.comment }}</p>
-            <small class="text-muted">
-              @if (review.source === 'application') {
-                by {{ review.username }}
-              } @else {
-                from {{ review.source }}
-              }
-            </small>
-          </div>
+
+      @if (auth.isLoggedIn()) {
+        <div class="card card-body bg-light mb-4">
+          <h3 class="h6">Write a review</h3>
+          @if (postError()) {
+            <div class="alert alert-danger py-2">{{ postError() }}</div>
+          }
+          <app-review-form #addForm submitLabel="Post review" [saving]="posting()"
+                           (submitted)="addReview($event)" />
         </div>
+      } @else {
+        <p class="mb-4">
+          <a routerLink="/login" [queryParams]="{ returnUrl: currentUrl() }">Log in to write a review</a>
+        </p>
+      }
+
+      @for (review of sortedReviews(); track review.review_id) {
+        <app-review-card [recipeId]="r.recipe_id" [review]="review"
+                         (updated)="onReviewUpdated($event)" (deleted)="onReviewDeleted($event)" />
       } @empty {
         <p class="text-muted">No reviews yet.</p>
       }
