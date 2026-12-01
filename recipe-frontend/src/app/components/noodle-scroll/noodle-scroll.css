@@ -149,7 +149,7 @@
 /* Tablets and phones: text sits at the top, food fills the bottom. */
 @media (max-width: 991.98px) {
   .step {
-    top: 5.5rem;
+    top: var(--rf-nav-clearance, 5.5rem);   /* below the floating navbar pill */
     width: auto;
     right: 1.25rem;
     transform: translateY(24px);

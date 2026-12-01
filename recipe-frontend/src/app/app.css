@@ -2,3 +2,392 @@
 #main-content:focus {
   outline: none;
 }
+
+/* ================= Floating pill navbar =================
+   Text colours on white: brown links 7.8:1, ink 12:1, white on green-dark CTA 5.3:1. */
+
+/* Sticky full-width strip that only holds the pill. It lets clicks through
+   everywhere except on the pill and its menus. */
+.nav-wrap {
+  position: sticky;
+  top: var(--rf-nav-top);
+  z-index: 1030;
+  margin: var(--rf-nav-top) 12px 1.5rem;
+  pointer-events: none;
+}
+
+.rf-nav,
+.rf-mobile-panel {
+  pointer-events: auto;
+}
+
+.rf-nav {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  width: fit-content;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px;
+  background: var(--rf-bg);
+  border: 1px solid rgba(62, 53, 45, 0.06);
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(31, 61, 34, 0.08);
+}
+
+/* Round logo mark */
+.rf-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rf-border);
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+}
+
+.rf-logo img {
+  width: 84%;
+  height: auto;
+}
+
+/* Middle links */
+.rf-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rf-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.1rem;
+  border: 0;
+  background: none;
+  color: var(--rf-brown);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.rf-link:hover,
+.rf-link.is-active {
+  color: var(--rf-ink);
+}
+
+/* Active page: a small green dot under the link (plus aria-current="page"). */
+.rf-link.is-active::after,
+.rf-login.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.35rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rf-green-dark);
+  transform: translateX(-50%);
+}
+
+.rf-caret {
+  width: 0.45em;
+  height: 0.45em;
+  margin-top: -0.2em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Right side */
+.rf-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.rf-login {
+  position: relative;
+  color: var(--rf-brown);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.rf-login:hover,
+.rf-login.is-active {
+  color: var(--rf-ink);
+}
+
+.rf-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rf-green-dark);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.rf-cta:hover,
+.rf-cta[aria-expanded='true'] {
+  background: var(--rf-green-darker);
+  color: #fff;
+}
+
+/* Logged in: the CTA starts with the user's initial in a circle. */
+button.rf-cta {
+  padding: 0.4rem 1.1rem 0.4rem 0.4rem;
+}
+
+.rf-avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rf-green-dark);
+  font-weight: 700;
+}
+
+.rf-cta-name {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dropdowns (Admin, user) */
+.rf-dd {
+  position: relative;
+}
+
+.rf-menu {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 50%;
+  z-index: 1;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--rf-bg);
+  border: 1px solid rgba(62, 53, 45, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(31, 61, 34, 0.12);
+  transform: translateX(-50%);
+}
+
+.rf-menu-end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.rf-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rf-menu-head {
+  margin: 0 0 0.35rem;
+  padding: 0.4rem 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--rf-border);
+  color: var(--rf-brown);
+  font-size: 0.875rem;
+}
+
+.rf-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rf-ink);
+  text-align: left;
+  text-decoration: none;
+}
+
+.rf-menu-item:hover,
+.rf-menu-item:focus-visible {
+  background: var(--rf-green-tint);
+  color: var(--rf-ink);
+}
+
+.rf-menu-item.is-active {
+  font-weight: 600;
+  color: var(--rf-green-dark);
+}
+
+/* Hamburger (mobile only) */
+.rf-burger {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rf-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rf-ink);
+}
+
+.rf-burger-lines,
+.rf-burger-lines::before,
+.rf-burger-lines::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.rf-burger-lines {
+  position: relative;
+}
+
+.rf-burger-lines::before,
+.rf-burger-lines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.rf-burger-lines::before { top: -6px; }
+.rf-burger-lines::after { top: 6px; }
+
+/* Mobile panel under the pill */
+.rf-mobile-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  padding: 0.75rem;
+  background: var(--rf-bg);
+  border: 1px solid rgba(62, 53, 45, 0.06);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(31, 61, 34, 0.12);
+}
+
+.rf-mobile-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rf-mobile-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  color: var(--rf-brown);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Keeps the text aligned whether or not the dot is shown. */
+.rf-mobile-link::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.rf-mobile-link:hover {
+  background: var(--rf-green-tint);
+  color: var(--rf-ink);
+}
+
+.rf-mobile-link.is-active {
+  color: var(--rf-ink);
+  font-weight: 600;
+}
+
+.rf-mobile-link.is-active::before {
+  background: var(--rf-green-dark);
+}
+
+.rf-mobile-group {
+  padding: 0.75rem 0.9rem 0.25rem;
+  color: var(--rf-brown);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Focus rings on every link and button in the navbar */
+.rf-logo:focus-visible,
+.rf-link:focus-visible,
+.rf-login:focus-visible,
+.rf-cta:focus-visible,
+.rf-burger:focus-visible,
+.rf-menu-item:focus-visible,
+.rf-mobile-link:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 3px;
+}
+
+/* ---------- Mobile (< 992px) ---------- */
+@media (max-width: 991.98px) {
+  .rf-nav {
+    width: 100%;
+    max-width: none;
+    gap: 0.75rem;
+  }
+
+  .rf-links,
+  .rf-login {
+    display: none;
+  }
+
+  .rf-actions {
+    gap: 0.5rem;
+  }
+
+  .rf-burger {
+    display: grid;
+  }
+
+  .rf-cta {
+    padding: 0.65rem 1.15rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .rf-mobile-panel {
+    display: none;
+  }
+}
+
+/* Very narrow phones: the user pill shows just the initial (the name stays
+   available to screen readers). */
+@media (max-width: 419.98px) {
+  .rf-cta-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  button.rf-cta {
+    padding-right: 0.8rem;
+  }
+}

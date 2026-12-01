@@ -1,72 +1,137 @@
 <a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2" style="z-index: 1100;"
    href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 
-<!-- Collapses into a hamburger below the lg breakpoint; toggled with a signal (no Bootstrap JS). -->
-<nav class="navbar navbar-expand-lg site-nav mb-4" aria-label="Main"
-     (keydown.escape)="closeMenu(true)">
-  <div class="container">
-    <a class="navbar-brand py-1" routerLink="/">
-      <img src="images/logo-transparent.png" alt="Recipe Finder" height="40">
+<!-- Floating pill navbar (sticky). Menus are signal-based; no Bootstrap JS. -->
+<div class="nav-wrap" (keydown.escape)="onEscape()">
+  <nav class="rf-nav" aria-label="Main">
+    <!-- Logo mark -->
+    <a class="rf-logo" routerLink="/" aria-label="Recipe Finder home">
+      <img src="images/logo-transparent.png" alt="">
     </a>
 
-    <button #menuToggle type="button" class="navbar-toggler" aria-controls="main-nav"
-            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
-      <span class="navbar-toggler-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
-    </button>
+    <!-- Desktop links -->
+    <ul class="rf-links">
+      <li>
+        <a class="rf-link" routerLink="/" routerLinkActive="is-active"
+           [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Home</a>
+      </li>
+      <li>
+        <a class="rf-link" routerLink="/recipes" routerLinkActive="is-active"
+           ariaCurrentWhenActive="page">Recipes</a>
+      </li>
+      @if (auth.isLoggedIn()) {
+        <li>
+          <a class="rf-link" routerLink="/my-reviews" routerLinkActive="is-active"
+             ariaCurrentWhenActive="page">My reviews</a>
+        </li>
+      }
+      @if (auth.isAdmin()) {
+        <li class="rf-dd" (focusout)="onMenuFocusOut($event, 'admin')">
+          <button id="admin-toggle" type="button" class="rf-link rf-dd-toggle" [class.is-active]="onAdminPage()"
+                  aria-controls="admin-menu" [attr.aria-expanded]="openMenu() === 'admin'"
+                  (click)="toggleMenu('admin')">
+            Admin <span class="rf-caret" aria-hidden="true"></span>
+          </button>
+          @if (openMenu() === 'admin') {
+            <ul id="admin-menu" class="rf-menu" (keydown)="onMenuKeydown($event)">
+              <li>
+                <a class="rf-menu-item" routerLink="/admin/recipes/new" routerLinkActive="is-active"
+                   ariaCurrentWhenActive="page">Add recipe</a>
+              </li>
+              <li>
+                <a class="rf-menu-item" routerLink="/admin/analytics" routerLinkActive="is-active"
+                   ariaCurrentWhenActive="page">Analytics</a>
+              </li>
+            </ul>
+          }
+        </li>
+      }
+    </ul>
 
-    <div id="main-nav" class="collapse navbar-collapse" [class.show]="menuOpen()">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/recipes" routerLinkActive="active"
+    <!-- Right: call to action (+ hamburger on mobile) -->
+    <div class="rf-actions">
+      @if (auth.currentUser(); as user) {
+        <div class="rf-dd" (focusout)="onMenuFocusOut($event, 'user')">
+          <button id="user-toggle" type="button" class="rf-cta"
+                  aria-controls="user-menu" [attr.aria-expanded]="openMenu() === 'user'"
+                  (click)="toggleMenu('user')">
+            <span class="rf-avatar" aria-hidden="true">{{ initial() }}</span>
+            <span class="rf-cta-name">Hi, {{ user.username }}</span>
+            <span class="rf-caret" aria-hidden="true"></span>
+          </button>
+          @if (openMenu() === 'user') {
+            <div id="user-menu" class="rf-menu rf-menu-end" (keydown)="onMenuKeydown($event)">
+              <p class="rf-menu-head">
+                Signed in as <strong>{{ user.username }}</strong>
+                @if (auth.isAdmin()) {
+                  <span class="badge badge-admin ms-1">Admin</span>
+                }
+              </p>
+              <ul>
+                <li>
+                  <a class="rf-menu-item" routerLink="/my-reviews" routerLinkActive="is-active"
+                     ariaCurrentWhenActive="page">My reviews</a>
+                </li>
+                <li>
+                  <button type="button" class="rf-menu-item" (click)="logout()">Log out</button>
+                </li>
+              </ul>
+            </div>
+          }
+        </div>
+      } @else {
+        <a class="rf-login" routerLink="/login" routerLinkActive="is-active"
+           ariaCurrentWhenActive="page">Log in</a>
+        <a class="rf-cta" routerLink="/register">Sign up</a>
+      }
+
+      <button #menuToggle type="button" class="rf-burger" aria-controls="mobile-menu"
+              [attr.aria-expanded]="menuOpen()" (click)="toggleMobile()">
+        <span class="rf-burger-lines" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile panel under the pill -->
+  @if (menuOpen()) {
+    <div id="mobile-menu" class="rf-mobile-panel">
+      <ul>
+        <li>
+          <a class="rf-mobile-link" routerLink="/" routerLinkActive="is-active"
+             [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Home</a>
+        </li>
+        <li>
+          <a class="rf-mobile-link" routerLink="/recipes" routerLinkActive="is-active"
              ariaCurrentWhenActive="page">Recipes</a>
         </li>
         @if (auth.isLoggedIn()) {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/my-reviews" routerLinkActive="active"
+          <li>
+            <a class="rf-mobile-link" routerLink="/my-reviews" routerLinkActive="is-active"
                ariaCurrentWhenActive="page">My reviews</a>
           </li>
         }
         @if (auth.isAdmin()) {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/recipes/new" routerLinkActive="active"
+          <li class="rf-mobile-group">Admin</li>
+          <li>
+            <a class="rf-mobile-link" routerLink="/admin/recipes/new" routerLinkActive="is-active"
                ariaCurrentWhenActive="page">Add recipe</a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/analytics" routerLinkActive="active"
+          <li>
+            <a class="rf-mobile-link" routerLink="/admin/analytics" routerLinkActive="is-active"
                ariaCurrentWhenActive="page">Analytics</a>
           </li>
         }
-      </ul>
-      <ul class="navbar-nav align-items-lg-center gap-lg-2 pb-2 pb-lg-0">
-        @if (auth.currentUser(); as user) {
-          <li class="nav-item">
-            <span class="navbar-text d-inline-block py-2 py-lg-0">
-              Hi, {{ user.username }}
-              @if (auth.isAdmin()) {
-                <span class="badge badge-admin ms-1">Admin</span>
-              }
-            </span>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="btn btn-sm btn-outline-primary" (click)="logout()">
-              Log out
-            </button>
-          </li>
-        } @else {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/login" routerLinkActive="active"
+        @if (!auth.isLoggedIn()) {
+          <li>
+            <a class="rf-mobile-link" routerLink="/login" routerLinkActive="is-active"
                ariaCurrentWhenActive="page">Log in</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/register" routerLinkActive="active"
-               ariaCurrentWhenActive="page">Register</a>
           </li>
         }
       </ul>
     </div>
-  </div>
-</nav>
+  }
+</div>
 
 <main id="main-content" tabindex="-1" class="container pb-5 flex-grow-1">
   <router-outlet />
