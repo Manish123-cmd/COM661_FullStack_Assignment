@@ -1,0 +1,63 @@
+<section class="filmstrip" role="region" aria-roledescription="carousel" [attr.aria-label]="label()">
+  <p class="visually-hidden" id="fs-help">
+    Use the left and right arrow keys, Home and End to move between recipes.
+  </p>
+
+  <div #stage class="fs-stage" [class.is-dragging]="dragging()" tabindex="0"
+       role="group" aria-label="Recipe cards" aria-describedby="fs-help"
+       (keydown)="onKeydown($event)"
+       (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+       (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+       (lostpointercapture)="onPointerUp($event)"
+       (wheel)="onWheel($event)">
+    @for (card of cards(); track card.recipe.recipe_id; let i = $index) {
+      @let s = styles()[i];
+      <!-- Plain <a>: the click handler decides between "centre this card" and "open it". -->
+      <a #card class="fs-card" [class.is-active]="i === active()" [class.is-hidden]="s.hidden"
+         [href]="card.url" draggable="false"
+         [attr.tabindex]="i === active() ? 0 : -1"
+         [attr.aria-hidden]="i === active() ? null : 'true'"
+         [attr.aria-label]="card.ariaLabel"
+         [style.transform]="s.transform" [style.opacity]="s.opacity"
+         [style.z-index]="s.zIndex" [style.--fs-veil]="s.veil"
+         (click)="onCardClick($event, i)">
+        <div class="fs-frame">
+          <div class="fs-top">
+            <div class="fs-pills">
+              <span class="fs-pill fs-time">{{ card.time }}</span>
+              @if (card.rating !== null) {
+                <span class="fs-pill fs-rating">★ {{ card.rating | number: '1.1-1' }}</span>
+              }
+            </div>
+            <p class="fs-title">{{ card.title }}</p>
+            <p class="fs-ingredients">{{ card.ingredients }}</p>
+          </div>
+          <div class="fs-bottom">
+            <span class="fs-num">{{ card.number }}</span>
+            <span class="fs-meta">
+              @if (card.tag) {
+                <span class="fs-tag">{{ card.tag }}</span>
+              }
+              <span class="fs-counts">{{ card.counts }}</span>
+            </span>
+          </div>
+        </div>
+      </a>
+    }
+  </div>
+
+  <div class="fs-controls">
+    <button type="button" class="fs-btn" aria-label="Previous recipe"
+            [disabled]="active() === 0" (click)="prev()">
+      <span aria-hidden="true">‹</span>
+    </button>
+    <p class="fs-counter" aria-live="polite" aria-atomic="true">
+      <span aria-hidden="true">{{ counterNow() }} / {{ counterTotal() }}</span>
+      <span class="visually-hidden">Recipe {{ counterNow() }} of {{ counterTotal() }}: {{ activeTitle() }}</span>
+    </p>
+    <button type="button" class="fs-btn" aria-label="Next recipe"
+            [disabled]="active() >= count() - 1" (click)="next()">
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+</section>

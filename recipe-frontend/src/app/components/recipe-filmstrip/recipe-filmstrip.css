@@ -1,0 +1,264 @@
+:host {
+  display: block;
+  --fs-card-w: clamp(230px, 21vw, 300px);
+  --fs-card-h: calc(var(--fs-card-w) * 1.42);
+}
+
+@media (max-width: 575.98px) {
+  :host {
+    --fs-card-w: 64vw;
+  }
+}
+
+/* ---------- Stage: a light green studio backdrop with a faint grid ---------- */
+.fs-stage {
+  position: relative;
+  height: calc(var(--fs-card-h) + 5rem);
+  perspective: 1400px;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background-color: #f6faf4;
+  background-image:
+    linear-gradient(rgba(var(--rf-green-dark-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--rf-green-dark-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, #f6faf4, #eef5ec);
+  background-size: 32px 32px, 32px 32px, auto;
+  touch-action: pan-y;          /* vertical swipes still scroll the page */
+  user-select: none;
+  cursor: grab;
+}
+
+.fs-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.fs-stage:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 3px;
+}
+
+/* ---------- Cards ---------- */
+.fs-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--fs-card-w);
+  aspect-ratio: 1 / 1.42;
+  margin: calc(var(--fs-card-h) / -2) 0 0 calc(var(--fs-card-w) / -2);
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 14px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.4s ease;
+  -webkit-user-drag: none;
+}
+
+.is-dragging .fs-card {
+  transition: none;
+}
+
+.fs-card.is-hidden {
+  visibility: hidden;
+}
+
+/* Side cards stay solid and fade with a veil, so overlapping text never shows through. */
+.fs-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #f4f8f2;
+  opacity: var(--fs-veil, 0);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.fs-card:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 4px;
+}
+
+.fs-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 7px;
+  background: #fff;
+  border: 1px solid var(--rf-border);
+  border-radius: inherit;
+  box-shadow: 0 10px 28px rgba(31, 83, 38, 0.16);
+  transition: box-shadow 0.4s ease;
+}
+
+.is-active .fs-frame {
+  box-shadow: 0 24px 56px rgba(31, 83, 38, 0.3);
+}
+
+/* Top: green gradient with a faint plate-ring motif */
+.fs-top {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem 1.25rem;
+  border-radius: 9px 9px 0 0;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 42%,
+      transparent 0 30%, rgba(255, 255, 255, 0.12) 30.5% 31.5%,
+      transparent 32% 41%, rgba(255, 255, 255, 0.08) 41.5% 42.5%, transparent 43%),
+    linear-gradient(165deg, #3c8f44 0%, var(--rf-green-dark) 55%, #1f5326 100%);
+}
+
+.fs-pills {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.fs-pill {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fs-time {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--rf-ink);
+}
+
+.fs-rating {
+  margin-left: auto;
+  background: var(--rf-yellow);
+  color: var(--rf-ink);
+}
+
+/* Large bold title (white on the gradient is >= 4:1; large text needs 3:1). */
+.fs-title {
+  margin: 0;
+  font-size: calc(var(--fs-card-w) * 0.088);
+  font-weight: 700;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.fs-ingredients {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Bottom bar */
+.fs-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0 0 9px 9px;
+  background: var(--rf-ink);
+}
+
+.fs-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 3px solid var(--rf-yellow);
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.fs-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.fs-tag {
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-counts {
+  color: var(--rf-yellow);   /* 7.5:1 on ink */
+  font-size: 0.75rem;
+}
+
+/* ---------- Controls under the stage ---------- */
+.fs-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.fs-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--rf-green-dark);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rf-green-dark);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.fs-btn:hover:not(:disabled) {
+  background: var(--rf-green-dark);
+  color: #fff;
+}
+
+.fs-btn:disabled {
+  border-color: var(--rf-border);
+  color: var(--rf-border);
+  cursor: default;
+}
+
+.fs-counter {
+  margin: 0;
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--rf-ink);
+}
+
+/* Reduced motion: cards jump into place and only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .fs-card {
+    transition: opacity 0.3s ease;
+  }
+}

@@ -1,0 +1,19 @@
+/* Loading placeholder for the filmstrip view: same height and backdrop as its stage. */
+.filmstrip-placeholder {
+  --card-w: clamp(230px, 21vw, 300px);
+  height: calc(var(--card-w) * 1.42 + 5rem + 4rem); /* stage + controls */
+  display: grid;
+  place-items: center;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #f6faf4, #eef5ec);
+}
+
+.filmstrip-placeholder-card {
+  width: var(--card-w);
+}
+
+@media (max-width: 575.98px) {
+  .filmstrip-placeholder {
+    --card-w: 64vw;
+  }
+}

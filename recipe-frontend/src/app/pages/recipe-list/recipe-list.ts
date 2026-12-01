@@ -6,6 +6,7 @@ import { Subject, catchError, combineLatest, of, startWith, switchMap, tap } fro
 
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
+import { RecipeFilmstrip } from '../../components/recipe-filmstrip/recipe-filmstrip';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
@@ -14,7 +15,7 @@ import { Recipe } from '../../models/recipe';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, EmptyState, ErrorState],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -43,6 +44,12 @@ export class RecipeList {
 
   readonly skeletons = Array.from({ length: 6 }, (_, i) => i);
 
+  // Search results are shown in the 3D filmstrip by default; browsing without
+  // a search keeps the grid. The toggle remembers the choice while on this page.
+  searchActive = signal(false);
+  view = signal<'filmstrip' | 'grid'>('filmstrip');
+  showFilmstrip = computed(() => this.searchActive() && this.view() === 'filmstrip');
+
   // "Try again" after an error re-runs the current search.
   private reload$ = new Subject<void>();
 
@@ -57,6 +64,8 @@ export class RecipeList {
           const max = params.get('max_minutes');
           this.maxMinutes = max !== null && max !== '' ? Number(max) : null;
           this.page.set(Math.max(1, Number(params.get('page')) || 1));
+          // Decided from the URL (the applied search), not from what is typed in the form.
+          this.searchActive.set(!!(this.ingredient || this.tag || this.maxMinutes !== null));
           this.loading.set(true);
           this.error.set(null);
         }),

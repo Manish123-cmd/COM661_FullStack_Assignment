@@ -28,11 +28,18 @@
 
 @if (loading()) {
   <p class="visually-hidden" role="status">Loading recipes…</p>
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-    @for (i of skeletons; track i) {
-      <div class="col"><app-recipe-card-skeleton /></div>
-    }
-  </div>
+  @if (showFilmstrip()) {
+    <!-- Same footprint as the filmstrip stage, so the page doesn't jump when results arrive -->
+    <div class="filmstrip-placeholder">
+      <div class="filmstrip-placeholder-card"><app-recipe-card-skeleton /></div>
+    </div>
+  } @else {
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      @for (i of skeletons; track i) {
+        <div class="col"><app-recipe-card-skeleton /></div>
+      }
+    </div>
+  }
 } @else if (error(); as message) {
   <app-error-state title="Couldn't load recipes" [message]="message" (retry)="retry()" />
 } @else if (recipes().length === 0) {
@@ -47,15 +54,30 @@
     </app-empty-state>
   }
 } @else {
-  <p class="text-muted" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
-
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-    @for (recipe of recipes(); track recipe.recipe_id) {
-      <div class="col">
-        <app-recipe-card [recipe]="recipe" />
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
+    @if (searchActive()) {
+      <div class="btn-group btn-group-sm" role="group" aria-label="Show results as">
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'filmstrip'"
+                [attr.aria-pressed]="view() === 'filmstrip'" (click)="view.set('filmstrip')">Filmstrip</button>
+        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'grid'"
+                [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')">Grid</button>
       </div>
     }
   </div>
+
+  @if (showFilmstrip()) {
+    <app-recipe-filmstrip [recipes]="recipes()" label="Search results"
+                          [firstNumber]="firstShown()" [total]="total()" />
+  } @else {
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      @for (recipe of recipes(); track recipe.recipe_id) {
+        <div class="col">
+          <app-recipe-card [recipe]="recipe" />
+        </div>
+      }
+    </div>
+  }
 
   <!-- Pagination: changes ?page= in the URL -->
   @if (totalPages() > 1) {
