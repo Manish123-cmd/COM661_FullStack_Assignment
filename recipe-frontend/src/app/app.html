@@ -1,11 +1,13 @@
-<a class="visually-hidden-focusable btn btn-light position-absolute top-0 start-0 m-2" style="z-index: 1100;"
+<a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2" style="z-index: 1100;"
    href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 
 <!-- Collapses into a hamburger below the lg breakpoint; toggled with a signal (no Bootstrap JS). -->
-<nav class="navbar navbar-expand-lg navbar-dark site-nav mb-4" aria-label="Main"
+<nav class="navbar navbar-expand-lg site-nav mb-4" aria-label="Main"
      (keydown.escape)="closeMenu(true)">
   <div class="container">
-    <a class="navbar-brand fw-semibold" routerLink="/"><span aria-hidden="true">🍲</span> Recipe Finder</a>
+    <a class="navbar-brand py-1" routerLink="/">
+      <img src="images/logo-transparent.png" alt="Recipe Finder" height="40">
+    </a>
 
     <button #menuToggle type="button" class="navbar-toggler" aria-controls="main-nav"
             [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
@@ -42,12 +44,12 @@
             <span class="navbar-text d-inline-block py-2 py-lg-0">
               Hi, {{ user.username }}
               @if (auth.isAdmin()) {
-                <span class="badge text-bg-warning ms-1">Admin</span>
+                <span class="badge badge-admin ms-1">Admin</span>
               }
             </span>
           </li>
           <li class="nav-item">
-            <button type="button" class="btn btn-sm btn-outline-light" (click)="logout()">
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="logout()">
               Log out
             </button>
           </li>

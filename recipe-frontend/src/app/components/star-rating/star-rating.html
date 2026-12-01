@@ -9,7 +9,7 @@
               [tabIndex]="tabIndexFor(n)"
               [disabled]="disabled()"
               (click)="select(n)" (mouseenter)="hover.set(n)">
-        <span aria-hidden="true">{{ n <= shown() ? '★' : '☆' }}</span>
+        <span aria-hidden="true" [class.filled]="n <= shown()">{{ n <= shown() ? '★' : '☆' }}</span>
       </button>
     }
   </div>

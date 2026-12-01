@@ -1,0 +1,38 @@
+<section #section class="scrolly" [class.static]="reducedMotion()"
+         aria-label="What Recipe Finder does">
+  <div class="sticky">
+    <canvas #canvas class="frames" aria-hidden="true"></canvas>
+
+    @if (loaded() === 0) {
+      <div class="loading" aria-hidden="true">Loading… {{ loadingPercent() }}%</div>
+    }
+
+    <div class="copy">
+      @for (step of steps; track step.title; let i = $index) {
+        <div class="step" [class.active]="activeStep() === i && !reducedMotion()">
+          <p class="eyebrow">{{ step.eyebrow }}</p>
+          <h2 class="title">{{ step.title }}</h2>
+          <p class="text">{{ step.text }}</p>
+        </div>
+      }
+
+      <div class="step finale" [class.active]="showFinale() || reducedMotion()">
+        <img src="images/logo-transparent.png" alt="Recipe Finder" class="logo">
+        <h2 class="title">Dinner, sorted.</h2>
+        <p class="text">Rated and reviewed by real cooks. Join in and add your own.</p>
+        <div class="actions">
+          <a routerLink="/recipes" class="btn btn-primary btn-lg">Browse recipes</a>
+          <a routerLink="/register" class="btn btn-outline-primary btn-lg">Create account</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-rail" aria-hidden="true">
+      <div class="progress-fill" [style.height.%]="progress() * 100"></div>
+    </div>
+
+    @if (progress() < 0.03 && !reducedMotion()) {
+      <div class="scroll-hint" aria-hidden="true">Scroll ↓</div>
+    }
+  </div>
+</section>

@@ -10,14 +10,14 @@ import { ToastService } from '../../services/toast.service';
   template: `
     <div class="toast-container position-fixed bottom-0 end-0 p-3" role="status" aria-live="polite">
       @for (toast of toastService.toasts(); track toast.id) {
-        <div class="toast show border-0" [class]="'text-bg-' + toast.kind">
+        <!-- Colours: .toast-success / .toast-info in styles.css -->
+        <div class="toast show border-0" [class]="'toast-' + toast.kind">
           <div class="d-flex align-items-start">
             <div class="toast-body">
               <span aria-hidden="true" class="me-1">{{ toast.kind === 'success' ? '✓' : 'ℹ' }}</span>
               {{ toast.message }}
             </div>
-            <button type="button" class="btn-close me-2 mt-2 flex-shrink-0"
-                    [class.btn-close-white]="toast.kind === 'success'"
+            <button type="button" class="btn-close btn-close-white me-2 mt-2 flex-shrink-0"
                     aria-label="Dismiss notification" (click)="toastService.dismiss(toast.id)"></button>
           </div>
         </div>

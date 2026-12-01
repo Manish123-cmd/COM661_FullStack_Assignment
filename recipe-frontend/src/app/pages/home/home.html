@@ -1,7 +1,13 @@
+<!-- Page heading for screen readers; the animation's step titles below are h2s. -->
+<h1 class="visually-hidden">Recipe Finder</h1>
+
+<!-- Scroll animation (full width, breaks out of the page container) -->
+<app-noodle-scroll />
+
 <!-- Hero -->
-<section class="hero p-4 p-md-5 mb-5" aria-labelledby="hero-title">
+<section class="hero p-4 p-md-5 mb-5 mt-4" aria-labelledby="hero-title">
   <div class="col-lg-8 px-0">
-    <h1 id="hero-title" class="display-6 fw-bold mb-2">Find your next favourite recipe</h1>
+    <h2 id="hero-title" class="display-6 fw-bold mb-2">Find your next favourite recipe</h2>
     <p class="lead mb-4">Search over a hundred home-cooked recipes by what's already in your kitchen.</p>
 
     <form class="mb-3" role="search" (ngSubmit)="search()">

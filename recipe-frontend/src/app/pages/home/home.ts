@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
+import { NoodleScroll } from '../../components/noodle-scroll/noodle-scroll';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
 import { EmptyState } from '../../components/states/empty-state';
@@ -21,7 +22,7 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FormsModule, NoodleScroll, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
 })
 export class Home {

@@ -1,0 +1,182 @@
+/* The section is 450vh tall: that is the scroll distance the animation plays over. */
+.scrolly {
+  /* Colours come from the site theme tokens in src/styles.css. */
+  position: relative;
+  height: 450vh;
+  /* full screen width, even when placed inside a Bootstrap .container
+     (app-root has overflow-x: clip in styles.css, so 100vw adds no sideways scrollbar) */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: var(--rf-bg);
+  color: var(--rf-ink);
+}
+
+/* Stays on screen while the tall section scrolls past. */
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Text column: left side on desktop, top area on phones. */
+.copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.step {
+  position: absolute;
+  left: clamp(1.25rem, 6vw, 6rem);
+  top: 50%;
+  width: min(34rem, 34vw);
+  transform: translateY(calc(-50% + 24px));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+}
+
+.step.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s;
+  pointer-events: auto;
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rf-green-dark);
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+}
+
+.title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin-top: 0.9rem;
+  border-radius: 2px;
+  background: var(--rf-yellow);
+}
+
+.text {
+  color: var(--rf-brown);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.55;
+  max-width: 28rem;
+}
+
+.logo {
+  width: clamp(110px, 12vw, 170px);
+  height: auto;
+  margin: 0 0 0.5rem -0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Thin progress line on the right edge. */
+.progress-rail {
+  position: absolute;
+  right: 1.25rem;
+  top: 50%;
+  width: 3px;
+  height: 30vh;
+  transform: translateY(-50%);
+  background: rgba(var(--rf-green-rgb), 0.18);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 100%;
+  background: var(--rf-green);
+}
+
+.scroll-hint {
+  color: var(--rf-green-dark);
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% { transform: translate(-50%, 6px); }
+}
+
+/* Tablets and phones: text sits at the top, food fills the bottom. */
+@media (max-width: 991.98px) {
+  .step {
+    top: 5.5rem;
+    width: auto;
+    right: 1.25rem;
+    transform: translateY(24px);
+  }
+
+  .step.active {
+    transform: none;
+  }
+
+  .progress-rail {
+    display: none;
+  }
+}
+
+/* Reduced motion: no tall scroll area, just the finished dish with the final message. */
+.scrolly.static {
+  height: 100vh;
+  height: 100svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .step.active {
+    transition: none;
+  }
+
+  .scroll-hint {
+    animation: none;
+  }
+}
