@@ -18,11 +18,12 @@
   /* Shades derived from them */
   --rf-green-darker: #256a2c; /* hover (6.6:1 on white) */
   --rf-green-darkest: #1f5c25;/* pressed */
+  --rf-green-deep: #1f5326;    /* footer background (white 9:1, yellow 5.7:1) */
   --rf-green-rgb: 76, 176, 84;
   --rf-green-dark-rgb: 47, 122, 54;
   --rf-green-tint: #edf7ee;   /* chip / hero background (green-dark text on it 4.8:1) */
   --rf-green-tint-strong: #dcefdd;
-  --rf-surface-alt: #f5f8f4;  /* light panels and footer (brown text 7.3:1) */
+  --rf-surface-alt: #f5f8f4;  /* light panels (brown text 7.3:1) */
   --rf-border: #dde5da;
 
   /* Bootstrap overrides */
@@ -172,13 +173,6 @@ app-root {
 .form-check-input:focus-visible {
   outline: 3px solid var(--rf-green-dark);
   outline-offset: 2px;
-}
-
-/* ---------- Footer ---------- */
-.site-footer {
-  background-color: var(--rf-surface-alt);
-  border-top: 3px solid var(--rf-green);
-  color: var(--rf-brown);
 }
 
 /* ---------- Reusable bits ---------- */

@@ -13,6 +13,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { ViewportScroller } from '@angular/common';
 import { filter } from 'rxjs';
 
+import { SiteFooter } from './components/site-footer/site-footer';
 import { Toasts } from './components/toasts/toasts';
 import { AuthService } from './services/auth.service';
 import { ToastService } from './services/toast.service';
@@ -21,7 +22,7 @@ type MenuName = 'admin' | 'user';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toasts],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SiteFooter, Toasts],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -34,7 +35,6 @@ export class App {
   private router = inject(Router);
   private injector = inject(Injector);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly year = new Date().getFullYear();
 
   // Mobile panel (below the lg breakpoint) and the desktop dropdowns.
   menuOpen = signal(false);

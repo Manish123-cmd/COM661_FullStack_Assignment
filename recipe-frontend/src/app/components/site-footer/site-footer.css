@@ -1,0 +1,127 @@
+/* Deep green footer. Contrast on --rf-green-deep (#1F5326):
+   white 9:1, white at 80% 6.6:1, yellow headings 5.7:1. */
+:host {
+  display: block;
+  margin-top: auto;   /* pushed to the bottom of short pages (app-root is a flex column) */
+}
+
+.site-footer {
+  padding: 3rem 0 1.5rem;
+  background: var(--rf-green-deep);
+  border-top: 4px solid var(--rf-green);
+  color: #fff;
+}
+
+/* 4 equal columns; 2 on tablets; 1 on phones */
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+@media (max-width: 991.98px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 1. Brand */
+.footer-logo {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: 10px;
+  margin-bottom: 0.9rem;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.footer-logo img {
+  width: 100%;
+  height: auto;
+}
+
+.footer-name {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.footer-tagline {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+}
+
+/* Column headings */
+.footer-heading {
+  margin: 0 0 1rem;
+  color: var(--rf-yellow);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Link lists */
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a,
+.footer-text {
+  color: #fff;
+  text-decoration: none;
+}
+
+.footer-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  color: var(--rf-yellow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-links a:focus-visible,
+.footer-logo:focus-visible {
+  outline: 2px solid var(--rf-yellow);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Bottom line */
+.footer-bottom {
+  margin: 2.5rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Phones: big enough touch targets (min 44px tall) */
+@media (max-width: 575.98px) {
+  .footer-links {
+    gap: 0;
+  }
+
+  .footer-links a,
+  .footer-text {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

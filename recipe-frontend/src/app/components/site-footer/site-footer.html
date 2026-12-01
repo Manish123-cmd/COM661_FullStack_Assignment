@@ -1,0 +1,55 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <!-- 1. Brand -->
+      <div class="footer-brand">
+        <!-- White tile: the logo's green would disappear on the green background. -->
+        <a class="footer-logo" routerLink="/" aria-label="Recipe Finder home">
+          <img src="images/logo-transparent.png" alt="">
+        </a>
+        <p class="footer-name">Recipe Finder</p>
+        <p class="footer-tagline">Find a recipe for what's in your fridge.</p>
+      </div>
+
+      <!-- 2. Quick links -->
+      <nav aria-labelledby="footer-quick">
+        <h2 class="footer-heading" id="footer-quick">Quick Links</h2>
+        <ul class="footer-links">
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/recipes">Recipes</a></li>
+          @if (auth.isLoggedIn()) {
+            <li><a routerLink="/my-reviews">My reviews</a></li>
+          } @else {
+            <li><a routerLink="/login">Log in</a></li>
+          }
+        </ul>
+      </nav>
+
+      <!-- 3. Explore: shortcuts into the recipe search -->
+      <nav aria-labelledby="footer-explore">
+        <h2 class="footer-heading" id="footer-explore">Explore</h2>
+        <ul class="footer-links">
+          <li><a routerLink="/recipes" [queryParams]="{ max_minutes: 30 }">Under 30 minutes</a></li>
+          <li><a routerLink="/recipes" [queryParams]="{ tag: 'vegetarian' }">Vegetarian</a></li>
+          <li><a routerLink="/recipes" [queryParams]="{ tag: 'easy' }">Easy</a></li>
+          <li><a routerLink="/recipes" [queryParams]="{ tag: 'healthy' }">Healthy</a></li>
+        </ul>
+      </nav>
+
+      <!-- 4. Project -->
+      <nav aria-labelledby="footer-project">
+        <h2 class="footer-heading" id="footer-project">Project</h2>
+        <ul class="footer-links">
+          <li>
+            <a [href]="repoUrl" target="_blank" rel="noopener">
+              GitHub repository<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li class="footer-text">COM661 Full Stack Assignment</li>
+        </ul>
+      </nav>
+    </div>
+
+    <p class="footer-bottom">© {{ year }} Recipe Finder. All rights reserved.</p>
+  </div>
+</footer>
