@@ -19,18 +19,11 @@
   }
 }
 
-/* Full-width section that starts behind the floating navbar pill
-   (pulled up by the navbar's height; padding keeps the content clear of it). */
+/* Full-width band (breaks out of the page container). */
 .orb-section {
-  --nav-space: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1.5rem);
   width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-top: calc(-1 * var(--nav-space));
-  padding: calc(var(--nav-space) + 1.5rem) 0 2.5rem;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
+  margin: 0 0 3rem calc(50% - 50vw);
+  padding: 3.5rem 0;
   background: linear-gradient(180deg, #f3f9f1 0%, #ffffff 100%);
   touch-action: pan-y;
 }
@@ -172,12 +165,6 @@
   color: var(--rf-green-dark);
   font-size: 9.5px;
   white-space: nowrap;
-}
-
-.orb-tile.is-image {
-  padding: 0;
-  background-color: #fff;
-  background-repeat: no-repeat;
 }
 
 @media (max-width: 575.98px) {

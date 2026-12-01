@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { IntroSplash } from '../../components/intro-splash/intro-splash';
-import { NoodleScroll } from '../../components/noodle-scroll/noodle-scroll';
 import { RecipeOrb } from '../../components/recipe-orb/recipe-orb';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
@@ -24,7 +23,7 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, IntroSplash, RecipeOrb, NoodleScroll, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FormsModule, IntroSplash, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
 })
 export class Home {
@@ -46,20 +45,24 @@ export class Home {
     this.loadTopRated();
   }
 
-  // "Get started": scroll so the noodle animation fills the screen, and move
-  // focus to its heading (without a second jump).
+  // "Get started" (on the globe): go to the search box at the top and focus it.
   getStarted(): void {
-    const heading = document.getElementById('how-it-works');
-    const section = document.querySelector('app-noodle-scroll .scrolly');
-    if (!heading || !section) {
+    const hero = document.getElementById('hero-title');
+    const input = document.getElementById('home-ingredient');
+    if (!hero || !input) {
       return;
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: section.getBoundingClientRect().top + window.scrollY,
-      behavior: reduced ? 'auto' : 'smooth',
-    });
-    heading.focus({ preventScroll: true });
+    // scrollIntoView respects scroll-padding-top, so the heading lands below the navbar.
+    hero.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    input.focus({ preventScroll: true });
+  }
+
+  // "Skip the list of recipes" (after the globe): continue at Top rated.
+  skipToTopRated(): void {
+    const heading = document.getElementById('top-rated-title');
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus({ preventScroll: true });
   }
 
   search(): void {

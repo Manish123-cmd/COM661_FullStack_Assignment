@@ -15,9 +15,8 @@ import { Router, RouterLink } from '@angular/router';
 import { Recipe } from '../../models/recipe';
 import { formatMinutes, titleCase } from '../../utils/text';
 
-const TILES_DESKTOP = 70;      // ~56 recipe tiles + ~14 image tiles
-const TILES_PHONE = 40;        // fewer, bigger-looking tiles on a small globe
-const IMAGE_EVERY = 5;         // every 5th tile is a food close-up
+const TILES_DESKTOP = 70;
+const TILES_PHONE = 40;        // fewer tiles on the small phone globe
 const GOLDEN_ANGLE = 2.39996;  // radians
 const AUTO_SPIN = 0.006;       // degrees per ms (6°/s)
 const DRAG_SPEED = 0.35;       // degrees per pixel dragged
@@ -25,37 +24,12 @@ const DRAG_THRESHOLD_PX = 6;
 const MAX_TILT = 60;
 const FRICTION_MS = 450;       // inertia: velocity falls to 1/e in this time
 
-// Food close-ups cut from the HD noodle frames (1560×1215 px).
-// [frame, centre x, centre y, crop width] in frame pixels; tiles are 3:2.
-const FRAME_W = 1560;
-const FRAME_H = 1215;
-const CROPS: [number, number, number, number, string][] = [
-  [1, 700, 250, 380, 'Shrimp'],
-  [1, 950, 180, 300, 'Lime'],
-  [1, 930, 515, 320, 'Chillies'],
-  [1, 790, 800, 420, 'Noodle spiral'],
-  [118, 870, 610, 520, 'Finished plate'],
-  [1, 1070, 710, 330, 'Shrimp'],
-  [118, 790, 640, 1250, 'Pad thai'],
-  [118, 1040, 515, 330, 'Lime on the plate'],
-];
-
-interface RecipeTile {
-  kind: 'recipe';
+interface Tile {
   id: number;
   title: string;
   time: string;
   transform: string;
 }
-
-interface ImageTile {
-  kind: 'image';
-  label: string;
-  transform: string;
-  background: { image: string; size: string; position: string };
-}
-
-type Tile = RecipeTile | ImageTile;
 
 /**
  * Interactive 3D globe of recipe tiles (CSS 3D, no library).
@@ -80,12 +54,13 @@ export class RecipeOrb {
 
   retry = output<void>();
   getStarted = output<void>();
+  /** "Skip the list of recipes" link: the page moves focus past the globe. */
+  skipList = output<void>();
 
   /** Phones get fewer tiles (decided by a media query, updated on resize). */
   compact = signal(false);
 
   tiles = computed<Tile[]>(() => buildTiles(this.recipes(), this.compact() ? TILES_PHONE : TILES_DESKTOP));
-  tileRecipes = computed(() => this.tiles().filter((t): t is RecipeTile => t.kind === 'recipe'));
 
   private sphere = viewChild<ElementRef<HTMLElement>>('sphere');
   private stage = viewChild<ElementRef<HTMLElement>>('stage');
@@ -253,10 +228,8 @@ export class RecipeOrb {
       return;
     }
     const tile = this.tiles()[Number(el.dataset['tile'])];
-    if (tile?.kind === 'recipe') {
+    if (tile) {
       this.router.navigate(['/recipes', tile.id]);
-    } else if (tile) {
-      this.router.navigate(['/recipes']);
     }
   }
 
@@ -278,9 +251,9 @@ export class RecipeOrb {
     this.apply();
   }
 
-  skipList(event: Event): void {
+  onSkipList(event: Event): void {
     event.preventDefault();
-    this.getStarted.emit();
+    this.skipList.emit();
   }
 }
 
@@ -288,21 +261,12 @@ function clampTilt(value: number): number {
   return Math.max(-MAX_TILT, Math.min(MAX_TILT, value));
 }
 
-/** Spread `count` tiles over a sphere; every IMAGE_EVERY-th one is a food photo. */
+/** Spread `count` recipe tiles over a sphere (Fibonacci distribution). */
 function buildTiles(recipes: Recipe[], count: number): Tile[] {
-  if (recipes.length === 0) {
-    return [];
-  }
-  const imageCount = Math.floor(count / IMAGE_EVERY);
-  const recipeCount = Math.min(recipes.length, count - imageCount);
-  const total = recipeCount + imageCount;
-  // Spread the chosen recipes evenly through the whole list.
-  const picked = Array.from({ length: recipeCount }, (_, i) => recipes[Math.floor((i * recipes.length) / recipeCount)]);
-
-  const tiles: Tile[] = [];
-  let recipeIndex = 0;
-  let imageIndex = 0;
-  for (let i = 0; i < total; i++) {
+  const total = Math.min(recipes.length, count);
+  return Array.from({ length: total }, (_, i) => {
+    // Spread the chosen recipes evenly through the whole list.
+    const recipe = recipes[Math.floor((i * recipes.length) / total)];
     const y = 1 - (2 * (i + 0.5)) / total;
     const r = Math.sqrt(1 - y * y);
     const phi = i * GOLDEN_ANGLE;
@@ -310,36 +274,12 @@ function buildTiles(recipes: Recipe[], count: number): Tile[] {
     const z = Math.sin(phi) * r;
     const theta = (Math.atan2(x, z) * 180) / Math.PI;
     const lat = (Math.asin(y) * 180) / Math.PI;
-    // --orb-lift is 12px on hover (CSS), so the tile moves out of the sphere.
-    const transform = `rotateY(${theta.toFixed(2)}deg) rotateX(${lat.toFixed(2)}deg) translateZ(calc(var(--orb-r) + var(--orb-lift, 0px)))`;
-
-    const wantImage = i % IMAGE_EVERY === 2 && imageIndex < imageCount;
-    if ((wantImage || recipeIndex >= picked.length) && imageIndex < imageCount) {
-      const [frame, cx, cy, cw, label] = CROPS[imageIndex % CROPS.length];
-      imageIndex++;
-      const ch = (cw * 2) / 3;
-      const left = Math.max(0, Math.min(FRAME_W - cw, cx - cw / 2));
-      const top = Math.max(0, Math.min(FRAME_H - ch, cy - ch / 2));
-      tiles.push({
-        kind: 'image',
-        label,
-        transform,
-        background: {
-          image: `url(frames/noodle/hd/frame_${String(frame).padStart(3, '0')}.webp)`,
-          size: `${((FRAME_W / cw) * 100).toFixed(1)}% auto`,
-          position: `${((left / (FRAME_W - cw)) * 100).toFixed(1)}% ${((top / (FRAME_H - ch)) * 100).toFixed(1)}%`,
-        },
-      });
-    } else {
-      const recipe = picked[recipeIndex++];
-      tiles.push({
-        kind: 'recipe',
-        id: recipe.recipe_id,
-        title: titleCase(recipe.name),
-        time: formatMinutes(recipe.minutes),
-        transform,
-      });
-    }
-  }
-  return tiles;
+    return {
+      id: recipe.recipe_id,
+      title: titleCase(recipe.name),
+      time: formatMinutes(recipe.minutes),
+      // --orb-lift is 12px on hover (CSS), so the tile moves out of the sphere.
+      transform: `rotateY(${theta.toFixed(2)}deg) rotateX(${lat.toFixed(2)}deg) translateZ(calc(var(--orb-r) + var(--orb-lift, 0px)))`,
+    };
+  });
 }

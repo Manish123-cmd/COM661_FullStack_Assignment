@@ -1,21 +1,10 @@
 <!-- Intro overlay, once per browser session -->
 <app-intro-splash />
 
-<!-- Page heading for screen readers; the sections below use h2s. -->
-<h1 class="visually-hidden">Recipe Finder</h1>
-
-<!-- 1. Interactive recipe globe (full width, starts behind the floating navbar) -->
-<app-recipe-orb [recipes]="allRecipes()" [loading]="loading()" [error]="error()"
-                (retry)="loadTopRated()" (getStarted)="getStarted()" />
-
-<!-- 2. Scroll animation. "Get started" scrolls here and focuses this heading. -->
-<h2 id="how-it-works" class="visually-hidden" tabindex="-1">How Recipe Finder works</h2>
-<app-noodle-scroll />
-
-<!-- Hero -->
-<section class="hero p-4 p-md-5 mb-5 mt-4" aria-labelledby="hero-title">
+<!-- Hero: the page's main heading and search, directly under the navbar -->
+<section class="hero p-4 p-md-5 mb-5 mt-2" aria-labelledby="hero-title">
   <div class="col-lg-8 px-0">
-    <h2 id="hero-title" class="display-6 fw-bold mb-2">Find your next favourite recipe</h2>
+    <h1 id="hero-title" class="display-6 fw-bold mb-2">Find your next favourite recipe</h1>
     <p class="lead mb-4">Search over a hundred home-cooked recipes by what's already in your kitchen.</p>
 
     <form class="mb-3" role="search" (ngSubmit)="search()">
@@ -39,10 +28,14 @@
   </div>
 </section>
 
+<!-- Interactive recipe globe ("Get started" jumps back up to the search) -->
+<app-recipe-orb [recipes]="allRecipes()" [loading]="loading()" [error]="error()"
+                (retry)="loadTopRated()" (getStarted)="getStarted()" (skipList)="skipToTopRated()" />
+
 <!-- Top rated -->
 <section id="top-rated" aria-labelledby="top-rated-title" class="mb-4">
   <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-    <h2 id="top-rated-title" class="h4 mb-0">Top rated</h2>
+    <h2 id="top-rated-title" class="h4 mb-0" tabindex="-1">Top rated</h2>
     <a routerLink="/recipes">See all recipes</a>
   </div>
 

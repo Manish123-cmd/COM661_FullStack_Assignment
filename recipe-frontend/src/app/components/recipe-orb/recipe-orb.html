@@ -29,19 +29,11 @@
              (pointerenter)="onPointerEnter($event)" (pointerleave)="onPointerLeave()"
              (click)="onClick($event)" (keydown)="onKeydown($event)">
           <div #sphere class="orb-sphere" [style.transform]="initialTransform">
-            @for (tile of tiles(); track $index; let i = $index) {
-              @if (tile.kind === 'recipe') {
-                <div class="orb-tile" [attr.data-tile]="i" aria-hidden="true" [style.transform]="tile.transform">
-                  <span class="orb-tile-name">{{ tile.title }}</span>
-                  <span class="orb-tile-time">⏱ {{ tile.time }}</span>
-                </div>
-              } @else {
-                <div class="orb-tile is-image" [attr.data-tile]="i" aria-hidden="true"
-                     [style.transform]="tile.transform"
-                     [style.background-image]="tile.background.image"
-                     [style.background-size]="tile.background.size"
-                     [style.background-position]="tile.background.position"></div>
-              }
+            @for (tile of tiles(); track tile.id; let i = $index) {
+              <div class="orb-tile" [attr.data-tile]="i" aria-hidden="true" [style.transform]="tile.transform">
+                <span class="orb-tile-name">{{ tile.title }}</span>
+                <span class="orb-tile-time">⏱ {{ tile.time }}</span>
+              </div>
             }
           </div>
         </div>
@@ -49,11 +41,11 @@
         <!-- The same recipes as real links, for keyboard and screen reader users.
              Each link appears when it gets keyboard focus. -->
         <nav class="orb-list" aria-label="Recipes on the globe">
-          <a class="visually-hidden-focusable orb-list-link" href="#how-it-works" (click)="skipList($event)">
-            Skip the list of {{ tileRecipes().length }} recipes
+          <a class="visually-hidden-focusable orb-list-link" href="#top-rated" (click)="onSkipList($event)">
+            Skip the list of {{ tiles().length }} recipes
           </a>
           <ul>
-            @for (tile of tileRecipes(); track tile.id) {
+            @for (tile of tiles(); track tile.id) {
               <li><a class="visually-hidden-focusable orb-list-link" [routerLink]="['/recipes', tile.id]">{{ tile.title }}</a></li>
             }
           </ul>

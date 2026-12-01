@@ -154,7 +154,7 @@ html {
   scroll-padding-top: var(--rf-nav-clearance);
 }
 
-/* overflow-x: clip — full-width sections (the home page animation) use 100vw,
+/* overflow-x: clip — full-width sections (the home page recipe globe band) use 100vw,
    which includes the vertical scrollbar and would add a sideways scrollbar.
    clip (unlike hidden) doesn't create a scroll container, so position: sticky
    keeps working. It's set here rather than on <body> because Chromium doesn't
