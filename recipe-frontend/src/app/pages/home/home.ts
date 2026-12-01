@@ -1,9 +1,9 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
+import { FallingHero } from '../../components/falling-hero/falling-hero';
 import { IntroSplash } from '../../components/intro-splash/intro-splash';
 import { RecipeOrb } from '../../components/recipe-orb/recipe-orb';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
@@ -23,15 +23,12 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, IntroSplash, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FallingHero, IntroSplash, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
 })
 export class Home {
-  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private recipeService = inject(RecipeService);
-
-  ingredient = '';
 
   // All recipes: shared by the globe and the Top rated section.
   protected allRecipes = signal<Recipe[]>([]);
@@ -45,17 +42,11 @@ export class Home {
     this.loadTopRated();
   }
 
-  // "Get started" (on the globe): go to the search box at the top and focus it.
+  // "Get started" (on the globe): back to the search box at the top and focus it.
   getStarted(): void {
-    const hero = document.getElementById('hero-title');
-    const input = document.getElementById('home-ingredient');
-    if (!hero || !input) {
-      return;
-    }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // scrollIntoView respects scroll-padding-top, so the heading lands below the navbar.
-    hero.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    input.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    document.getElementById('home-ingredient')?.focus({ preventScroll: true });
   }
 
   // "Skip the list of recipes" (after the globe): continue at Top rated.
@@ -63,13 +54,6 @@ export class Home {
     const heading = document.getElementById('top-rated-title');
     heading?.scrollIntoView({ block: 'start' });
     heading?.focus({ preventScroll: true });
-  }
-
-  search(): void {
-    const ingredient = this.ingredient.trim();
-    this.router.navigate(['/recipes'], {
-      queryParams: ingredient ? { ingredient } : {},
-    });
   }
 
   // The backend has no "sort by rating", so read every recipe with the existing

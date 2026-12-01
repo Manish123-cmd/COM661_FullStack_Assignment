@@ -250,14 +250,6 @@ app-root {
   font-weight: 500;
 }
 
-/* Home page hero */
-.hero {
-  background: linear-gradient(135deg, var(--rf-green-tint) 0%, var(--rf-bg) 100%);
-  border: 1px solid var(--rf-border);
-  border-left: 6px solid var(--rf-yellow);
-  border-radius: 1rem;
-}
-
 /* Toasts (see components/toasts) */
 .toast-success {
   background-color: var(--rf-green-dark);
