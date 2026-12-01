@@ -1,0 +1,249 @@
+:host {
+  display: block;
+  --orb-r: 260px;
+  --tile-w: 96px;
+  --tile-h: 64px;
+}
+
+@media (max-width: 991.98px) {
+  :host {
+    --orb-r: 210px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  :host {
+    --orb-r: 42vw;
+    --tile-w: 80px;
+    --tile-h: 53px;
+  }
+}
+
+/* Full-width section that starts behind the floating navbar pill
+   (pulled up by the navbar's height; padding keeps the content clear of it). */
+.orb-section {
+  --nav-space: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1.5rem);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--nav-space));
+  padding: calc(var(--nav-space) + 1.5rem) 0 2.5rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #f3f9f1 0%, #ffffff 100%);
+  touch-action: pan-y;
+}
+
+.orb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+@media (max-width: 991.98px) {
+  .orb-grid {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+}
+
+/* ---------- Text ---------- */
+.orb-title {
+  margin: 0 0 0.75rem;
+  color: var(--rf-ink);
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.orb-lead {
+  margin: 0 0 1.75rem;
+  color: var(--rf-brown);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+}
+
+.orb-cta {
+  display: inline-block;
+  padding: 0.9rem 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rf-green-dark);
+  color: #fff;                /* 5.3:1 */
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(31, 83, 38, 0.25);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.orb-cta:hover {
+  background: var(--rf-green-darker);
+  transform: translateY(-1px);
+}
+
+.orb-browse {
+  display: block;
+  margin-top: 0.9rem;
+  color: var(--rf-green-dark);
+  font-size: 0.95rem;
+}
+
+.orb-cta:focus-visible,
+.orb-browse:focus-visible,
+.orb-stage:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 4px;
+}
+
+/* ---------- Globe ---------- */
+.orb-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--orb-r) * 2 + var(--tile-h) + 2rem);
+}
+
+.orb-stage {
+  position: relative;
+  width: min(100%, calc(var(--orb-r) * 2 + var(--tile-w) + 2rem));
+  height: calc(var(--orb-r) * 2 + var(--tile-h) + 2rem);
+  perspective: 1200px;
+  border-radius: 50%;
+  touch-action: none;           /* only the globe itself takes over touch */
+  user-select: none;
+  cursor: grab;
+}
+
+.orb-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.orb-sphere {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.orb-tile {
+  position: absolute;
+  left: calc(var(--tile-w) / -2);
+  top: calc(var(--tile-h) / -2);
+  width: var(--tile-w);
+  height: var(--tile-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 7px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--rf-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(31, 83, 38, 0.1);
+  backface-visibility: hidden;  /* only the front half of the globe shows */
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.orb-tile:hover {
+  --orb-lift: 12px;             /* moves the tile out of the sphere (see transform in TS) */
+  border-color: var(--rf-green);
+  z-index: 1;
+}
+
+.orb-tile-name {
+  color: var(--rf-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.orb-tile-time {
+  color: var(--rf-green-dark);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.orb-tile.is-image {
+  padding: 0;
+  background-color: #fff;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 575.98px) {
+  .orb-tile-name {
+    font-size: 10px;
+  }
+
+  .orb-tile-time {
+    font-size: 9px;
+  }
+}
+
+/* Loading: a soft, pulsing ball */
+.orb-skeleton {
+  width: calc(var(--orb-r) * 2);
+  max-width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6f1e4 55%, #d6e8d3 100%);
+  animation: orb-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes orb-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.orb-error {
+  max-width: 22rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--rf-border);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--rf-ink);
+  text-align: center;
+}
+
+/* Hidden recipe list: a link shows as a chip under the globe when focused. */
+.orb-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orb-list-link:focus {
+  position: absolute !important;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rf-green-dark);
+  box-shadow: 0 6px 20px rgba(31, 83, 38, 0.2);
+  outline: 3px solid var(--rf-green-dark);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-skeleton {
+    animation: none;
+  }
+
+  .orb-cta:hover {
+    transform: none;
+  }
+}

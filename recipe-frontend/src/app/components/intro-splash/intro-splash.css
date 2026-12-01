@@ -1,0 +1,125 @@
+/* Timeline (2.2s): logo 0–0.75s, letters 0.7–1.35s, underline 1.4–1.8s,
+   hold, then the whole overlay fades out over 0.5s. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;            /* above the navbar (1030) and toasts (1090) */
+  display: grid;
+  place-items: center;
+  background: var(--rf-bg);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rf-brown);       /* 7.8:1 */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.splash-skip:hover {
+  color: var(--rf-ink);
+}
+
+.splash-skip:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+.splash-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo drops in with a small bounce (the chef hat "lands"). */
+.splash-logo {
+  width: clamp(150px, 22vw, 220px);
+  height: auto;
+  animation: logo-drop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes logo-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-32px) scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(5px) scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.splash-word {
+  margin: 1.25rem 0 0;
+  color: var(--rf-ink);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.splash-letter {
+  display: inline-block;
+  animation: letter-in 0.35s ease-out both;
+  animation-delay: calc(0.7s + var(--i) * 50ms);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Short yellow line that grows out from the centre. */
+.splash-underline {
+  display: block;
+  width: 4rem;
+  height: 4px;
+  margin-top: 0.75rem;
+  border-radius: 2px;
+  background: var(--rf-yellow);
+  transform: scaleX(0);
+  transform-origin: center;
+  animation: underline-grow 0.4s ease-out 1.4s forwards;
+}
+
+@keyframes underline-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Reduced motion: no movement, everything shown at once, then the fade. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-letter {
+    animation: none;
+  }
+
+  .splash-underline {
+    animation: none;
+    transform: none;
+  }
+}

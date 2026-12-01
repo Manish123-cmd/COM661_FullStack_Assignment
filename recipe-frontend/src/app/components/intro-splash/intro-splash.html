@@ -1,0 +1,16 @@
+@if (visible()) {
+  <div class="splash" [class.is-leaving]="leaving()" role="region" aria-label="Welcome">
+    <button #skipButton type="button" class="splash-skip" (click)="skip()">Skip</button>
+
+    <div class="splash-mark">
+      <img class="splash-logo" src="images/logo-transparent.png" alt="">
+      <p class="splash-word">
+        <span class="visually-hidden">Recipe Finder</span>
+        @for (ch of letters; track $index) {
+          <span class="splash-letter" aria-hidden="true" [style.--i]="$index">{{ ch === ' ' ? ' ' : ch }}</span>
+        }
+      </p>
+      <span class="splash-underline" aria-hidden="true"></span>
+    </div>
+  </div>
+}

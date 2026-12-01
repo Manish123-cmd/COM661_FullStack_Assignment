@@ -1,7 +1,15 @@
-<!-- Page heading for screen readers; the animation's step titles below are h2s. -->
+<!-- Intro overlay, once per browser session -->
+<app-intro-splash />
+
+<!-- Page heading for screen readers; the sections below use h2s. -->
 <h1 class="visually-hidden">Recipe Finder</h1>
 
-<!-- Scroll animation (full width, breaks out of the page container) -->
+<!-- 1. Interactive recipe globe (full width, starts behind the floating navbar) -->
+<app-recipe-orb [recipes]="allRecipes()" [loading]="loading()" [error]="error()"
+                (retry)="loadTopRated()" (getStarted)="getStarted()" />
+
+<!-- 2. Scroll animation. "Get started" scrolls here and focuses this heading. -->
+<h2 id="how-it-works" class="visually-hidden" tabindex="-1">How Recipe Finder works</h2>
 <app-noodle-scroll />
 
 <!-- Hero -->

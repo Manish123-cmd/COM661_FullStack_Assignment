@@ -144,6 +144,11 @@
   }
 }
 
+/* The home page intro splash covers the screen; stop the page scrolling under it. */
+html.rf-splash-open {
+  overflow: hidden;
+}
+
 /* In-page jumps (#fragment links, focus scrolling) land below the pill. */
 html {
   scroll-padding-top: var(--rf-nav-clearance);

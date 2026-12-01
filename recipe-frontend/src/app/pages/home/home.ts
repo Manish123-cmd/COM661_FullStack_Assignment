@@ -4,7 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
+import { IntroSplash } from '../../components/intro-splash/intro-splash';
 import { NoodleScroll } from '../../components/noodle-scroll/noodle-scroll';
+import { RecipeOrb } from '../../components/recipe-orb/recipe-orb';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
 import { EmptyState } from '../../components/states/empty-state';
@@ -22,7 +24,7 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FormsModule, NoodleScroll, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FormsModule, IntroSplash, RecipeOrb, NoodleScroll, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
 })
 export class Home {
@@ -32,7 +34,8 @@ export class Home {
 
   ingredient = '';
 
-  private allRecipes = signal<Recipe[]>([]);
+  // All recipes: shared by the globe and the Top rated section.
+  protected allRecipes = signal<Recipe[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
 
@@ -41,6 +44,22 @@ export class Home {
 
   constructor() {
     this.loadTopRated();
+  }
+
+  // "Get started": scroll so the noodle animation fills the screen, and move
+  // focus to its heading (without a second jump).
+  getStarted(): void {
+    const heading = document.getElementById('how-it-works');
+    const section = document.querySelector('app-noodle-scroll .scrolly');
+    if (!heading || !section) {
+      return;
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: section.getBoundingClientRect().top + window.scrollY,
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+    heading.focus({ preventScroll: true });
   }
 
   search(): void {
