@@ -26,9 +26,11 @@
   </div>
 </form>
 
-@if (loading()) {
+@if (loading() && !(showBook() && recipes().length)) {
   <p class="visually-hidden" role="status">Loading recipes…</p>
-  @if (showFilmstrip()) {
+  @if (showBook()) {
+    <div class="book-placeholder placeholder-glow" aria-hidden="true"><span class="placeholder w-100 h-100"></span></div>
+  } @else if (showFilmstrip()) {
     <!-- Same footprint as the filmstrip stage, so the page doesn't jump when results arrive -->
     <div class="filmstrip-placeholder">
       <div class="filmstrip-placeholder-card"><app-recipe-card-skeleton /></div>
@@ -56,17 +58,19 @@
 } @else {
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <p class="text-muted mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
-    @if (searchActive()) {
-      <div class="btn-group btn-group-sm" role="group" aria-label="Show results as">
-        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'filmstrip'"
-                [attr.aria-pressed]="view() === 'filmstrip'" (click)="view.set('filmstrip')">Filmstrip</button>
-        <button type="button" class="btn btn-outline-primary" [class.active]="view() === 'grid'"
-                [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')">Grid</button>
-      </div>
-    }
+    <div class="view-toggle" role="group" aria-label="Show recipes as">
+      @for (opt of viewOptions(); track opt.value) {
+        <button type="button" [class.active]="view() === opt.value" [attr.aria-pressed]="view() === opt.value"
+                (click)="setView(opt.value)">{{ opt.label }}</button>
+      }
+    </div>
   </div>
 
-  @if (showFilmstrip()) {
+  @if (showBook()) {
+    <app-recipe-book [recipes]="recipes()" [firstNumber]="firstShown()" [total]="total()"
+                     [page]="shownPage()" [totalPages]="totalPages()" [loading]="loading()"
+                     (pageRequest)="onBookPage($event)" />
+  } @else if (showFilmstrip()) {
     <app-recipe-filmstrip [recipes]="recipes()" label="Search results"
                           [firstNumber]="firstShown()" [total]="total()" />
   } @else {

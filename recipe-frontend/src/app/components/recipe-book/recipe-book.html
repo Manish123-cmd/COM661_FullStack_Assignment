@@ -1,0 +1,77 @@
+<!-- One printed page (left = recipe text, right = method). -->
+<ng-template #pageTpl let-ref>
+  @if (ref) {
+    @if (ref.side === 'left') {
+      <app-book-left-page [recipe]="ref.recipe" [number]="ref.number" [pageNumber]="ref.number * 2 - 1" />
+    } @else {
+      <app-book-right-page [recipe]="ref.recipe" [pageNumber]="ref.number * 2" />
+    }
+  }
+</ng-template>
+
+<section class="rb" role="region" aria-roledescription="book" aria-label="Recipe book">
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ liveText() }}</p>
+
+  <div class="rb-row">
+    <button type="button" class="rb-arrow" aria-label="Previous recipe" [disabled]="!canPrev()" (click)="turn('prev')">
+      <span aria-hidden="true">‹</span>
+    </button>
+
+    <div #book class="rb-book" [class.is-single]="single()" [class.is-turning]="!!flip()" tabindex="0"
+         aria-label="Recipe book pages. Use the left and right arrow keys to turn the page."
+         (keydown)="onKeydown($event)" (wheel)="onWheel($event)"
+         (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+         (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+         (lostpointercapture)="onPointerUp($event)">
+      <div #spread class="rb-spread">
+        @if (!single()) {
+          <!-- Pages underneath; only links on the visible spread are focusable. -->
+          <div class="rb-page rb-page-left" [inert]="!!flip()">
+            <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: baseLeft() }" />
+            <div class="rb-under-shade" aria-hidden="true"></div>
+          </div>
+          <div class="rb-page rb-page-right" [inert]="!!flip()">
+            <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: baseRight() }" />
+            <div class="rb-under-shade" aria-hidden="true"></div>
+          </div>
+          <div class="rb-spine" aria-hidden="true"></div>
+        } @else {
+          <div class="rb-page rb-page-single" [inert]="!!flip()">
+            <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: basePage() }" />
+            <div class="rb-under-shade" aria-hidden="true"></div>
+          </div>
+        }
+
+        <!-- The page being turned: front and back face. -->
+        @if (flip(); as f) {
+          <div #leaf class="rb-leaf" [class.on-left]="!single() && f.leafSide === 'left'" [class.single]="single()"
+               [style.transform]="leafStart()" inert aria-hidden="true">
+            <div class="rb-face rb-face-front">
+              <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: f.front }" />
+              <div class="rb-leaf-shade"></div>
+            </div>
+            @if (f.back) {
+              <div class="rb-face rb-face-back">
+                <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: f.back }" />
+                <div class="rb-leaf-shade"></div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="rb-loading" role="status">Loading the next recipes…</div>
+      }
+    </div>
+
+    <button type="button" class="rb-arrow" aria-label="Next recipe" [disabled]="!canNext()" (click)="turn('next')">
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <div class="rb-foot">
+    <span class="rb-counter" aria-hidden="true">{{ counter() }}</span>
+    <span class="rb-hint">Scroll or use ← → to turn the page</span>
+  </div>
+</section>

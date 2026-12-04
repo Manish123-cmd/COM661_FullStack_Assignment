@@ -17,3 +17,45 @@
     --card-w: 64vw;
   }
 }
+
+/* "Book | Grid" segmented pill control */
+.view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.view-toggle button {
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rf-brown);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.view-toggle button:hover {
+  color: var(--rf-ink);
+}
+
+.view-toggle button.active {
+  background: var(--rf-green-dark);
+  color: #fff;                      /* 5.3:1 */
+}
+
+.view-toggle button:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+/* Loading placeholder in the shape of the open book. */
+.book-placeholder {
+  width: min(1100px, calc(100% - 7rem), calc((100svh - var(--rf-nav-top) - var(--rf-nav-h) - 120px) * 1.6));
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+}

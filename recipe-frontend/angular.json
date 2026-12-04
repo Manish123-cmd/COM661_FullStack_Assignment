@@ -27,6 +27,8 @@
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/@fontsource/playfair-display/700.css",
+              "node_modules/@fontsource/playfair-display/700-italic.css",
               "src/styles.css"
             ]
           },

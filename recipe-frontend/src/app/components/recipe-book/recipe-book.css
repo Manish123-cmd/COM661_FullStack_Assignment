@@ -1,0 +1,263 @@
+:host {
+  display: block;
+}
+
+.rb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rb-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.5vw, 1.25rem);
+  width: 100%;
+}
+
+/* ---------- The book ----------
+   16:10, at most 1100px wide, and never taller than the screen allows (so it
+   can be fully in view under the navbar with its controls). The green-deep
+   edge around both pages is the cover. */
+.rb-book {
+  --paper: #fffdf8;
+  position: relative;
+  flex: 0 1 auto;
+  width: min(1100px, calc(100% - 7rem), calc((100svh - (var(--rf-nav-top) + var(--rf-nav-h)) - 120px) * 1.6));
+  aspect-ratio: 16 / 10;
+  padding: 7px;
+  border-radius: 14px;
+  background: var(--rf-green-deep);
+  box-shadow: 0 24px 48px rgba(31, 61, 34, 0.22), 0 4px 10px rgba(31, 61, 34, 0.12);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.rb-book:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 4px;
+}
+
+.rb-spread {
+  position: relative;
+  display: flex;
+  height: 100%;
+  perspective: 2000px;
+}
+
+/* Pages: warm white paper, a little darker towards the spine. */
+.rb-page {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  container-type: inline-size;
+  background: var(--paper);
+}
+
+.rb-page-left {
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(to left, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+.rb-page-right {
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(to right, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+.rb-page-single {
+  border-radius: 8px;
+  background: linear-gradient(to right, rgba(62, 53, 45, 0.08), rgba(62, 53, 45, 0) 7%), var(--paper);
+}
+
+/* The spine: a dark crease down the middle. */
+.rb-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, rgba(31, 61, 34, 0) 0%, rgba(31, 61, 34, 0.22) 46%, rgba(31, 61, 34, 0.32) 50%,
+    rgba(31, 61, 34, 0.22) 54%, rgba(31, 61, 34, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Shadow on the page underneath while a page turns over it (opacity animated in TS). */
+.rb-under-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgba(31, 61, 34, 0.55), rgba(31, 61, 34, 0.1));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rb-page-left .rb-under-shade {
+  background: linear-gradient(to left, rgba(31, 61, 34, 0.55), rgba(31, 61, 34, 0.1));
+}
+
+/* ---------- The turning leaf ----------
+   Forward: sits on the right half and rotates 0 -> -180deg around the spine.
+   Backward: sits on the left half and rotates 0 -> 180deg around the spine.
+   Phones: covers the single page and rotates around its left edge. */
+.rb-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 3;
+  will-change: transform;
+}
+
+.rb-leaf.on-left {
+  left: 0;
+  transform-origin: right center;
+}
+
+.rb-leaf.single {
+  left: 0;
+  width: 100%;
+  transform-origin: left center;
+}
+
+.rb-face {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  background: var(--paper);
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.rb-face-front {
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(to right, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+.rb-leaf.on-left .rb-face-front {
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(to left, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+.rb-leaf.single .rb-face-front {
+  border-radius: 8px;
+}
+
+/* The back face is the next page on the other side, so it is mirrored back. */
+.rb-face-back {
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(to left, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+.rb-leaf.on-left .rb-face-back {
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(to right, rgba(62, 53, 45, 0.1), rgba(62, 53, 45, 0) 9%), var(--paper);
+}
+
+/* Light/shade moving across the leaf as it bends (opacity animated in TS). */
+.rb-leaf-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(31, 61, 34, 0.35), rgba(255, 255, 255, 0) 55%, rgba(31, 61, 34, 0.25));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rb-loading {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--rf-green-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(31, 61, 34, 0.15);
+  z-index: 5;
+}
+
+/* ---------- Arrows and the line under the book ---------- */
+.rb-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--rf-green-dark);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rf-green-dark);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.rb-arrow:hover:not(:disabled) {
+  background: var(--rf-green-dark);
+  color: #fff;
+}
+
+.rb-arrow:disabled {
+  border-color: var(--rf-border);
+  color: var(--rf-border);
+}
+
+.rb-arrow:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 3px;
+}
+
+.rb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4rem 1.25rem;
+  margin-top: 1rem;
+  color: var(--rf-brown);
+  font-size: 0.9rem;
+}
+
+.rb-counter {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--rf-ink);
+}
+
+/* ---------- One page at a time (< 768px) ---------- */
+.rb-book.is-single {
+  width: min(100%, calc((100svh - (var(--rf-nav-top) + var(--rf-nav-h)) - 140px) * 0.8));
+  aspect-ratio: 8 / 10;
+  padding: 5px;
+  touch-action: pan-y;        /* vertical swipes scroll the page; horizontal ones turn it */
+}
+
+@media (max-width: 767.98px) {
+  /* Arrows go under the book so the page can use the full width. */
+  .rb-row {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .rb-book.is-single {
+    order: -1;
+  }
+
+  .rb-arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.3rem;
+  }
+
+  .rb-book.is-single {
+    width: min(100%, calc((100svh - (var(--rf-nav-top) + var(--rf-nav-h)) - 190px) * 0.8));
+  }
+}

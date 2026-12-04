@@ -1,21 +1,24 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Subject, catchError, combineLatest, of, startWith, switchMap, tap } from 'rxjs';
+import { Subject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
 import { RecipeFilmstrip } from '../../components/recipe-filmstrip/recipe-filmstrip';
+import { RecipeBook } from '../../components/recipe-book/recipe-book';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe } from '../../models/recipe';
 
+type View = 'filmstrip' | 'book' | 'grid';
+
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, EmptyState, ErrorState],
+  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -30,12 +33,14 @@ export class RecipeList {
   recipes = signal<Recipe[]>([]);
   total = signal(0);
   page = signal(1);
+  /** The results page whose recipes are currently shown (lags page while loading). */
+  shownPage = signal(1);
   loading = signal(true);
   error = signal<string | null>(null);
 
   totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit)));
-  firstShown = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * this.limit + 1));
-  lastShown = computed(() => Math.min(this.page() * this.limit, this.total()));
+  firstShown = computed(() => (this.total() === 0 ? 0 : (this.shownPage() - 1) * this.limit + 1));
+  lastShown = computed(() => Math.min(this.shownPage() * this.limit, this.total()));
 
   // Filter form fields (bound with ngModel)
   ingredient = '';
@@ -44,26 +49,58 @@ export class RecipeList {
 
   readonly skeletons = Array.from({ length: 6 }, (_, i) => i);
 
-  // Search results are shown in the 3D filmstrip by default; browsing without
-  // a search keeps the grid. The toggle remembers the choice while on this page.
+  // How results are shown, kept in the URL (?view=). Without a search: Book on
+  // wide screens (>= 992px), Grid on smaller ones. With a search the filmstrip
+  // stays the default; Book and Grid can be chosen too.
   searchActive = signal(false);
-  view = signal<'filmstrip' | 'grid'>('filmstrip');
-  showFilmstrip = computed(() => this.searchActive() && this.view() === 'filmstrip');
+  private viewParam = signal<string | null>(null);
+  private wideQuery = window.matchMedia('(min-width: 992px)');
+  private wide = signal(this.wideQuery.matches);
+  viewOptions = computed<{ value: View; label: string }[]>(() =>
+    this.searchActive()
+      ? [{ value: 'filmstrip', label: 'Filmstrip' }, { value: 'book', label: 'Book' }, { value: 'grid', label: 'Grid' }]
+      : [{ value: 'book', label: 'Book' }, { value: 'grid', label: 'Grid' }],
+  );
+  view = computed<View>(() => {
+    const wanted = this.viewParam();
+    if (this.viewOptions().some(o => o.value === wanted)) {
+      return wanted as View;
+    }
+    return this.searchActive() ? 'filmstrip' : this.wide() ? 'book' : 'grid';
+  });
+  showFilmstrip = computed(() => this.view() === 'filmstrip');
+  showBook = computed(() => this.view() === 'book');
+
 
   // "Try again" after an error re-runs the current search.
   private reload$ = new Subject<void>();
 
   constructor() {
+    const onWide = (e: MediaQueryListEvent) => this.wide.set(e.matches);
+    this.wideQuery.addEventListener('change', onWide);
+    inject(DestroyRef).onDestroy(() => this.wideQuery.removeEventListener('change', onWide));
+
     // The URL query string is the single source of truth for filters and page,
     // so searches can be bookmarked and survive a page refresh.
-    combineLatest([this.route.queryParamMap, this.reload$.pipe(startWith(undefined))])
+    // Only filters and page trigger a fetch (changing ?view= doesn't).
+    const query$ = this.route.queryParamMap.pipe(
+      tap(params => this.viewParam.set(params.get('view'))),
+      map(params => ({
+        ingredient: params.get('ingredient') ?? '',
+        tag: params.get('tag') ?? '',
+        max: params.get('max_minutes'),
+        page: Math.max(1, Number(params.get('page')) || 1),
+      })),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+    );
+
+    combineLatest([query$, this.reload$.pipe(startWith(undefined))])
       .pipe(
-        tap(([params]) => {
-          this.ingredient = params.get('ingredient') ?? '';
-          this.tag = params.get('tag') ?? '';
-          const max = params.get('max_minutes');
-          this.maxMinutes = max !== null && max !== '' ? Number(max) : null;
-          this.page.set(Math.max(1, Number(params.get('page')) || 1));
+        tap(([q]) => {
+          this.ingredient = q.ingredient;
+          this.tag = q.tag;
+          this.maxMinutes = q.max !== null && q.max !== '' ? Number(q.max) : null;
+          this.page.set(q.page);
           // Decided from the URL (the applied search), not from what is typed in the form.
           this.searchActive.set(!!(this.ingredient || this.tag || this.maxMinutes !== null));
           this.loading.set(true);
@@ -90,6 +127,7 @@ export class RecipeList {
       .subscribe(result => {
         this.loading.set(false);
         if (result) {
+          this.shownPage.set(result.page);
           this.recipes.set(result.recipes);
           this.total.set(result.total);
         } else {
@@ -97,6 +135,23 @@ export class RecipeList {
           this.total.set(0);
         }
       });
+  }
+
+  // Navigations that only change the view or the book's page keep the scroll
+  // position: scroll: 'manual' stops the router's usual jump to the top.
+  private navigateKeepingScroll(queryParams: Record<string, string | number | null>): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', scroll: 'manual' });
+  }
+
+  setView(view: View): void {
+    this.navigateKeepingScroll({ view });
+  }
+
+  /** The book reached the end of this results page: load the next/previous one. */
+  onBookPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) {
+      this.navigateKeepingScroll({ page });
+    }
   }
 
   // Apply the filter form: update the URL and let the subscription above fetch.
