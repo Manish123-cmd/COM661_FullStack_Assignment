@@ -13,23 +13,23 @@ import {
 import { Router, RouterLink } from '@angular/router';
 
 import { Recipe } from '../../models/recipe';
-import { formatMinutes, titleCase } from '../../utils/text';
+import { FEATURED_RECIPES } from '../../config/featured-recipes';
+import { OrbTile, buildGlobe } from './orb-layout';
 
-const TILES_DESKTOP = 70;
-const TILES_PHONE = 40;        // fewer tiles on the small phone globe
-const GOLDEN_ANGLE = 2.39996;  // radians
+// 48 tiles of 110x78 on a radius of 280px gives small, even gaps (median ~11px,
+// computed for the Fibonacci layout); phones use 36 tiles on 270px.
+const TILES_DESKTOP = 48;
+const TILES_PHONE = 36;
+const RADIUS_DESKTOP = 280;
+const RADIUS_PHONE = 270;
+const TILE_W = 110;
+const TILE_H = 78;
+const GLOBE_EXTRA = 90;         // room around the sphere for tile edges and the floor shadow
 const AUTO_SPIN = 0.006;       // degrees per ms (6°/s)
 const DRAG_SPEED = 0.35;       // degrees per pixel dragged
 const DRAG_THRESHOLD_PX = 6;
 const MAX_TILT = 60;
 const FRICTION_MS = 450;       // inertia: velocity falls to 1/e in this time
-
-interface Tile {
-  id: number;
-  title: string;
-  time: string;
-  transform: string;
-}
 
 /**
  * Interactive 3D globe of recipe tiles (CSS 3D, no library).
@@ -60,8 +60,21 @@ export class RecipeOrb {
   /** Phones get fewer tiles (decided by a media query, updated on resize). */
   compact = signal(false);
 
-  tiles = computed<Tile[]>(() => buildTiles(this.recipes(), this.compact() ? TILES_PHONE : TILES_DESKTOP));
+  tiles = computed<OrbTile[]>(() =>
+    buildGlobe(this.recipes(), FEATURED_RECIPES, this.compact() ? TILES_PHONE : TILES_DESKTOP),
+  );
+  /** One link per recipe (photos appear several times on the globe). */
+  listTiles = computed(() => [...new Map(this.tiles().map(t => [t.id, t])).values()]);
 
+  radius = computed(() => (this.compact() ? RADIUS_PHONE : RADIUS_DESKTOP));
+  /** Full size of the globe drawing before scaling. */
+  globeSize = computed(() => this.radius() * 2 + GLOBE_EXTRA);
+  /** Scale so the whole globe fits its column (never cut off). */
+  scale = signal(1);
+  readonly tileW = TILE_W;
+  readonly tileH = TILE_H;
+
+  private visual = viewChild<ElementRef<HTMLElement>>('visual');
   private sphere = viewChild<ElementRef<HTMLElement>>('sphere');
   private stage = viewChild<ElementRef<HTMLElement>>('stage');
 
@@ -88,7 +101,10 @@ export class RecipeOrb {
 
       const phone = window.matchMedia('(max-width: 575.98px)');
       this.compact.set(phone.matches);
-      const onPhoneChange = (e: MediaQueryListEvent) => this.compact.set(e.matches);
+      const onPhoneChange = (e: MediaQueryListEvent) => {
+        this.compact.set(e.matches);
+        this.fitToColumn();
+      };
       phone.addEventListener('change', onPhoneChange);
 
       // Pause everything while the globe is off-screen.
@@ -98,9 +114,18 @@ export class RecipeOrb {
       });
       observer.observe(this.host.nativeElement);
 
+      // Fit the globe to its column.
+      const fit = new ResizeObserver(() => this.fitToColumn());
+      const visual = this.visual()?.nativeElement;
+      if (visual) {
+        fit.observe(visual);
+      }
+      this.fitToColumn();
+
       this.destroyRef.onDestroy(() => {
         phone.removeEventListener('change', onPhoneChange);
         observer.disconnect();
+        fit.disconnect();
         this.stop();
       });
     });
@@ -141,10 +166,48 @@ export class RecipeOrb {
     this.raf = requestAnimationFrame(this.frame);
   };
 
+  private fitToColumn(): void {
+    const width = this.visual()?.nativeElement.clientWidth ?? 0;
+    if (width > 0) {
+      this.scale.set(Math.min(1, width / this.globeSize()));
+    }
+  }
+
+  private tileEls: HTMLElement[] = [];
+  private faces: number[] = [];
+
   private apply(): void {
     const el = this.sphere()?.nativeElement;
-    if (el) {
-      el.style.transform = `rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg)`;
+    if (!el) {
+      return;
+    }
+    el.style.transform = `rotateX(${this.rx.toFixed(2)}deg) rotateY(${this.ry.toFixed(2)}deg)`;
+    this.shade(el);
+  }
+
+  /**
+   * Depth: how much each tile faces the viewer (1 = straight on, 0 = sideways).
+   * Written as a CSS variable per tile, and only when it changed noticeably.
+   */
+  private shade(sphere: HTMLElement): void {
+    const tiles = this.tiles();
+    if (this.tileEls.length !== tiles.length || !sphere.contains(this.tileEls[0] ?? null)) {
+      this.tileEls = [...sphere.querySelectorAll<HTMLElement>('.orb-tile')];
+      this.faces = this.tileEls.map(() => -1);
+    }
+    const rx = (this.rx * Math.PI) / 180;
+    const ry = (this.ry * Math.PI) / 180;
+    const sinRx = Math.sin(rx);
+    const cosRx = Math.cos(rx);
+    for (let i = 0; i < this.tileEls.length; i++) {
+      const t = tiles[i];
+      // z of the tile's outward normal after the sphere's rotateX(rx) rotateY(ry).
+      const z = -t.sinLat * sinRx + t.cosLat * Math.cos(t.theta + ry) * cosRx;
+      const face = Math.max(0, Math.min(1, z));
+      if (Math.abs(face - this.faces[i]) > 0.02) {
+        this.faces[i] = face;
+        this.tileEls[i].style.setProperty('--face', face.toFixed(2));
+      }
     }
   }
 
@@ -259,27 +322,4 @@ export class RecipeOrb {
 
 function clampTilt(value: number): number {
   return Math.max(-MAX_TILT, Math.min(MAX_TILT, value));
-}
-
-/** Spread `count` recipe tiles over a sphere (Fibonacci distribution). */
-function buildTiles(recipes: Recipe[], count: number): Tile[] {
-  const total = Math.min(recipes.length, count);
-  return Array.from({ length: total }, (_, i) => {
-    // Spread the chosen recipes evenly through the whole list.
-    const recipe = recipes[Math.floor((i * recipes.length) / total)];
-    const y = 1 - (2 * (i + 0.5)) / total;
-    const r = Math.sqrt(1 - y * y);
-    const phi = i * GOLDEN_ANGLE;
-    const x = Math.cos(phi) * r;
-    const z = Math.sin(phi) * r;
-    const theta = (Math.atan2(x, z) * 180) / Math.PI;
-    const lat = (Math.asin(y) * 180) / Math.PI;
-    return {
-      id: recipe.recipe_id,
-      title: titleCase(recipe.name),
-      time: formatMinutes(recipe.minutes),
-      // --orb-lift is 12px on hover (CSS), so the tile moves out of the sphere.
-      transform: `rotateY(${theta.toFixed(2)}deg) rotateX(${lat.toFixed(2)}deg) translateZ(calc(var(--orb-r) + var(--orb-lift, 0px)))`,
-    };
-  });
 }
