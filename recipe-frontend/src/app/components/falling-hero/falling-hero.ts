@@ -17,44 +17,28 @@ import { AuthService } from '../../services/auth.service';
 import { FEATURED_RECIPES } from '../../config/featured-recipes';
 import { Recipe, averageRating } from '../../models/recipe';
 import { formatMinutes } from '../../utils/text';
+import { CardPlacement, scatterCards } from './scatter-layout';
 
-/** A card position on the tilted plane: centre (x, y) in % of the plane, tilt in degrees. */
-interface Slot {
-  x: number;
-  y: number;
-  rot: number;
-}
-
-// Layouts for each card count, listed back (top of the plane) to front.
-// Two cards are cut off at the top-left / top-right corners, then rows overlap
-// towards the front centre. Counts without their own table use the first
-// N slots of the 8-card layout.
-const LAYOUTS: Record<number, Slot[]> = {
-  8: [
-    { x: 9, y: 10, rot: -4 }, { x: 91, y: 8, rot: 3 },
-    { x: 38, y: 22, rot: 2 }, { x: 62, y: 20, rot: -3 },
-    { x: 25, y: 38, rot: -2 }, { x: 75, y: 36, rot: 4 },
-    { x: 42, y: 52, rot: -1 }, { x: 59, y: 55, rot: 2 },
-  ],
-  7: [
-    { x: 9, y: 10, rot: -4 }, { x: 91, y: 8, rot: 3 },
-    { x: 38, y: 22, rot: 2 }, { x: 62, y: 20, rot: -3 },
-    { x: 27, y: 39, rot: -2 }, { x: 73, y: 37, rot: 4 },
-    { x: 50, y: 50, rot: -1 },
-  ],
-  6: [
-    { x: 8, y: 12, rot: -4 }, { x: 92, y: 10, rot: 3 },
-    { x: 33, y: 30, rot: 2 }, { x: 67, y: 28, rot: -3 },
-    { x: 40, y: 50, rot: -2 }, { x: 62, y: 54, rot: 3 },
-  ],
+// Card size limits per screen type (3:2 photos). Cards shrink below the
+// minimum only if the free area is too small to fit them all.
+const SIZE = {
+  desktop: { min: 200, max: 300 },
+  tablet: { min: 150, max: 190 },
+  phone: { min: 110, max: 150 },
 };
+// Free space for the cards: 32px below the buttons, 24px from the sides and bottom.
+const GAP_BELOW_BUTTONS = 32;
+const SIDE_MARGIN = 24;
+const BOTTOM_MARGIN = 24;
+const RELAYOUT_DEBOUNCE_MS = 120;
 // Where each card starts its fall: a different-looking spin per card (±20°).
 const FALL_SPIN = [-17, 14, -9, 19, -13, 8, -20, 11];
 
 const PHONE_MAX_CARDS = 6;
 const VH_PER_CARD = 14;
 const VH_PER_CARD_PHONE = 10;
-const MAX_PARALLAX_DEG = 4;
+// Kept small so the tilt never pushes a card out of its area (margins are 24px+).
+const MAX_PARALLAX_DEG = 2;
 
 interface HeroCard {
   recipeId: number;
@@ -63,14 +47,16 @@ interface HeroCard {
   alt: string;
   minutes: string | null;
   rating: number | null;
-  slot: Slot;
+  place: CardPlacement;
   spin: number;
 }
 
 /**
- * Home page hero: headline + search on top, and a tilted 3D "table" below
- * where recipe photos fall into place one by one as you scroll
+ * Home page hero: headline + search on top, and recipe photos "tossed on a
+ * table" in the free space below, each falling into place as you scroll
  * (one scroll step ≈ one card; scrolling back up lifts them off again).
+ * Positions come from a seeded random layout measured at runtime, so every
+ * photo is fully visible and never overlaps the text.
  */
 @Component({
   selector: 'app-falling-hero',
@@ -89,21 +75,29 @@ export class FallingHero {
   ingredient = '';
 
   phone = signal(false);
+  tablet = signal(false);
   reducedMotion = signal(false);
   /** How many cards have landed (cards 0..landed-1). */
   landed = signal(0);
 
+  /** Measured layout: card width and one placement per card (empty until measured). */
+  cardWidth = signal(240);
+  private placements = signal<CardPlacement[]>([]);
+
+  private featured = computed(() =>
+    FEATURED_RECIPES.slice(0, this.phone() ? PHONE_MAX_CARDS : FEATURED_RECIPES.length),
+  );
+
   cards = computed<HeroCard[]>(() => {
-    const featured = FEATURED_RECIPES.slice(0, this.phone() ? PHONE_MAX_CARDS : FEATURED_RECIPES.length);
-    const layout = LAYOUTS[featured.length] ?? LAYOUTS[8];
+    const placements = this.placements();
     const byId = new Map(this.recipes().map(r => [r.recipe_id, r]));
-    return featured.map((f, i) => {
+    return this.featured().map((f, i) => {
       const recipe = byId.get(f.recipeId);
       return {
         ...f,
         minutes: recipe ? formatMinutes(recipe.minutes) : null,
         rating: recipe ? averageRating(recipe.reviews) : null,
-        slot: layout[i] ?? layout[layout.length - 1],
+        place: placements[i] ?? { x: -9999, y: -9999, rot: 0 },
         spin: FALL_SPIN[i % FALL_SPIN.length],
       };
     });
@@ -117,21 +111,39 @@ export class FallingHero {
   );
 
   private section = viewChild.required<ElementRef<HTMLElement>>('section');
+  private sticky = viewChild.required<ElementRef<HTMLElement>>('sticky');
+  private copy = viewChild.required<ElementRef<HTMLElement>>('copy');
+  private actions = viewChild.required<ElementRef<HTMLElement>>('actions');
   private tilt = viewChild.required<ElementRef<HTMLElement>>('tilt');
   private raf = 0;
+  private relayoutTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     afterNextRender(() => {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
       const phone = window.matchMedia('(max-width: 575.98px)');
+      const tablet = window.matchMedia('(min-width: 576px) and (max-width: 991.98px)');
       const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
       this.reducedMotion.set(reduce.matches);
       this.phone.set(phone.matches);
+      this.tablet.set(tablet.matches);
       const onPhone = (e: MediaQueryListEvent) => {
         this.phone.set(e.matches);
         this.schedule();
       };
+      const onTablet = (e: MediaQueryListEvent) => this.tablet.set(e.matches);
       phone.addEventListener('change', onPhone);
+      tablet.addEventListener('change', onTablet);
+
+      // Measure the free area and place the cards now, then again (debounced)
+      // whenever the hero or its text block changes size.
+      this.relayout();
+      const resize = new ResizeObserver(() => {
+        clearTimeout(this.relayoutTimer);
+        this.relayoutTimer = setTimeout(() => this.relayout(), RELAYOUT_DEBOUNCE_MS);
+      });
+      resize.observe(this.sticky().nativeElement);
+      resize.observe(this.copy().nativeElement);
 
       // Read the scroll position at most once per frame.
       const onScroll = () => this.schedule();
@@ -154,12 +166,36 @@ export class FallingHero {
 
       this.destroyRef.onDestroy(() => {
         phone.removeEventListener('change', onPhone);
+        tablet.removeEventListener('change', onTablet);
+        resize.disconnect();
+        clearTimeout(this.relayoutTimer);
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onScroll);
         window.removeEventListener('pointermove', onMove);
         cancelAnimationFrame(this.raf);
       });
     });
+  }
+
+  /**
+   * Card area = from 32px below the buttons to 24px above the bottom of the
+   * screen, with 24px side margins (coordinates relative to the sticky
+   * viewport, where the cards are positioned).
+   */
+  private relayout(): void {
+    const sticky = this.sticky().nativeElement;
+    const box = sticky.getBoundingClientRect();
+    const buttonsBottom = this.actions().nativeElement.getBoundingClientRect().bottom - box.top;
+    const area = {
+      left: SIDE_MARGIN,
+      right: sticky.clientWidth - SIDE_MARGIN,
+      top: buttonsBottom + GAP_BELOW_BUTTONS,
+      bottom: sticky.clientHeight - BOTTOM_MARGIN,
+    };
+    const size = this.phone() ? SIZE.phone : this.tablet() ? SIZE.tablet : SIZE.desktop;
+    const result = scatterCards(area, this.featured().length, size.min, size.max);
+    this.cardWidth.set(result.cardWidth);
+    this.placements.set(result.placements);
   }
 
   private schedule(): void {

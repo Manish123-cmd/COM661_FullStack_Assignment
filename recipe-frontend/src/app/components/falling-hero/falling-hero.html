@@ -1,8 +1,8 @@
 <section #section class="fh" [class.is-static]="reducedMotion()" [class.is-phone]="phone()"
          [style.height]="sectionHeight()" aria-labelledby="hero-title">
-  <div class="fh-sticky">
+  <div #sticky class="fh-sticky">
     <!-- Headline, search and buttons -->
-    <div class="fh-copy container">
+    <div #copy class="fh-copy container">
       <h1 id="hero-title" class="fh-title">Find your next favourite dish.</h1>
       <p class="fh-sub">110 real recipes, rated by real cooks.</p>
 
@@ -13,7 +13,7 @@
         <button type="submit" class="btn btn-primary btn-lg">Search</button>
       </form>
 
-      <div class="fh-actions">
+      <div #actions class="fh-actions">
         <a class="fh-btn fh-btn-solid" routerLink="/recipes">Browse recipes</a>
         @if (!auth.isLoggedIn()) {
           <a class="fh-btn fh-btn-outline" routerLink="/register">Create account</a>
@@ -22,14 +22,14 @@
     </div>
 
     <!-- The tilted table the photos fall onto -->
-    <div class="fh-stage" aria-label="Featured recipes" role="group">
+    <div class="fh-stage" aria-label="Featured recipes" role="group" [style.--card-w]="cardWidth() + 'px'">
       <div #tilt class="fh-tilt">
         <div class="fh-plane">
           @for (card of cards(); track card.recipeId; let i = $index) {
             <a class="fh-card" [class.is-landed]="i < landed()"
                [routerLink]="['/recipes', card.recipeId]" [attr.aria-label]="card.name"
-               [style.left.%]="card.slot.x" [style.top.%]="card.slot.y"
-               [style.z-index]="i + 1" [style.--rot]="card.slot.rot + 'deg'" [style.--spin]="card.spin + 'deg'">
+               [style.left.px]="card.place.x" [style.top.px]="card.place.y"
+               [style.z-index]="i + 1" [style.--rot]="card.place.rot + 'deg'" [style.--spin]="card.spin + 'deg'">
               <img [src]="card.image" [alt]="card.alt" width="1200" height="800" loading="eager" decoding="async">
               <span class="fh-label" aria-hidden="true">
                 <span class="fh-label-name">{{ card.name }}</span>

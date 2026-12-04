@@ -1,7 +1,6 @@
 :host {
   display: block;
-  --card-w: clamp(210px, 21vw, 330px);
-  --plane-tilt: 45deg;
+  /* --card-w is set on .fh-stage from TS (measured to fit the free area). */
 }
 
 /* ---------- Section: tall, so the sticky inner part stays while cards fall ----------
@@ -111,27 +110,19 @@
   outline-offset: 3px;
 }
 
-/* ---------- The tilted plane ---------- */
+/* ---------- The table the photos land on ----------
+   Covers the whole sticky viewport but sits BEHIND the text (z-index 1 < 2).
+   Card positions (px) come from the measured card area in TS, so every landed
+   photo is fully inside the free space below the buttons; no clipping or fade. */
 .fh-stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  perspective: 1600px;
-  perspective-origin: 50% 0%;
-}
-
-/* Fade the bottom of the pile into the page. */
-.fh-stage::after {
-  content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 30%;
-  background: linear-gradient(transparent, var(--rf-bg));
-  pointer-events: none;
-  z-index: 50;
+  inset: 0;
+  z-index: 1;
+  perspective: 1600px;      /* only for the 3D fall; the table itself is flat */
+  perspective-origin: 50% 40%;
 }
 
-/* Mouse parallax (set from TS): the whole plane tilts a few degrees. */
+/* Mouse parallax (set from TS): the whole table tilts a couple of degrees. */
 .fh-tilt {
   position: absolute;
   inset: 0;
@@ -140,15 +131,11 @@
   transition: transform 0.6s ease-out;
 }
 
+/* Flat table, same box as the stage: no squashing of the photos. */
 .fh-plane {
   position: absolute;
-  left: -12%;
-  right: -12%;
-  top: -6%;
-  height: 165%;
+  inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(var(--plane-tilt)) rotateZ(-6deg);
-  transform-origin: 50% 0%;
 }
 
 /* ---------- Cards ---------- */
@@ -255,11 +242,6 @@
 
 /* ---------- Phones: 6 smaller cards, flatter plane, stacked controls ---------- */
 @media (max-width: 575.98px) {
-  :host {
-    --card-w: 46vw;
-    --plane-tilt: 35deg;
-  }
-
   .fh-search {
     flex-direction: column;
   }
@@ -274,11 +256,6 @@
     max-width: 20rem;
     margin: 0 auto;
   }
-
-  .fh-plane {
-    left: -20%;
-    right: -20%;
-  }
 }
 
 /* ---------- Reduced motion: normal-height section, all cards in place ---------- */
@@ -287,10 +264,6 @@
   height: auto;
   min-height: 100vh;
   min-height: 100svh;
-}
-
-.fh.is-static .fh-stage {
-  min-height: 55vh;
 }
 
 .fh.is-static .fh-card,
