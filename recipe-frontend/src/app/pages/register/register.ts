@@ -12,6 +12,7 @@ import { finalize } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { apiErrorMessage } from '../../services/api-error';
+import { AuthShell } from '../../components/auth-shell/auth-shell';
 
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -30,8 +31,9 @@ const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors |
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthShell],
   templateUrl: './register.html',
+  styleUrl: '../auth-form.css',
 })
 export class Register {
   private fb = inject(FormBuilder);
@@ -52,6 +54,9 @@ export class Register {
   error = signal<string | null>(null);
   // Username of the account just created, shown in the success alert.
   registered = signal<string | null>(null);
+  /** Show/hide toggles for the password fields (display only). */
+  showPassword = signal(false);
+  showConfirm = signal(false);
 
   // True when a field should show Bootstrap's is-invalid style.
   invalid(name: 'username' | 'password' | 'confirmPassword'): boolean {

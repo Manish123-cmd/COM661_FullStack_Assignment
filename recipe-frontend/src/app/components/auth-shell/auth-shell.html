@@ -1,0 +1,54 @@
+<!-- A leaf shape, reused for every floating leaf. -->
+<ng-template #leafSvg>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="leaf-body" d="M12 2C5.5 7.5 5 16 12 22c7-6 6.5-14.5 0-20z" />
+    <path class="leaf-vein" d="M12 5v15" />
+  </svg>
+</ng-template>
+
+<!-- Page background (fixed, behind the navbar too): soft green, drifting blobs,
+     a large blurred copy of the illustration/logo, floating leaves. -->
+<div class="auth-bg" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+  <img class="bg-ghost" [src]="illustrationMissing() ? logo : illustration" alt="">
+  @for (leaf of pageLeaves; track $index) {
+    <span class="leaf" [class.is-yellow]="leaf.color === 'yellow'"
+          [style.top]="leaf.top" [style.left]="leaf.left" [style.width.px]="leaf.size" [style.height.px]="leaf.size"
+          [style.--rot]="leaf.rot + 'deg'" [style.animation-delay]="leaf.delay">
+      <ng-container [ngTemplateOutlet]="leafSvg" />
+    </span>
+  }
+</div>
+
+<section class="auth-wrap">
+  <div class="auth-panel">
+    <!-- Form card: the page's own content (all text sits on this more opaque card). -->
+    <div class="auth-form-col">
+      <div class="auth-card">
+        <ng-content />
+      </div>
+    </div>
+
+    <!-- Illustration (decorative); falls back to the logo until the image exists. -->
+    <div class="auth-art" aria-hidden="true">
+      @if (!illustrationMissing()) {
+        <img class="auth-illustration" [src]="illustration" alt="" (error)="illustrationMissing.set(true)">
+      } @else {
+        @for (leaf of artLeaves; track $index) {
+          <span class="leaf" [class.is-yellow]="leaf.color === 'yellow'"
+                [style.top]="leaf.top" [style.left]="leaf.left" [style.width.px]="leaf.size" [style.height.px]="leaf.size"
+                [style.--rot]="leaf.rot + 'deg'" [style.animation-delay]="leaf.delay">
+            <ng-container [ngTemplateOutlet]="leafSvg" />
+          </span>
+        }
+        <div class="auth-logo-glow">
+          <img [src]="logo" alt="">
+        </div>
+        <p class="auth-tagline">Your next favourite dish is waiting.</p>
+      }
+    </div>
+  </div>
+</section>

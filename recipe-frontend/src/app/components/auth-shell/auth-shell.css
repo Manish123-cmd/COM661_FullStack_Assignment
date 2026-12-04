@@ -1,0 +1,253 @@
+:host {
+  display: block;
+}
+
+/* ---------- Page background (fixed, behind everything incl. the navbar) ---------- */
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(160deg, #eef6ec 0%, #f7fbf5 100%);
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.blob-1 {
+  top: -10%;
+  left: -8%;
+  width: 46vw;
+  height: 46vw;
+  background: radial-gradient(circle, rgba(var(--rf-green-rgb), 0.32), rgba(var(--rf-green-rgb), 0) 70%);
+}
+
+.blob-2 {
+  top: 30%;
+  right: -12%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(232, 204, 76, 0.3), rgba(232, 204, 76, 0) 70%);
+  animation-duration: 30s;
+  animation-delay: -8s;
+}
+
+.blob-3 {
+  bottom: -18%;
+  left: 20%;
+  width: 44vw;
+  height: 44vw;
+  background: radial-gradient(circle, rgba(var(--rf-green-rgb), 0.24), rgba(var(--rf-green-rgb), 0) 70%);
+  animation-duration: 22s;
+  animation-delay: -4s;
+}
+
+.blob-4 {
+  top: 8%;
+  left: 52%;
+  width: 26vw;
+  height: 26vw;
+  background: radial-gradient(circle, rgba(232, 204, 76, 0.22), rgba(232, 204, 76, 0) 70%);
+  animation-duration: 28s;
+  animation-delay: -12s;
+}
+
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(4vw, 3vh) scale(1.08); }
+}
+
+/* Large, very blurred copy of the illustration/logo behind the panel. */
+.bg-ghost {
+  position: absolute;
+  top: 50%;
+  left: 62%;
+  width: min(70vw, 900px);
+  transform: translate(-50%, -50%);
+  filter: blur(40px);
+  opacity: 0.22;
+}
+
+/* Floating leaves */
+.leaf {
+  position: absolute;
+  display: block;
+  transform: rotate(var(--rot, 0deg));
+  animation: bob 7s ease-in-out infinite;
+}
+
+.leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.leaf-body {
+  fill: rgba(var(--rf-green-rgb), 0.55);
+}
+
+.leaf-vein {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.leaf.is-yellow .leaf-body {
+  fill: rgba(232, 204, 76, 0.7);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) + 8deg)); }
+}
+
+/* ---------- Glass panel ---------- */
+.auth-wrap {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--rf-nav-top) - var(--rf-nav-h) - 1.5rem - 3rem);
+  padding: 0.5rem 0 1.5rem;
+}
+
+.auth-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  width: 100%;
+  max-width: 1000px;
+  min-height: 560px;
+  padding: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.85);          /* fallback without backdrop-filter */
+  box-shadow: 0 30px 80px -30px rgba(31, 83, 38, 0.35);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .auth-panel {
+    background: rgba(255, 255, 255, 0.35);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+
+.auth-form-col {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The form card: more opaque glass, so all text on it is easy to read. */
+.auth-card {
+  width: 100%;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);          /* fallback */
+  box-shadow: 0 16px 40px -20px rgba(31, 83, 38, 0.3);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* ---------- Illustration ---------- */
+.auth-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.auth-illustration {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+/* Fallback: the logo on a soft glowing white circle. */
+.auth-logo-glow {
+  display: grid;
+  place-items: center;
+  width: 320px;
+  height: 320px;
+  max-width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 72%);
+}
+
+.auth-logo-glow img {
+  width: 260px;
+  max-width: 80%;
+  height: auto;
+}
+
+/* On an opaque pill so it never sits directly on the thin glass. */
+.auth-tagline {
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--rf-ink);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.auth-art .leaf {
+  z-index: 1;
+}
+
+/* ---------- Smaller screens: form only, centred ---------- */
+@media (max-width: 991.98px) {
+  .auth-panel {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    min-height: 0;
+    padding: 1.25rem;
+  }
+
+  .auth-art {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .auth-wrap {
+    align-items: start;
+    padding-top: 0;
+  }
+
+  .auth-panel {
+    width: calc(100% - 8px);      /* + the page's 12px padding = 16px from each edge */
+    padding: 0.75rem;
+    border-radius: 22px;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .leaf {
+    animation: none;
+  }
+}

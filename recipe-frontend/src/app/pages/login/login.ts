@@ -5,12 +5,14 @@ import { finalize } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
+import { AuthShell } from '../../components/auth-shell/auth-shell';
 import { apiErrorMessage } from '../../services/api-error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthShell],
   templateUrl: './login.html',
+  styleUrl: '../auth-form.css',
 })
 export class Login {
   private fb = inject(FormBuilder);
@@ -26,6 +28,8 @@ export class Login {
 
   submitting = signal(false);
   error = signal<string | null>(null);
+  /** Show/hide toggle for the password field (display only). */
+  showPassword = signal(false);
 
   // True when a field should show Bootstrap's is-invalid style.
   invalid(name: 'username' | 'password'): boolean {

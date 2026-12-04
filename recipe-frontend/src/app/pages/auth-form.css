@@ -1,0 +1,137 @@
+/* Shared by the Login and Register pages: the form inside the glass card
+   (components/auth-shell). Text sits on the card (white at 72% over a very
+   light green): ink ~11:1, green-dark ~4.9:1, brown ~7:1. */
+
+.auth-eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--rf-green-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-title {
+  margin: 0 0 1.5rem;
+  color: var(--rf-ink);
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.auth-field {
+  margin-bottom: 1.1rem;
+}
+
+.auth-field .form-label {
+  margin-bottom: 0.35rem;
+  color: var(--rf-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.auth-input.form-control {
+  min-height: 3rem;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--rf-border);
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.auth-input.form-control:focus {
+  border-color: var(--rf-green);
+  box-shadow: 0 0 0 0.25rem rgba(var(--rf-green-rgb), 0.25);
+}
+
+/* Password field with a show/hide eye button inside it. */
+.auth-pw {
+  position: relative;
+}
+
+.auth-pw .auth-input.form-control {
+  padding-right: 3rem;
+}
+
+/* Keep Bootstrap's invalid icon clear of the eye button. */
+.auth-pw .auth-input.form-control.is-invalid {
+  padding-right: 4.75rem;
+  background-position: right 3rem center;
+}
+
+.auth-eye {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rf-brown);
+  transform: translateY(-50%);
+}
+
+.auth-eye:hover {
+  color: var(--rf-green-dark);
+  background: rgba(var(--rf-green-rgb), 0.1);
+}
+
+.auth-eye:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 1px;
+}
+
+.auth-eye svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.1rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rf-green-dark);
+  color: #fff;                       /* 5.3:1 */
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(31, 83, 38, 0.6);
+  transition: background-color 0.15s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: var(--rf-green-darker);
+}
+
+.auth-submit:disabled {
+  opacity: 0.75;
+}
+
+.auth-submit:focus-visible {
+  outline: 3px solid var(--rf-green-dark);
+  outline-offset: 3px;
+}
+
+.auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--rf-ink);
+  font-size: 0.95rem;
+}
+
+.auth-switch a {
+  color: var(--rf-green-dark);
+  font-weight: 700;
+}
+
+.auth-card-alert {
+  border-radius: 12px;
+  font-size: 0.95rem;
+}
