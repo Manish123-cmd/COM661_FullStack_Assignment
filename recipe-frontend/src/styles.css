@@ -134,8 +134,10 @@
    let other parts of the page keep clear of it. */
 :root {
   --rf-nav-top: 16px;                 /* gap above the pill */
-  --rf-nav-h: 62px;                   /* pill height: 44px logo + 2 x 8px padding + border */
-  --rf-nav-clearance: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1rem);
+  --rf-nav-h: 64px;                   /* pill height, rounded up: 44px logo + 2 x 8px padding + border (62-63px) */
+  /* Space the floating navbar takes at the top of the viewport (top offset + pill). */
+  --nav-h: calc(var(--rf-nav-top) + var(--rf-nav-h));
+  --rf-nav-clearance: calc(var(--nav-h) + 1rem);
 }
 
 @media (max-width: 991.98px) {

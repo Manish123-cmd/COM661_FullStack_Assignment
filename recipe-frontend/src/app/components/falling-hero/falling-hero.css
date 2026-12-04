@@ -2,6 +2,11 @@
   display: block;
   --card-w: clamp(210px, 21vw, 330px);
   --plane-tilt: 45deg;
+  --hero-nav-gap: 32px;     /* navbar bottom -> h1 top */
+  --hero-pile-gap: 48px;    /* buttons bottom -> card stage */
+  /* Moves the pile down inside the stage so no landed card pokes above it.
+     Scales with the card size (bigger cards reach higher). */
+  --pile-drop: calc(var(--card-w) * 0.5);
 }
 
 /* ---------- Section: tall, so the sticky inner part stays while cards fall ----------
@@ -31,15 +36,15 @@
 /* ---------- Headline, search, buttons ---------- */
 .fh-copy {
   position: relative;
-  z-index: 2;
-  padding-top: calc(var(--nav-space) + 1.5rem);
+  z-index: 2;               /* text always paints above the cards */
+  padding-top: calc(var(--nav-h) + var(--hero-nav-gap));
   text-align: center;
 }
 
 .fh-title {
-  margin: 0 0 0.6rem;
+  margin: 0 0 1.35rem;
   color: var(--rf-ink);
-  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-size: clamp(2.1rem, 4.5vw, 3.75rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -55,7 +60,7 @@
   display: flex;
   gap: 0.5rem;
   max-width: 34rem;
-  margin: 0 auto 1rem;
+  margin: 0 auto 1.5rem;
 }
 
 .fh-search .form-control {
@@ -116,6 +121,8 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  margin-top: var(--hero-pile-gap);
+  overflow: hidden;         /* nothing (not even a falling card) is drawn above the stage, so over the text */
   perspective: 1600px;
   perspective-origin: 50% 0%;
 }
@@ -144,7 +151,7 @@
   position: absolute;
   left: -12%;
   right: -12%;
-  top: -6%;
+  top: calc(-6% + var(--pile-drop));
   height: 165%;
   transform-style: preserve-3d;
   transform: rotateX(var(--plane-tilt)) rotateZ(-6deg);
