@@ -136,6 +136,8 @@
   --rf-nav-top: 16px;                 /* gap above the pill */
   --rf-nav-h: 62px;                   /* pill height: 44px logo + 2 x 8px padding + border */
   --rf-nav-clearance: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1rem);
+  /* Space the floating navbar takes at the top of the screen (gap + pill). */
+  --nav-h: calc(var(--rf-nav-top) + var(--rf-nav-h));
 }
 
 @media (max-width: 991.98px) {

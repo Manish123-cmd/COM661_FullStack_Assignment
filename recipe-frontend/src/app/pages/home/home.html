@@ -4,6 +4,9 @@
 <!-- Hero: headline, search and recipe photos falling onto a tilted table as you scroll -->
 <app-falling-hero [recipes]="allRecipes()" />
 
+<!-- "How a lasagne comes together": the dish fills up layer by layer as you scroll -->
+<app-lasagne-layers />
+
 <!-- Interactive recipe globe ("Get started" jumps back up to the search) -->
 <app-recipe-orb [recipes]="allRecipes()" [loading]="loading()" [error]="error()"
                 (retry)="loadTopRated()" (getStarted)="getStarted()" (skipList)="skipToTopRated()" />

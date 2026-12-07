@@ -1,0 +1,299 @@
+:host {
+  display: block;
+}
+
+/* ---------- Section: tall, so the sticky scene stays while the layers change ----------
+   Full width (like the hero above it). */
+.ll {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background:
+    radial-gradient(ellipse 50% 40% at 68% 58%, rgba(232, 204, 76, 0.14), transparent 70%),
+    linear-gradient(180deg, var(--rf-bg) 0%, var(--rf-green-tint) 100%);
+}
+
+.ll-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  /* Keep everything below the floating navbar. */
+  padding-top: calc(var(--nav-h) + 1rem);
+}
+
+/* Heading + content as one block, centred in the space below the navbar. */
+.ll-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+
+.ll-heading {
+  flex: none;
+  margin: 0 0 1.5rem;
+  color: var(--rf-ink);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.ll-grid {
+  flex: none;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+/* ---------- Text ---------- */
+.ll-copy {
+  min-width: 0;
+}
+
+/* Tall enough for step 6 (with rating and button), so the dots don't move. */
+.ll-text {
+  min-height: 15.5rem;
+}
+
+.ll-text-in {
+  animation: ll-text-in 0.35s ease-out both;
+}
+
+@keyframes ll-text-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ll-count {
+  margin: 0 0 0.35rem;
+  color: var(--rf-green-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ll-title {
+  margin: 0 0 0.6rem;
+  color: var(--rf-ink);
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ll-desc {
+  margin: 0 0 1rem;
+  color: var(--rf-brown);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.55;
+}
+
+.ll-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  color: var(--rf-ink);
+  font-weight: 600;
+}
+
+.ll-star {
+  color: #b8860b;
+}
+
+.ll-btn {
+  display: inline-block;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  background: var(--rf-green-dark);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ll-btn:hover,
+.ll-btn:focus-visible {
+  background: var(--rf-green-deep);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ---------- Progress dots ---------- */
+.ll-dots {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+/* 32px hit area around a small visible dot. */
+.ll-dot {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ll-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rf-green-dark);
+  border-radius: 50%;
+  background: var(--rf-bg);
+  transform: translate(-50%, -50%);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.ll-dot.is-done::before {
+  background: rgba(var(--rf-green-rgb), 0.45);
+}
+
+.ll-dot.is-active::before {
+  background: var(--rf-green-dark);
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+/* ---------- Dish ---------- */
+.ll-dish-col {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* All six images are the same size and aligned, stacked in one box.
+   Its width is also limited by the screen height, so it never gets cut off. */
+.ll-dish {
+  position: relative;
+  width: 100%;
+  max-width: calc((100svh - var(--nav-h) - 9rem) * 1468 / 704);
+  aspect-ratio: 1468 / 704;
+}
+
+.ll-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -5%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(62, 53, 45, 0.32) 0%, rgba(62, 53, 45, 0.12) 45%, transparent 70%);
+  filter: blur(6px);
+}
+
+.ll-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* The outgoing layer waits until the new one is mostly in, so the dish never looks see-through. */
+  transition: opacity 0.25s ease 0.3s;
+}
+
+.ll-img.is-active {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  animation: ll-settle 0.5s ease-out;
+}
+
+@keyframes ll-settle {
+  from { transform: translateY(-8px) scale(1.01); }
+  to { transform: translateY(0) scale(1); }
+}
+
+/* ---------- Phones: dish on top, text below ---------- */
+@media (max-width: 767.98px) {
+  .ll-inner {
+    padding: 0 16px 16px;
+  }
+
+  .ll-heading {
+    margin-bottom: 1rem;
+    font-size: clamp(1.35rem, 6.4vw, 1.9rem);
+  }
+
+  .ll-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .ll-dish-col {
+    order: -1;
+  }
+
+  .ll-text {
+    min-height: 12.5rem;
+  }
+
+  .ll-dots {
+    margin-top: 0.25rem;
+  }
+}
+
+/* ---------- Reduced motion: no sticky scrolling, finished dish + numbered list ---------- */
+.ll.is-static .ll-sticky {
+  position: static;
+  height: auto;
+  overflow: visible;
+  padding-top: 3rem;
+}
+
+.ll.is-static .ll-inner {
+  padding-bottom: 3rem;
+}
+
+.ll-list {
+  margin: 0 0 1.25rem;
+  padding-left: 1.4rem;
+  color: var(--rf-brown);
+}
+
+.ll-list li {
+  margin-bottom: 0.6rem;
+}
+
+.ll-list li::marker {
+  color: var(--rf-green-dark);
+  font-weight: 700;
+}
+
+.ll-list-title {
+  display: block;
+  color: var(--rf-ink);
+  font-weight: 700;
+}
+
+.ll-list-text {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-text-in,
+  .ll-img.is-active {
+    animation: none;
+  }
+
+  .ll-img,
+  .ll-img.is-active {
+    transition: none;
+  }
+}

@@ -1,0 +1,82 @@
+<section #section class="ll" [class.is-static]="reducedMotion()" [style.height]="sectionHeight()"
+         aria-labelledby="ll-title">
+  <div class="ll-sticky">
+    <div class="ll-inner">
+      <h2 id="ll-title" class="ll-heading">How a lasagne comes together</h2>
+
+      <div class="ll-grid">
+        <!-- Text -->
+        <div class="ll-copy">
+          @if (reducedMotion()) {
+            <ol class="ll-list">
+              @for (step of steps; track $index) {
+                <li>
+                  <span class="ll-list-title">{{ step.title }}</span>
+                  <span class="ll-list-text">{{ step.text }}</span>
+                </li>
+              }
+            </ol>
+            <ng-container *ngTemplateOutlet="finish" />
+          } @else {
+            <div class="ll-text" aria-live="polite" aria-atomic="true">
+              @for (i of currentList(); track i) {
+                <div class="ll-text-in">
+                  <p class="ll-count">Step {{ i + 1 }} of {{ steps.length }}</p>
+                  <h3 class="ll-title">{{ steps[i].title }}</h3>
+                  <p class="ll-desc">{{ steps[i].text }}</p>
+                  @if (i === steps.length - 1) {
+                    <ng-container *ngTemplateOutlet="finish" />
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="ll-dots" role="group" aria-label="Lasagne steps">
+              @for (n of numbers; track n) {
+                <button type="button" class="ll-dot" [class.is-active]="active() === n - 1"
+                        [class.is-done]="active() > n - 1"
+                        [attr.aria-current]="active() === n - 1 ? 'step' : null"
+                        [attr.aria-label]="'Step ' + n + ': ' + steps[n - 1].title"
+                        (click)="goTo(n - 1)"></button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Dish: all six layers stacked in one box, only the active one visible -->
+        <div class="ll-dish-col">
+          <div class="ll-dish">
+            <div class="ll-shadow" aria-hidden="true"></div>
+            @if (near()) {
+              @for (step of steps; track $index) {
+                <picture>
+                  <source media="(max-width: 767.98px)" [attr.srcset]="'images/lasagne/step-' + ($index + 1) + '-sm.webp'"
+                          width="807" height="387" />
+                  <img class="ll-img" [class.is-active]="active() === $index"
+                       [src]="'images/lasagne/step-' + ($index + 1) + '.webp'" width="1468" height="704"
+                       [alt]="step.alt" [attr.aria-hidden]="active() === $index ? null : 'true'"
+                       decoding="async" />
+                </picture>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #finish>
+  <p class="ll-meta">
+    @if (rating(); as r) {
+      <span><span class="ll-star" aria-hidden="true">★</span><span class="visually-hidden">Rated</span> {{ r | number: '1.1-1' }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ reviewCount() }} {{ reviewCount() === 1 ? 'review' : 'reviews' }}</span>
+    }
+    @if (time(); as t) {
+      @if (rating()) { <span aria-hidden="true">·</span> }
+      <span>{{ t }}</span>
+    }
+  </p>
+  <a class="ll-btn" [routerLink]="['/recipes', recipeId]">Get the full recipe</a>
+</ng-template>

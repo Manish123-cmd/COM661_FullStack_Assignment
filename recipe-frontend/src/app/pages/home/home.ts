@@ -5,6 +5,7 @@ import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { FallingHero } from '../../components/falling-hero/falling-hero';
 import { IntroSplash } from '../../components/intro-splash/intro-splash';
+import { LasagneLayers } from '../../components/lasagne-layers/lasagne-layers';
 import { RecipeOrb } from '../../components/recipe-orb/recipe-orb';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
@@ -23,7 +24,7 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FallingHero, IntroSplash, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FallingHero, IntroSplash, LasagneLayers, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
 })
 export class Home {
