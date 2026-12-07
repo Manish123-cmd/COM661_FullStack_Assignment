@@ -17,6 +17,7 @@ import { Recipe, Review, averageRating } from '../../models/recipe';
 import { ReviewInput } from '../../models/review';
 import { formatMinutes, titleCase } from '../../utils/text';
 import { StarRating } from '../../components/star-rating/star-rating';
+import { Icon } from '../../components/icon/icon';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { ToastService } from '../../services/toast.service';
@@ -24,8 +25,9 @@ import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 
 @Component({
   selector: 'app-recipe-detail',
-  imports: [RouterLink, DecimalPipe, ReviewCard, ReviewForm, StarRating, EmptyState, ErrorState],
+  imports: [RouterLink, DecimalPipe, ReviewCard, ReviewForm, StarRating, EmptyState, ErrorState, Icon],
   templateUrl: './recipe-detail.html',
+  styleUrl: './recipe-detail.css',
 })
 export class RecipeDetail {
   private route = inject(ActivatedRoute);

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
 
 import { Recipe } from '../../models/recipe';
 import { methodSteps, reviewQuote } from './book-text';
@@ -12,7 +13,7 @@ import { methodSteps, reviewQuote } from './book-text';
  */
 @Component({
   selector: 'app-book-right-page',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   styleUrl: './book-page.css',
   template: `
     <div class="bp bp-right" [class.has-photo]="!!image()">
@@ -40,7 +41,7 @@ import { methodSteps, reviewQuote } from './book-text';
       }
 
       <div class="bp-foot">
-        <a class="bp-open" [routerLink]="['/recipes', recipe().recipe_id]">Open recipe <span aria-hidden="true">→</span></a>
+        <a class="bp-open" [routerLink]="['/recipes', recipe().recipe_id]">Open recipe <app-icon name="arrow-right" [size]="14" /></a>
         <span class="bp-num">{{ pageNumber() }}</span>
       </div>
     </div>

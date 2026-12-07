@@ -52,21 +52,15 @@
 }
 
 .star-btn:hover:not(:disabled) {
-  transform: scale(1.15);
+  color: var(--rf-ink);
 }
 
 .star-btn:focus-visible {
-  outline: 3px solid var(--rf-green-dark);
+  outline: 2px solid var(--rf-green-dark);
   outline-offset: 1px;
 }
 
 .star-btn:disabled {
   cursor: default;
   opacity: 0.6;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .star-btn:hover:not(:disabled) {
-    transform: none;
-  }
 }

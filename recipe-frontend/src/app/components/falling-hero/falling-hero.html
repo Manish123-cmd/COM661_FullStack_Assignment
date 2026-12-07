@@ -1,53 +1,44 @@
-<section #section class="fh" [class.is-static]="reducedMotion()" [class.is-phone]="phone()"
-         [style.height]="sectionHeight()" aria-labelledby="hero-title">
+<section #section class="fh" [class.is-phone]="phone()" aria-labelledby="hero-title">
   <div #sticky class="fh-sticky">
-    <!-- Headline, search and buttons -->
+    <!-- Headline, search and one secondary link -->
     <div #copy class="fh-copy container">
-      <h1 id="hero-title" class="fh-title">Find your next favourite dish.</h1>
-      <p class="fh-sub">110 real recipes, rated by real cooks.</p>
+      <h1 id="hero-title" class="fh-title">Cook from what’s already in your fridge</h1>
+      <p class="fh-sub">Search 110 food.com recipes by ingredient, then read what other cooks thought of them</p>
 
       <form class="fh-search" role="search" (ngSubmit)="search()">
         <label for="home-ingredient" class="visually-hidden">Search by ingredient</label>
-        <input id="home-ingredient" name="ingredient" type="search" class="form-control form-control-lg"
-               placeholder="Search by ingredient, e.g. chicken" [(ngModel)]="ingredient">
-        <button type="submit" class="btn btn-primary btn-lg">Search</button>
+        <span class="fh-search-field">
+          <app-icon name="search" [size]="18" />
+          <input id="home-ingredient" name="ingredient" type="search" class="form-control"
+                 placeholder="An ingredient, like chicken" [(ngModel)]="ingredient">
+        </span>
+        <button type="submit" class="btn btn-primary">Search</button>
       </form>
 
       <div #actions class="fh-actions">
-        <a class="fh-btn fh-btn-solid" routerLink="/recipes">Browse recipes</a>
-        @if (!auth.isLoggedIn()) {
-          <a class="fh-btn fh-btn-outline" routerLink="/register">Create account</a>
-        }
+        <a class="fh-link" routerLink="/recipes">Browse all recipes <app-icon name="arrow-right" /></a>
       </div>
     </div>
 
-    <!-- The tilted table the photos fall onto -->
+    <!-- Recipe photos laid out on the counter below -->
     <div class="fh-stage" aria-label="Featured recipes" role="group" [style.--card-w]="cardWidth() + 'px'">
-      <div #tilt class="fh-tilt">
-        <div class="fh-plane">
-          @for (card of cards(); track card.recipeId; let i = $index) {
-            <a class="fh-card" [class.is-landed]="i < landed()"
-               [routerLink]="['/recipes', card.recipeId]" [attr.aria-label]="card.name"
-               [style.left.px]="card.place.x" [style.top.px]="card.place.y"
-               [style.z-index]="i + 1" [style.--rot]="card.place.rot + 'deg'" [style.--spin]="card.spin + 'deg'">
-              <img [src]="card.image" [alt]="card.alt" width="1200" height="800" loading="eager" decoding="async">
-              <span class="fh-label" aria-hidden="true">
-                <span class="fh-label-name">{{ card.name }}</span>
-                @if (card.minutes) {
-                  <span class="fh-label-meta">
-                    ⏱ {{ card.minutes }}
-                    @if (card.rating !== null) {
-                      · ★ {{ card.rating | number: '1.1-1' }}
-                    }
-                  </span>
+      @for (card of cards(); track card.recipeId; let i = $index) {
+        <a class="fh-card" [routerLink]="['/recipes', card.recipeId]" [attr.aria-label]="card.name"
+           [style.left.px]="card.place.x" [style.top.px]="card.place.y"
+           [style.z-index]="i + 1" [style.--rot]="card.place.rot + 'deg'" [style.--i]="i">
+          <img [src]="card.image" [alt]="card.alt" width="1200" height="800" loading="eager" decoding="async">
+          <span class="fh-label" aria-hidden="true">
+            <span class="fh-label-name">{{ card.name }}</span>
+            @if (card.minutes) {
+              <span class="fh-label-meta">
+                <span class="rf-time"><app-icon name="timer" [size]="14" />{{ card.minutes }}</span>
+                @if (card.rating !== null) {
+                  <span class="rf-num">★ {{ card.rating | number: '1.1-1' }}</span>
                 }
               </span>
-            </a>
-          }
-        </div>
-      </div>
-      @if (landed() === 0 && !reducedMotion()) {
-        <p class="fh-hint" aria-hidden="true">Scroll to serve the dishes ↓</p>
+            }
+          </span>
+        </a>
       }
     </div>
   </div>

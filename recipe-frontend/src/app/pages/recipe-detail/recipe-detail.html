@@ -1,4 +1,4 @@
-<button type="button" class="btn btn-link px-0 mb-3" (click)="back()">← Back to recipes</button>
+<button type="button" class="rd-back" (click)="back()"><app-icon name="arrow-left" />Back to recipes</button>
 
 @if (loading()) {
   <!-- Skeleton in the shape of the page -->
@@ -20,22 +20,22 @@
     </div>
   </div>
 } @else if (notFound()) {
-  <app-empty-state icon="🥄" title="Recipe not found"
+  <app-empty-state icon="chef" title="Recipe not found"
                    message="It may have been deleted, or the link is wrong.">
     <a class="btn btn-primary" routerLink="/recipes">Browse all recipes</a>
   </app-empty-state>
 } @else if (error(); as message) {
   <app-error-state title="Couldn't load this recipe" [message]="message" (retry)="retry()" />
 } @else if (recipe(); as r) {
-  <h1 class="h2 text-capitalize">{{ r.name }}</h1>
-  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-    <span class="badge time-badge fs-6"><span aria-hidden="true">⏱</span> {{ time() }}</span>
+  <h1 class="rd-title text-capitalize">{{ r.name }}</h1>
+  <div class="rd-meta">
+    <span class="rf-time rd-time"><app-icon name="timer" [size]="18" />{{ time() }}</span>
     <span class="text-muted">{{ r.ingredients.length }} ingredients · {{ r.steps.length }} steps</span>
     <span class="d-inline-flex align-items-center gap-2">
       @if (avgRating(); as avg) {
         <app-star-rating [rating]="avg" />
         <span class="d-inline-flex gap-1">
-          <span class="fw-semibold">{{ avg | number: '1.1-1' }}</span>
+          <span class="rf-num">{{ avg | number: '1.1-1' }}</span>
           <span class="text-muted">from {{ r.reviews.length }} {{ r.reviews.length === 1 ? 'review' : 'reviews' }}</span>
         </span>
       } @else {
@@ -72,7 +72,7 @@
   }
 
   @if (r.tags.length > 0) {
-    <div class="d-flex flex-wrap align-items-center gap-1 mb-4" id="recipe-tags">
+    <div class="d-flex flex-wrap align-items-center gap-1 rd-tags" id="recipe-tags">
       @for (tag of visibleTags(); track tag) {
         <a class="tag-chip" [routerLink]="['/recipes']" [queryParams]="{ tag: tag }">{{ tagLabel(tag) }}</a>
       }
@@ -85,22 +85,22 @@
     </div>
   }
 
-  <div class="row g-4">
+  <div class="row g-5">
     <div class="col-lg-4">
-      <h2 class="h5">Ingredients</h2>
-      <ul class="list-group mb-4">
+      <h2 class="rd-h2">Ingredients</h2>
+      <ul class="rd-ingredients">
         @for (ingredient of r.ingredients; track $index) {
-          <li class="list-group-item">{{ ingredient }}</li>
+          <li>{{ ingredient }}</li>
         }
       </ul>
 
-      <h2 class="h5">Nutrition</h2>
-      <table class="table table-sm">
+      <h2 class="rd-h2">Nutrition</h2>
+      <table class="table table-sm rd-nutrition">
         <tbody>
           @for (row of nutritionRows(); track row.label) {
             <tr>
               <th scope="row" class="fw-normal">{{ row.label }}</th>
-              <td class="text-end">{{ row.value }} {{ row.unit }}</td>
+              <td class="text-end rf-num">{{ row.value }} {{ row.unit }}</td>
             </tr>
           }
         </tbody>
@@ -108,18 +108,18 @@
     </div>
 
     <div class="col-lg-8">
-      <h2 class="h5">Method</h2>
-      <ol class="mb-4">
+      <h2 class="rd-h2">Method</h2>
+      <ol class="rd-method">
         @for (step of r.steps; track $index) {
-          <li class="mb-2">{{ step }}</li>
+          <li>{{ step }}</li>
         }
       </ol>
 
-      <h2 class="h5">Reviews ({{ r.reviews.length }})</h2>
+      <h2 class="rd-h2">Reviews <span class="rd-count rf-num">{{ r.reviews.length }}</span></h2>
 
       @if (auth.isLoggedIn()) {
         <div class="card card-body bg-light mb-4">
-          <h3 class="h6">Write a review</h3>
+          <h3 class="rd-h3">Write a review</h3>
           @if (postError()) {
             <div class="alert alert-danger py-2" role="alert">{{ postError() }}</div>
           }
@@ -138,7 +138,7 @@
         <app-review-card [recipeId]="r.recipe_id" [review]="review"
                          (updated)="onReviewUpdated($event)" (deleted)="onReviewDeleted($event)" />
       } @empty {
-        <app-empty-state icon="💬" title="No reviews yet"
+        <app-empty-state icon="message" title="No reviews yet"
                          message="Be the first to tell others what you thought of this recipe." />
       }
     </div>

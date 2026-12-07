@@ -1,20 +1,20 @@
-<h1 class="h3 mb-3">Recipes</h1>
+<h1 class="rl-title">Recipes</h1>
 
 <!-- Filters: sent to GET /guest/recipes as query parameters -->
-<form class="card card-body mb-4" (ngSubmit)="search()">
+<form class="rl-filters" (ngSubmit)="search()">
   <div class="row g-3 align-items-end">
     <div class="col-md-4">
       <label for="ingredient" class="form-label">Ingredient</label>
       <input id="ingredient" name="ingredient" class="form-control"
-             placeholder="e.g. chicken" [(ngModel)]="ingredient">
+             placeholder="Chicken" [(ngModel)]="ingredient">
     </div>
     <div class="col-md-3">
       <label for="tag" class="form-label">Tag</label>
       <input id="tag" name="tag" class="form-control"
-             placeholder="e.g. vegetarian" [(ngModel)]="tag">
+             placeholder="Vegetarian" [(ngModel)]="tag">
     </div>
     <div class="col-md-2">
-      <label for="maxMinutes" class="form-label">Max minutes</label>
+      <label for="maxMinutes" class="form-label">Ready in (minutes)</label>
       <input id="maxMinutes" name="maxMinutes" type="number" min="0" class="form-control"
              [(ngModel)]="maxMinutes">
     </div>
@@ -46,7 +46,7 @@
   <app-error-state title="Couldn't load recipes" [message]="message" (retry)="retry()" />
 } @else if (recipes().length === 0) {
   @if (hasFilters()) {
-    <app-empty-state icon="🔍" title="No recipes match your filters"
+    <app-empty-state icon="search" title="No recipes match your filters"
                      message="Try a different ingredient or tag, a longer cooking time, or clear the filters.">
       <button type="button" class="btn btn-primary" (click)="clearFilters()">Clear filters</button>
     </app-empty-state>
@@ -57,7 +57,7 @@
   }
 } @else {
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <p class="text-muted mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
+    <p class="rl-count mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
     <div class="view-toggle" role="group" aria-label="Show recipes as">
       @for (opt of viewOptions(); track opt.value) {
         <button type="button" [class.active]="view() === opt.value" [attr.aria-pressed]="view() === opt.value"
@@ -90,7 +90,7 @@
         <li class="page-item" [class.disabled]="page() === 1">
           <button type="button" class="page-link" [disabled]="page() === 1"
                   (click)="goToPage(page() - 1)">
-            <span aria-hidden="true">‹</span> Previous
+            <app-icon name="chevron-left" [size]="14" /> Previous
           </button>
         </li>
         @for (p of pageNumbers(); track p) {
@@ -103,7 +103,7 @@
         <li class="page-item" [class.disabled]="page() === totalPages()">
           <button type="button" class="page-link" [disabled]="page() === totalPages()"
                   (click)="goToPage(page() + 1)">
-            Next <span aria-hidden="true">›</span>
+            Next <app-icon name="chevron-right" [size]="14" />
           </button>
         </li>
       </ul>

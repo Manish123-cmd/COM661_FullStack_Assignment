@@ -27,8 +27,12 @@
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/@fontsource/playfair-display/700.css",
-              "node_modules/@fontsource/playfair-display/700-italic.css",
+              "node_modules/@fontsource/figtree/400.css",
+              "node_modules/@fontsource/figtree/500.css",
+              "node_modules/@fontsource/figtree/600.css",
+              "node_modules/@fontsource/newsreader/400.css",
+              "node_modules/@fontsource/newsreader/500.css",
+              "node_modules/@fontsource/jetbrains-mono/400.css",
               "src/styles.css"
             ]
           },

@@ -19,6 +19,7 @@ import { Recipe } from '../../models/recipe';
 import { titleCase } from '../../utils/text';
 import { BookLeftPage } from './book-left-page';
 import { BookRightPage } from './book-right-page';
+import { Icon } from '../icon/icon';
 
 const FLIP_MS = 800;
 const WHEEL_THROTTLE_MS = 700;
@@ -62,7 +63,7 @@ interface Flip {
  */
 @Component({
   selector: 'app-recipe-book',
-  imports: [NgTemplateOutlet, BookLeftPage, BookRightPage],
+  imports: [NgTemplateOutlet, BookLeftPage, BookRightPage, Icon],
   templateUrl: './recipe-book.html',
   styleUrl: './recipe-book.css',
 })

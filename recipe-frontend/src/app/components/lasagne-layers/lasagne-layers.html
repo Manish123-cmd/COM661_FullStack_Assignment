@@ -69,13 +69,13 @@
 <ng-template #finish>
   <p class="ll-meta">
     @if (rating(); as r) {
-      <span><span class="ll-star" aria-hidden="true">★</span><span class="visually-hidden">Rated</span> {{ r | number: '1.1-1' }}</span>
+      <span><span class="ll-star" aria-hidden="true">★</span><span class="visually-hidden">Rated</span> <span class="rf-num">{{ r | number: '1.1-1' }}</span></span>
       <span aria-hidden="true">·</span>
       <span>{{ reviewCount() }} {{ reviewCount() === 1 ? 'review' : 'reviews' }}</span>
     }
     @if (time(); as t) {
       @if (rating()) { <span aria-hidden="true">·</span> }
-      <span>{{ t }}</span>
+      <span class="rf-time"><app-icon name="timer" />{{ t }}</span>
     }
   </p>
   <a class="ll-btn" [routerLink]="['/recipes', recipeId]">Get the full recipe</a>

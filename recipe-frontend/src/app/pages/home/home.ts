@@ -4,9 +4,8 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { FallingHero } from '../../components/falling-hero/falling-hero';
-import { IntroSplash } from '../../components/intro-splash/intro-splash';
 import { LasagneLayers } from '../../components/lasagne-layers/lasagne-layers';
-import { RecipeOrb } from '../../components/recipe-orb/recipe-orb';
+import { RecipeShelf } from '../../components/recipe-shelf/recipe-shelf';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
 import { EmptyState } from '../../components/states/empty-state';
@@ -24,14 +23,15 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FallingHero, IntroSplash, LasagneLayers, RecipeOrb, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, FallingHero, LasagneLayers, RecipeShelf, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home {
   private destroyRef = inject(DestroyRef);
   private recipeService = inject(RecipeService);
 
-  // All recipes: shared by the globe and the Top rated section.
+  // All recipes: shared by the hero, the Explore shelf and the Top rated section.
   protected allRecipes = signal<Recipe[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
@@ -41,20 +41,6 @@ export class Home {
 
   constructor() {
     this.loadTopRated();
-  }
-
-  // "Get started" (on the globe): back to the search box at the top and focus it.
-  getStarted(): void {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    document.getElementById('home-ingredient')?.focus({ preventScroll: true });
-  }
-
-  // "Skip the list of recipes" (after the globe): continue at Top rated.
-  skipToTopRated(): void {
-    const heading = document.getElementById('top-rated-title');
-    heading?.scrollIntoView({ block: 'start' });
-    heading?.focus({ preventScroll: true });
   }
 
   // The backend has no "sort by rating", so read every recipe with the existing

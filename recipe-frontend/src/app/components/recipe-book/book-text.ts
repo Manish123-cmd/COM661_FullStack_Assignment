@@ -11,17 +11,17 @@ const QUOTE_MAX = 120;
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** "N° 05 · MAIN DISH · 50 MIN" */
+/** "N° 05 · Main dish · 50 min" */
 export function metaLine(recipe: Recipe, number: number): string {
   const tag = meaningfulTags(recipe.tags)[0];
-  return [`N° ${pad2(number)}`, tag ? tagLabel(tag) : null, formatMinutes(recipe.minutes)]
+  const label = tag ? tagLabel(tag) : null;
+  return [`N° ${pad2(number)}`, label ? label.charAt(0).toUpperCase() + label.slice(1) : null, formatMinutes(recipe.minutes)]
     .filter(Boolean)
-    .join(' · ')
-    .toUpperCase();
+    .join(' · ');
 }
 
 /**
- * Long names get their last 1–2 words on a second, italic line,
+ * Long names get their last 1–2 words on a second line,
  * like "Spaghetti / al pomodoro".
  */
 export function splitTitle(name: string): { main: string; tail: string | null } {

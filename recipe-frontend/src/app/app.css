@@ -3,8 +3,9 @@
   outline: none;
 }
 
-/* ================= Floating pill navbar =================
-   Text colours on white: brown links 7.8:1, ink 12:1, white on green-dark CTA 5.3:1. */
+/* ================= Floating navbar =================
+   A quiet card-coloured bar: secondary links 7.1:1, ink 16:1, white on the
+   green-dark CTA 5.3:1. The green is used only for the CTA and the active dot. */
 
 /* Sticky full-width strip that only holds the pill. It lets clicks through
    everywhere except on the pill and its menus. */
@@ -29,28 +30,25 @@
   max-width: 900px;
   margin: 0 auto;
   padding: 8px;
-  background: var(--rf-bg);
-  border: 1px solid rgba(62, 53, 45, 0.06);
-  border-radius: 999px;
-  box-shadow: 0 6px 24px rgba(31, 61, 34, 0.08);
+  background: var(--rf-card);
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(var(--rf-ink-rgb), 0.06);
 }
 
-/* Round logo mark */
+/* Logo: the real mark, unframed, at a readable size. */
 .rf-logo {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: flex;
+  align-items: center;
   height: 44px;
-  border: 1px solid var(--rf-border);
-  border-radius: 50%;
-  background: #fff;
-  overflow: hidden;
+  padding: 0 4px 0 8px;
+  border-radius: 8px;
 }
 
 .rf-logo img {
-  width: 84%;
-  height: auto;
+  width: auto;
+  height: 40px;
 }
 
 /* Middle links */
@@ -68,11 +66,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.1rem;
+  padding: 6px 2px;
   border: 0;
   background: none;
   color: var(--rf-brown);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
 }
@@ -128,17 +126,19 @@
 .rf-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.5rem;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--rf-green-dark);
   color: #fff;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s var(--rf-ease);
 }
 
 .rf-cta:hover,
@@ -147,20 +147,30 @@
   color: #fff;
 }
 
-/* Logged in: the CTA starts with the user's initial in a circle. */
+/* Logged in: a quiet account button with the user's initial. */
 button.rf-cta {
-  padding: 0.4rem 1.1rem 0.4rem 0.4rem;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--rf-line);
+  background: var(--rf-raised);
+  color: var(--rf-ink);
+}
+
+button.rf-cta:hover,
+button.rf-cta[aria-expanded='true'] {
+  background: var(--rf-raised-strong);
+  color: var(--rf-ink);
 }
 
 .rf-avatar {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--rf-green-dark);
-  font-weight: 700;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--rf-green-dark);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .rf-cta-name {
@@ -176,18 +186,24 @@ button.rf-cta {
 
 .rf-menu {
   position: absolute;
-  top: calc(100% + 0.9rem);
+  top: calc(100% + 16px);
   left: 50%;
   z-index: 1;
   min-width: 12rem;
   margin: 0;
-  padding: 0.5rem;
+  padding: 4px;
   list-style: none;
-  background: var(--rf-bg);
-  border: 1px solid rgba(62, 53, 45, 0.06);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(31, 61, 34, 0.12);
+  background: var(--rf-card);
+  border: 1px solid var(--rf-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(var(--rf-ink-rgb), 0.08);
   transform: translateX(-50%);
+  animation: rf-menu-in 0.18s var(--rf-ease);
+}
+
+@keyframes rf-menu-in {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 .rf-menu-end {
@@ -203,9 +219,9 @@ button.rf-cta {
 }
 
 .rf-menu-head {
-  margin: 0 0 0.35rem;
-  padding: 0.4rem 0.75rem 0.6rem;
-  border-bottom: 1px solid var(--rf-border);
+  margin: 0 0 4px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--rf-line);
   color: var(--rf-brown);
   font-size: 0.875rem;
 }
@@ -213,9 +229,9 @@ button.rf-cta {
 .rf-menu-item {
   display: block;
   width: 100%;
-  padding: 0.55rem 0.75rem;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: none;
   color: var(--rf-ink);
   text-align: left;
@@ -224,24 +240,24 @@ button.rf-cta {
 
 .rf-menu-item:hover,
 .rf-menu-item:focus-visible {
-  background: var(--rf-green-tint);
+  background: var(--rf-raised);
   color: var(--rf-ink);
 }
 
 .rf-menu-item.is-active {
-  font-weight: 600;
-  color: var(--rf-green-dark);
+  font-weight: 500;
+  color: var(--rf-green-darker);
 }
 
 /* Hamburger (mobile only) */
 .rf-burger {
   display: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--rf-border);
-  border-radius: 50%;
-  background: #fff;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rf-line);
+  border-radius: 10px;
+  background: var(--rf-card);
   color: var(--rf-ink);
 }
 
@@ -272,14 +288,15 @@ button.rf-cta {
 /* Mobile panel under the pill */
 .rf-mobile-panel {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
-  padding: 0.75rem;
-  background: var(--rf-bg);
-  border: 1px solid rgba(62, 53, 45, 0.06);
-  border-radius: 20px;
-  box-shadow: 0 12px 32px rgba(31, 61, 34, 0.12);
+  padding: 8px;
+  background: var(--rf-card);
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(var(--rf-ink-rgb), 0.08);
+  animation: rf-menu-in 0.18s var(--rf-ease);
 }
 
 .rf-mobile-panel ul {
@@ -291,9 +308,10 @@ button.rf-cta {
 .rf-mobile-link {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 12px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
   color: var(--rf-brown);
   font-weight: 500;
   text-decoration: none;
@@ -309,13 +327,13 @@ button.rf-cta {
 }
 
 .rf-mobile-link:hover {
-  background: var(--rf-green-tint);
+  background: var(--rf-raised);
   color: var(--rf-ink);
 }
 
 .rf-mobile-link.is-active {
   color: var(--rf-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .rf-mobile-link.is-active::before {
@@ -323,12 +341,10 @@ button.rf-cta {
 }
 
 .rf-mobile-group {
-  padding: 0.75rem 0.9rem 0.25rem;
-  color: var(--rf-brown);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 16px 12px 4px 29px;  /* lines up with the link text (12 + 5px dot + 12) */
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* Focus rings on every link and button in the navbar */
@@ -339,8 +355,8 @@ button.rf-cta {
 .rf-burger:focus-visible,
 .rf-menu-item:focus-visible,
 .rf-mobile-link:focus-visible {
-  outline: 3px solid var(--rf-green-dark);
-  outline-offset: 3px;
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
 }
 
 /* ---------- Mobile (< 992px) ---------- */
@@ -365,7 +381,7 @@ button.rf-cta {
   }
 
   .rf-cta {
-    padding: 0.65rem 1.15rem;
+    padding: 0 14px;
   }
 }
 
@@ -388,6 +404,13 @@ button.rf-cta {
   }
 
   button.rf-cta {
-    padding-right: 0.8rem;
+    padding-right: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-menu,
+  .rf-mobile-panel {
+    animation: none;
   }
 }

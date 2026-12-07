@@ -21,15 +21,15 @@
    can be fully in view under the navbar with its controls). The green-deep
    edge around both pages is the cover. */
 .rb-book {
-  --paper: #fffdf8;
+  --paper: var(--rf-card);
   position: relative;
   flex: 0 1 auto;
   width: min(1100px, calc(100% - 7rem), calc((100svh - (var(--rf-nav-top) + var(--rf-nav-h)) - 120px) * 1.6));
   aspect-ratio: 16 / 10;
   padding: 7px;
   border-radius: 14px;
-  background: var(--rf-green-deep);
-  box-shadow: 0 24px 48px rgba(31, 61, 34, 0.22), 0 4px 10px rgba(31, 61, 34, 0.12);
+  background: #24452a;   /* cloth cover in a deep herb green: the one rich object on this page */
+  box-shadow: 0 24px 48px rgba(var(--rf-ink-rgb), 0.18), 0 4px 10px rgba(var(--rf-ink-rgb), 0.1);
   touch-action: pan-y;
   user-select: none;
 }
@@ -78,8 +78,8 @@
   left: 50%;
   width: 28px;
   transform: translateX(-50%);
-  background: linear-gradient(to right, rgba(31, 61, 34, 0) 0%, rgba(31, 61, 34, 0.22) 46%, rgba(31, 61, 34, 0.32) 50%,
-    rgba(31, 61, 34, 0.22) 54%, rgba(31, 61, 34, 0) 100%);
+  background: linear-gradient(to right, rgba(31, 27, 22, 0) 0%, rgba(31, 27, 22, 0.22) 46%, rgba(31, 27, 22, 0.32) 50%,
+    rgba(31, 27, 22, 0.22) 54%, rgba(31, 27, 22, 0) 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -89,13 +89,13 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(to right, rgba(31, 61, 34, 0.55), rgba(31, 61, 34, 0.1));
+  background: linear-gradient(to right, rgba(31, 27, 22, 0.55), rgba(31, 27, 22, 0.1));
   opacity: 0;
   pointer-events: none;
 }
 
 .rb-page-left .rb-under-shade {
-  background: linear-gradient(to left, rgba(31, 61, 34, 0.55), rgba(31, 61, 34, 0.1));
+  background: linear-gradient(to left, rgba(31, 27, 22, 0.55), rgba(31, 27, 22, 0.1));
 }
 
 /* ---------- The turning leaf ----------
@@ -164,7 +164,7 @@
 .rb-leaf-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgba(31, 61, 34, 0.35), rgba(255, 255, 255, 0) 55%, rgba(31, 61, 34, 0.25));
+  background: linear-gradient(to right, rgba(31, 27, 22, 0.35), rgba(255, 255, 255, 0) 55%, rgba(31, 27, 22, 0.25));
   opacity: 0;
   pointer-events: none;
 }
@@ -174,13 +174,13 @@
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%);
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--rf-green-dark);
-  font-size: 0.85rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(31, 61, 34, 0.15);
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(var(--rf-ink-rgb), 0.12);
   z-index: 5;
 }
 
@@ -189,29 +189,28 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 2px solid var(--rf-green-dark);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--rf-green-dark);
-  font-size: 1.6rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rf-border);
+  border-radius: 10px;
+  background: var(--rf-card);
+  color: var(--rf-ink);
   line-height: 1;
+  transition: background-color 0.15s var(--rf-ease);
 }
 
 .rb-arrow:hover:not(:disabled) {
-  background: var(--rf-green-dark);
-  color: #fff;
+  background: var(--rf-raised);
 }
 
 .rb-arrow:disabled {
-  border-color: var(--rf-border);
-  color: var(--rf-border);
+  color: var(--rf-muted);
+  opacity: 0.5;
 }
 
 .rb-arrow:focus-visible {
-  outline: 3px solid var(--rf-green-dark);
-  outline-offset: 3px;
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
 }
 
 .rb-foot {
@@ -219,16 +218,15 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
-  gap: 0.4rem 1.25rem;
-  margin-top: 1rem;
-  color: var(--rf-brown);
-  font-size: 0.9rem;
+  gap: 4px 20px;
+  margin-top: 16px;
+  color: var(--rf-muted);
+  font-size: 0.875rem;
 }
 
 .rb-counter {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-family: var(--rf-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--rf-ink);
 }
 
@@ -252,9 +250,8 @@
   }
 
   .rb-arrow {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.3rem;
+    width: 40px;
+    height: 40px;
   }
 
   .rb-book.is-single {

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
 
 import { Recipe } from '../../models/recipe';
 import { ingredientList, metaLine, ratingLine, splitTitle } from './book-text';
@@ -7,12 +8,12 @@ import { ingredientList, metaLine, ratingLine, splitTitle } from './book-text';
 /** Left page of a spread: the recipe's name, rating and ingredients. */
 @Component({
   selector: 'app-book-left-page',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   styleUrl: './book-page.css',
   template: `
     <div class="bp bp-left">
       <p class="bp-meta">{{ meta() }}</p>
-      <h2 class="bp-title">{{ title().main }}@if (title().tail) {<br><em class="bp-title-tail">{{ title().tail }}</em>}</h2>
+      <h2 class="bp-title">{{ title().main }}@if (title().tail) {<br><span class="bp-title-tail">{{ title().tail }}</span>}</h2>
       <p class="bp-rating">{{ rating() }}</p>
 
       <p class="bp-label">You will need</p>
@@ -27,7 +28,7 @@ import { ingredientList, metaLine, ratingLine, splitTitle } from './book-text';
 
       <div class="bp-foot">
         <span class="bp-num">{{ pageNumber() }}</span>
-        <a class="bp-open" [routerLink]="['/recipes', recipe().recipe_id]">Open recipe <span aria-hidden="true">→</span></a>
+        <a class="bp-open" [routerLink]="['/recipes', recipe().recipe_id]">Open recipe <app-icon name="arrow-right" [size]="14" /></a>
       </div>
     </div>
   `,

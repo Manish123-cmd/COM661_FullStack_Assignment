@@ -1,7 +1,7 @@
 <a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2" style="z-index: 1100;"
    href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 
-<!-- Floating pill navbar (sticky). Menus are signal-based; no Bootstrap JS. -->
+<!-- Floating navbar (sticky). Menus are signal-based; no Bootstrap JS. -->
 <div class="nav-wrap" (keydown.escape)="onEscape()">
   <nav class="rf-nav" aria-label="Main">
     <!-- Logo mark -->
@@ -56,7 +56,7 @@
                   aria-controls="user-menu" [attr.aria-expanded]="openMenu() === 'user'"
                   (click)="toggleMenu('user')">
             <span class="rf-avatar" aria-hidden="true">{{ initial() }}</span>
-            <span class="rf-cta-name">Hi, {{ user.username }}</span>
+            <span class="rf-cta-name">{{ user.username }}</span>
             <span class="rf-caret" aria-hidden="true"></span>
           </button>
           @if (openMenu() === 'user') {
@@ -93,7 +93,7 @@
     </div>
   </nav>
 
-  <!-- Mobile panel under the pill -->
+  <!-- Mobile panel under the bar -->
   @if (menuOpen()) {
     <div id="mobile-menu" class="rf-mobile-panel">
       <ul>

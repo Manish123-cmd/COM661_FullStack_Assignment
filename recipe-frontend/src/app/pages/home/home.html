@@ -1,20 +1,19 @@
-<!-- Intro overlay, once per browser session -->
-<app-intro-splash />
-
-<!-- Hero: headline, search and recipe photos falling onto a tilted table as you scroll -->
+<!-- Hero: headline, search and recipe photos laid out on the counter -->
 <app-falling-hero [recipes]="allRecipes()" />
 
 <!-- "How a lasagne comes together": the dish fills up layer by layer as you scroll -->
 <app-lasagne-layers />
 
-<!-- Interactive recipe globe ("Get started" jumps back up to the search) -->
-<app-recipe-orb [recipes]="allRecipes()" [loading]="loading()" [error]="error()"
-                (retry)="loadTopRated()" (getStarted)="getStarted()" (skipList)="skipToTopRated()" />
+<!-- Explore: a sideways shelf of recipes, quickest first -->
+<app-recipe-shelf [recipes]="allRecipes()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />
 
 <!-- Top rated -->
-<section id="top-rated" aria-labelledby="top-rated-title" class="mb-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-    <h2 id="top-rated-title" class="h4 mb-0" tabindex="-1">Top rated</h2>
+<section id="top-rated" aria-labelledby="top-rated-title" class="top-rated">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <h2 id="top-rated-title" class="section-title" tabindex="-1">Top rated</h2>
+      <p class="section-lead">Ranked by star rating and number of reviews</p>
+    </div>
     <a routerLink="/recipes">See all recipes</a>
   </div>
 
@@ -29,7 +28,7 @@
     <app-error-state title="Couldn't load top rated recipes" [message]="message"
                      (retry)="loadTopRated()" />
   } @else if (topRated().length === 0) {
-    <app-empty-state icon="⭐" title="No ratings yet"
+    <app-empty-state icon="star" title="No ratings yet"
                      message="Once people start reviewing recipes, the best ones will show up here.">
       <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
     </app-empty-state>

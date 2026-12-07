@@ -4,8 +4,8 @@
   height: calc(var(--card-w) * 1.42 + 5rem + 4rem); /* stage + controls */
   display: grid;
   place-items: center;
-  border-radius: 1.25rem;
-  background: linear-gradient(180deg, #f6faf4, #eef5ec);
+  border-radius: 16px;
+  background: var(--rf-raised);
 }
 
 .filmstrip-placeholder-card {
@@ -18,23 +18,29 @@
   }
 }
 
-/* "Book | Grid" segmented pill control */
+/* "Book | Grid" segmented control: the selected option is a raised step. */
 .view-toggle {
   display: inline-flex;
+  gap: 2px;
   padding: 3px;
   border: 1px solid var(--rf-border);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: 10px;
+  background: var(--rf-raised);
 }
 
 .view-toggle button {
-  padding: 0.35rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;   /* 10 outer - 3 padding */
   background: none;
   color: var(--rf-brown);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.15s var(--rf-ease), color 0.15s var(--rf-ease);
 }
 
 .view-toggle button:hover {
@@ -42,13 +48,40 @@
 }
 
 .view-toggle button.active {
-  background: var(--rf-green-dark);
-  color: #fff;                      /* 5.3:1 */
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  box-shadow: 0 1px 2px rgba(var(--rf-ink-rgb), 0.08);
 }
 
 .view-toggle button:focus-visible {
-  outline: 3px solid var(--rf-green-dark);
+  outline: 2px solid var(--rf-green-dark);
   outline-offset: 2px;
+}
+
+.rl-title {
+  margin: 0 0 24px;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.rl-filters {
+  margin-bottom: 32px;
+  padding: 20px;
+  border: 1px solid var(--rf-border);
+  border-radius: 12px;
+  background: var(--rf-card);
+}
+
+/* Inputs and buttons share one 40px control height. */
+.rl-filters .form-control,
+.rl-filters .btn {
+  height: 40px;
+}
+
+.rl-count {
+  color: var(--rf-brown);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Loading placeholder in the shape of the open book. */

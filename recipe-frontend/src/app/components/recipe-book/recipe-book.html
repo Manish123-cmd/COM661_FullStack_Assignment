@@ -14,7 +14,7 @@
 
   <div class="rb-row">
     <button type="button" class="rb-arrow" aria-label="Previous recipe" [disabled]="!canPrev()" (click)="turn('prev')">
-      <span aria-hidden="true">‹</span>
+      <app-icon name="chevron-left" [size]="20" />
     </button>
 
     <div #book class="rb-book" [class.is-single]="single()" [class.is-turning]="!!flip()" tabindex="0"
@@ -66,12 +66,12 @@
     </div>
 
     <button type="button" class="rb-arrow" aria-label="Next recipe" [disabled]="!canNext()" (click)="turn('next')">
-      <span aria-hidden="true">›</span>
+      <app-icon name="chevron-right" [size]="20" />
     </button>
   </div>
 
   <div class="rb-foot">
     <span class="rb-counter" aria-hidden="true">{{ counter() }}</span>
-    <span class="rb-hint">Scroll or use ← → to turn the page</span>
+    <span class="rb-hint">Scroll or use the arrow keys to turn the page</span>
   </div>
 </section>

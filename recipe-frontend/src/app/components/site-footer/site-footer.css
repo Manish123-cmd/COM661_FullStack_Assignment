@@ -1,79 +1,78 @@
-/* Deep green footer. Contrast on --rf-green-deep (#1F5326):
-   white 9:1, white at 80% 6.6:1, yellow headings 5.7:1. */
+/* Quiet paper band: the raised neutral with a hairline on top.
+   Contrast on --rf-raised: ink 14:1, secondary 6:1, muted 4.5:1. */
 :host {
   display: block;
   margin-top: auto;   /* pushed to the bottom of short pages (app-root is a flex column) */
 }
 
 .site-footer {
-  padding: 3rem 0 1.5rem;
-  background: var(--rf-green-deep);
-  border-top: 4px solid var(--rf-green);
-  color: #fff;
+  padding: 48px 0 24px;
+  background: var(--rf-raised);
+  border-top: 1px solid var(--rf-line);
+  color: var(--rf-ink);
 }
 
-/* 4 equal columns; 2 on tablets; 1 on phones */
+/* Brand column a little wider than the three link columns. */
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 
 @media (max-width: 991.98px) {
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 2.5rem;
+    row-gap: 40px;
   }
 }
 
 @media (max-width: 575.98px) {
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
   }
 }
 
 /* 1. Brand */
 .footer-logo {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  padding: 10px;
-  margin-bottom: 0.9rem;
-  border-radius: 12px;
-  background: #fff;
+  display: inline-block;
+  margin: 0 0 12px -4px;
+  border-radius: 8px;
 }
 
 .footer-logo img {
-  width: 100%;
-  height: auto;
+  display: block;
+  width: auto;
+  height: 56px;
 }
 
 .footer-name {
-  margin: 0 0 0.25rem;
-  font-weight: 700;
-  font-size: 1.05rem;
+  margin: 0 0 4px;
+  font-weight: 500;
+  font-size: 1rem;
 }
 
 .footer-tagline {
+  max-width: 18rem;
   margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.95rem;
+  color: var(--rf-brown);
+  font-size: 0.9375rem;
 }
 
 /* Column headings */
 .footer-heading {
-  margin: 0 0 1rem;
-  color: var(--rf-yellow);
-  font-size: 1rem;
-  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--rf-muted);
+  font-family: var(--rf-font);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 /* Link lists */
 .footer-links {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -81,35 +80,35 @@
 
 .footer-links a,
 .footer-text {
-  color: #fff;
+  color: var(--rf-ink);
+  font-size: 0.9375rem;
   text-decoration: none;
 }
 
 .footer-text {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--rf-brown);
 }
 
-.footer-links a:hover,
-.footer-links a:focus-visible {
-  color: var(--rf-yellow);
+.footer-links a:hover {
+  color: var(--rf-green-darker);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .footer-links a:focus-visible,
 .footer-logo:focus-visible {
-  outline: 2px solid var(--rf-yellow);
-  outline-offset: 3px;
+  outline: 2px solid var(--rf-green-darker);
+  outline-offset: 2px;
   border-radius: 4px;
 }
 
 /* Bottom line */
 .footer-bottom {
-  margin: 2.5rem 0 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  text-align: center;
-  font-size: 0.9rem;
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rf-line);
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
 }
 
 /* Phones: big enough touch targets (min 44px tall) */

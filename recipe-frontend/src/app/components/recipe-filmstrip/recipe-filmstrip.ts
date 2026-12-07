@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
+import { Icon } from '../icon/icon';
 
 import { Recipe, averageRating } from '../../models/recipe';
 import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
@@ -60,7 +61,7 @@ interface CardStyle {
  */
 @Component({
   selector: 'app-recipe-filmstrip',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, Icon],
   templateUrl: './recipe-filmstrip.html',
   styleUrl: './recipe-filmstrip.css',
 })

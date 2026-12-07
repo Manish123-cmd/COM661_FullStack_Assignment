@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
 import { StarRating } from '../star-rating/star-rating';
+import { Icon } from '../icon/icon';
 import { Recipe, averageRating } from '../../models/recipe';
 import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 import { formatMinutes } from '../../utils/text';
@@ -13,8 +14,20 @@ const MAX_CARD_TAGS = 3;
 // The whole card links to the recipe; tag chips stay separately clickable.
 @Component({
   selector: 'app-recipe-card',
-  imports: [RouterLink, DecimalPipe, StarRating],
+  imports: [RouterLink, DecimalPipe, StarRating, Icon],
   templateUrl: './recipe-card.html',
+  styles: `
+    .card-body {
+      padding: 20px;
+    }
+
+    .rc-title {
+      margin-bottom: 8px;
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+  `,
 })
 export class RecipeCard {
   recipe = input.required<Recipe>();

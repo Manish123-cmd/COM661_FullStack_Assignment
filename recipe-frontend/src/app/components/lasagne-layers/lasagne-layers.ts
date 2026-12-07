@@ -15,6 +15,7 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { RecipeService } from '../../services/recipe.service';
 import { Recipe, averageRating } from '../../models/recipe';
 import { formatMinutes } from '../../utils/text';
+import { Icon } from '../icon/icon';
 
 /** Rich No Boil Lasagne: the recipe the steps are taken from. */
 const RECIPE_ID = 326416;
@@ -70,7 +71,7 @@ const STEPS: LasagneStep[] = [
  */
 @Component({
   selector: 'app-lasagne-layers',
-  imports: [RouterLink, DecimalPipe, NgTemplateOutlet],
+  imports: [RouterLink, DecimalPipe, NgTemplateOutlet, Icon],
   templateUrl: './lasagne-layers.html',
   styleUrl: './lasagne-layers.css',
 })

@@ -1,51 +1,122 @@
 /* Global styles. Bootstrap is loaded before this file (see angular.json),
-   so the variables and rules below override it. */
+   so the variables and rules below override it.
 
-/* ---------- Theme: Recipe Finder logo colours ----------
-   Contrast (WCAG AA) on white:
-     ink 12:1, brown 7.8:1, green-dark 5.3:1 (white text on it 5.3:1).
-   Logo green is 2.75:1 and yellow 1.6:1, so they are only used for
-   decoration and accents next to a darker cue, never for text. */
+   Direction: a kitchen counter and a well-used cookbook. Warm paper neutrals,
+   the logo's herb green as the one accent (main actions, selection, links),
+   the logo's yellow only on star ratings. Figtree for the interface,
+   Newsreader for large headlines, JetBrains Mono for times and figures.
+   Signature: cooking times as a line timer icon + mono figures (.rf-time). */
+
+/* ---------- Tokens ----------
+   Contrast (WCAG AA), measured on the page / card colours:
+     ink 15.6 / 16.6, secondary 6.7 / 7.1, muted 5.0 / 5.3,
+     green-dark 4.8 / 5.1 (use green-darker on the raised surface: 5.5),
+     white on green-dark 5.3. */
 :root {
-  /* The six brand tokens */
-  --rf-bg: #ffffff;           /* page background */
-  --rf-green: #4cb054;        /* logo green: accents, borders, active states, progress */
-  --rf-green-dark: #2f7a36;   /* primary buttons, links, small coloured text */
-  --rf-yellow: #e8cc4c;       /* highlights only (never text); star fill */
-  --rf-brown: #5c5044;        /* secondary text */
-  --rf-ink: #3e352d;          /* body text and headings */
+  /* Warm neutral ramp */
+  --rf-bg: #f7f4ee;           /* page */
+  --rf-card: #fdfbf7;         /* cards, inputs, navbar */
+  --rf-raised: #efe9df;       /* chips, hover rows, secondary surfaces */
+  --rf-raised-strong: #e6dfd3;/* hover on raised */
+  --rf-ink: #1f1b16;          /* primary text */
+  --rf-brown: #5e554a;        /* secondary text */
+  --rf-muted: #71685c;        /* meta, captions, icons */
+  --rf-line: rgba(31, 27, 22, 0.1);   /* hairlines */
+  --rf-border: #e3dccf;       /* solid hairline (Bootstrap borders) */
+  --rf-input-border: #958a79; /* form control outlines (3:1 on the card) */
+  --rf-ink-rgb: 31, 27, 22;
 
-  /* Shades derived from them */
-  --rf-green-darker: #256a2c; /* hover (6.6:1 on white) */
+  /* Accent: the logo green, darkened for text and fills */
+  --rf-green: #4cb054;        /* logo green: decoration only (2.75:1) */
+  --rf-green-dark: #2f7a36;   /* primary buttons, links, selection */
+  --rf-green-darker: #256a2c; /* hover */
   --rf-green-darkest: #1f5c25;/* pressed */
-  --rf-green-deep: #1f5326;    /* footer background (white 9:1, yellow 5.7:1) */
   --rf-green-rgb: 76, 176, 84;
   --rf-green-dark-rgb: 47, 122, 54;
-  --rf-green-tint: #edf7ee;   /* chip / hero background (green-dark text on it 4.8:1) */
-  --rf-green-tint-strong: #dcefdd;
-  --rf-surface-alt: #f5f8f4;  /* light panels (brown text 7.3:1) */
-  --rf-border: #dde5da;
+  --rf-green-tint: #e7f0e3;   /* selected rows (green-darker text on it 5.4:1) */
+  --rf-yellow: #e8cc4c;       /* star fill only */
+
+  /* Kept for older rules that still reference them */
+  --rf-surface-alt: var(--rf-raised);
+  --rf-green-tint-strong: var(--rf-raised-strong);
+  --rf-green-deep: var(--rf-ink);
+
+  /* Type */
+  --rf-font: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rf-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --rf-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Motion: one curve */
+  --rf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Bootstrap overrides */
+  --bs-body-font-family: var(--rf-font);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.55;
   --bs-body-bg: var(--rf-bg);
   --bs-body-color: var(--rf-ink);
-  --bs-body-color-rgb: 62, 53, 45;
+  --bs-body-color-rgb: var(--rf-ink-rgb);
   --bs-heading-color: var(--rf-ink);
   --bs-emphasis-color: var(--rf-ink);
   --bs-secondary-color: var(--rf-brown);     /* .text-muted, .form-text */
-  --bs-secondary-rgb: 92, 80, 68;            /* .text-bg-secondary badges */
+  --bs-secondary-rgb: 94, 85, 74;
+  --bs-tertiary-bg: var(--rf-raised);
   --bs-primary: var(--rf-green-dark);
   --bs-primary-rgb: var(--rf-green-dark-rgb);
   --bs-primary-text-emphasis: var(--rf-green-darker);
   --bs-primary-bg-subtle: var(--rf-green-tint);
-  --bs-primary-border-subtle: #b7deba;
+  --bs-primary-border-subtle: #bcd3b6;
   --bs-link-color: var(--rf-green-dark);
   --bs-link-color-rgb: var(--rf-green-dark-rgb);
   --bs-link-hover-color: var(--rf-green-darker);
   --bs-link-hover-color-rgb: 37, 106, 44;
   --bs-border-color: var(--rf-border);
-  --bs-light-rgb: 245, 248, 244;             /* .bg-light = --rf-surface-alt */
-  --bs-focus-ring-color: rgba(var(--rf-green-rgb), 0.35);
+  --bs-border-color-translucent: var(--rf-line);
+  --bs-light-rgb: 239, 233, 223;             /* .bg-light = raised */
+  --bs-border-radius: 8px;
+  --bs-border-radius-sm: 6px;
+  --bs-border-radius-lg: 12px;
+  --bs-border-radius-xl: 16px;
+  --bs-focus-ring-color: rgba(var(--rf-green-dark-rgb), 0.3);
+}
+
+/* ---------- Type ---------- */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Page titles: the cookbook serif, upright. */
+h1, .h1 {
+  font-family: var(--rf-serif);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+strong, b, .fw-bold, .fw-semibold {
+  font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  --bs-btn-font-weight: 500;
+  --bs-btn-padding-x: 1rem;
+  --bs-btn-padding-y: 0.5rem;
+  transition: color 0.15s var(--rf-ease), background-color 0.15s var(--rf-ease),
+              border-color 0.15s var(--rf-ease), transform 0.12s var(--rf-ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-lg {
+  --bs-btn-padding-y: 0.65rem;
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-font-size: 1rem;
+  --bs-btn-border-radius: 8px;
 }
 
 .btn-primary {
@@ -61,58 +132,79 @@
   --bs-btn-disabled-color: #fff;
   --bs-btn-disabled-bg: var(--rf-green-dark);
   --bs-btn-disabled-border-color: var(--rf-green-dark);
-  --bs-btn-focus-shadow-rgb: var(--rf-green-rgb);
+  --bs-btn-focus-shadow-rgb: var(--rf-green-dark-rgb);
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--rf-green-dark);
-  --bs-btn-border-color: var(--rf-green-dark);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: var(--rf-green-dark);
-  --bs-btn-hover-border-color: var(--rf-green-dark);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: var(--rf-green-darkest);
-  --bs-btn-active-border-color: var(--rf-green-darkest);
-  --bs-btn-disabled-color: var(--rf-green-dark);
-  --bs-btn-disabled-border-color: var(--rf-green-dark);
-  --bs-btn-focus-shadow-rgb: var(--rf-green-rgb);
-}
-
-/* Secondary buttons (Cancel, Clear, Add row) in brown instead of Bootstrap grey. */
+/* Secondary actions are quiet: a card surface with a hairline and ink text,
+   so the green stays on the one main action. */
+.btn-outline-primary,
 .btn-outline-secondary {
-  --bs-btn-color: var(--rf-brown);
-  --bs-btn-border-color: var(--rf-brown);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: var(--rf-brown);
-  --bs-btn-hover-border-color: var(--rf-brown);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: var(--rf-ink);
-  --bs-btn-active-border-color: var(--rf-ink);
-  --bs-btn-disabled-color: var(--rf-brown);
-  --bs-btn-disabled-border-color: var(--rf-brown);
+  --bs-btn-color: var(--rf-ink);
+  --bs-btn-bg: var(--rf-card);
+  --bs-btn-border-color: var(--rf-border);
+  --bs-btn-hover-color: var(--rf-ink);
+  --bs-btn-hover-bg: var(--rf-raised);
+  --bs-btn-hover-border-color: #d3cabb;
+  --bs-btn-active-color: var(--rf-ink);
+  --bs-btn-active-bg: var(--rf-raised-strong);
+  --bs-btn-active-border-color: #d3cabb;
+  --bs-btn-disabled-color: var(--rf-muted);
+  --bs-btn-disabled-bg: var(--rf-card);
+  --bs-btn-disabled-border-color: var(--rf-border);
+  --bs-btn-focus-shadow-rgb: var(--rf-ink-rgb);
 }
 
-/* Active page uses green-dark (white text 5.3:1); logo green would only be 2.75:1. */
+.btn-link {
+  --bs-btn-font-weight: 500;
+}
+
 .pagination {
-  --bs-pagination-color: var(--rf-green-dark);
-  --bs-pagination-hover-color: var(--rf-green-darker);
-  --bs-pagination-hover-bg: var(--rf-green-tint);
-  --bs-pagination-focus-color: var(--rf-green-darker);
-  --bs-pagination-focus-bg: var(--rf-green-tint);
-  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(var(--rf-green-rgb), 0.35);
+  --bs-pagination-bg: var(--rf-card);
+  --bs-pagination-color: var(--rf-ink);
+  --bs-pagination-border-color: var(--rf-border);
+  --bs-pagination-hover-color: var(--rf-ink);
+  --bs-pagination-hover-bg: var(--rf-raised);
+  --bs-pagination-hover-border-color: var(--rf-border);
+  --bs-pagination-focus-color: var(--rf-ink);
+  --bs-pagination-focus-bg: var(--rf-raised);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(var(--rf-green-dark-rgb), 0.3);
   --bs-pagination-active-bg: var(--rf-green-dark);
   --bs-pagination-active-border-color: var(--rf-green-dark);
+  --bs-pagination-disabled-bg: var(--rf-bg);
+  --bs-pagination-disabled-color: var(--rf-muted);
+  --bs-pagination-disabled-border-color: var(--rf-border);
 }
 
 .progress {
-  --bs-progress-bg: var(--rf-green-tint);
-  --bs-progress-bar-bg: var(--rf-green);
+  --bs-progress-bg: var(--rf-raised);
+  --bs-progress-bar-bg: var(--rf-green-dark);
+}
+
+/* ---------- Forms ---------- */
+.form-control,
+.form-select {
+  border-color: var(--rf-input-border);
+  background-color: var(--rf-card);
+  color: var(--rf-ink);
+}
+
+.form-control::placeholder {
+  color: var(--rf-muted);
 }
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--rf-green);
-  box-shadow: 0 0 0 0.25rem rgba(var(--rf-green-rgb), 0.25);
+  border-color: var(--rf-green-dark);
+  background-color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(var(--rf-green-dark-rgb), 0.2);
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.form-check-input {
+  border-color: var(--rf-input-border);
 }
 
 .form-check-input:checked {
@@ -120,23 +212,47 @@
   border-color: var(--rf-green-dark);
 }
 
+/* ---------- Surfaces ---------- */
 .card {
+  --bs-card-bg: var(--rf-card);
   --bs-card-border-color: var(--rf-border);
+  --bs-card-border-radius: 12px;
+  --bs-card-inner-border-radius: 11px;
+  --bs-card-cap-bg: var(--rf-raised);
+}
+
+.list-group {
+  --bs-list-group-bg: var(--rf-card);
+  --bs-list-group-border-color: var(--rf-border);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--rf-ink);
+  --bs-table-border-color: var(--rf-border);
 }
 
 .table-light {
-  --bs-table-bg: var(--rf-surface-alt);
+  --bs-table-bg: var(--rf-raised);
   --bs-table-color: var(--rf-ink);
 }
 
+.alert {
+  --bs-alert-border-radius: 8px;
+}
+
+.badge {
+  font-weight: 500;
+}
+
 /* ---------- Layout ---------- */
-/* The floating pill navbar (app.html / app.css) is sticky at the top. These sizes
+/* The floating navbar (app.html / app.css) is sticky at the top. These sizes
    let other parts of the page keep clear of it. */
 :root {
-  --rf-nav-top: 16px;                 /* gap above the pill */
-  --rf-nav-h: 62px;                   /* pill height: 44px logo + 2 x 8px padding + border */
+  --rf-nav-top: 16px;                 /* gap above the bar */
+  --rf-nav-h: 62px;                   /* bar height: 44px content + 2 x 8px padding + border */
   --rf-nav-clearance: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1rem);
-  /* Space the floating navbar takes at the top of the screen (gap + pill). */
+  /* Space the floating navbar takes at the top of the screen (gap + bar). */
   --nav-h: calc(var(--rf-nav-top) + var(--rf-nav-h));
 }
 
@@ -146,21 +262,21 @@
   }
 }
 
-/* The home page intro splash covers the screen; stop the page scrolling under it. */
-html.rf-splash-open {
-  overflow: hidden;
-}
-
-/* In-page jumps (#fragment links, focus scrolling) land below the pill. */
+/* In-page jumps (#fragment links, focus scrolling) land below the bar. */
 html {
   scroll-padding-top: var(--rf-nav-clearance);
 }
 
-/* overflow-x: clip — full-width sections (the home page recipe globe band) use 100vw,
-   which includes the vertical scrollbar and would add a sideways scrollbar.
-   clip (unlike hidden) doesn't create a scroll container, so position: sticky
-   keeps working. It's set here rather than on <body> because Chromium doesn't
-   pass body's "clip" on to the page scrollbar. */
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 0;
+}
+
+/* overflow-x: clip — full-width sections use 100vw, which includes the vertical
+   scrollbar and would add a sideways scrollbar. clip (unlike hidden) doesn't
+   create a scroll container, so position: sticky keeps working. It's set here
+   rather than on <body> because Chromium doesn't pass body's "clip" on to the
+   page scrollbar. */
 app-root {
   display: flex;
   flex-direction: column;
@@ -170,7 +286,7 @@ app-root {
 
 /* ---------- Visible focus for keyboard users ----------
    Bootstrap replaces the outline with a faint glow on .btn and form controls;
-   put a clear green-dark outline (5.3:1) back for keyboard focus. */
+   put a clear green-dark outline (4.8:1 on the page) back for keyboard focus. */
 :focus-visible,
 .btn:focus-visible,
 .page-link:focus-visible,
@@ -178,11 +294,42 @@ app-root {
 .form-control:focus-visible,
 .form-select:focus-visible,
 .form-check-input:focus-visible {
-  outline: 3px solid var(--rf-green-dark);
+  outline: 2px solid var(--rf-green-dark);
   outline-offset: 2px;
 }
 
 /* ---------- Reusable bits ---------- */
+
+/* Line icons (components/icon): inherit the text colour, one stroke. */
+.rf-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.15em;
+}
+
+/* Signature: cooking time = timer icon + mono figures. */
+.rf-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rf-brown);
+  font-family: var(--rf-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rf-time .rf-icon {
+  color: var(--rf-muted);
+}
+
+/* Figures that should line up (ratings, counts, nutrition). */
+.rf-num {
+  font-family: var(--rf-mono);
+  font-variant-numeric: tabular-nums;
+}
 
 /* Review comments keep the line breaks decoded from "<br/>". */
 .review-comment {
@@ -190,29 +337,28 @@ app-root {
   overflow-wrap: anywhere;
 }
 
-/* Tag "chips". position/z-index keeps them clickable above a card's stretched link. */
+/* Tag chips: quiet raised labels. position/z-index keeps them clickable above
+   a card's stretched link. */
 .tag-chip {
   position: relative;
   z-index: 2;
   display: inline-block;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background-color: var(--rf-green-tint);
-  color: var(--rf-green-dark);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--rf-raised);
+  color: var(--rf-brown);
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: 1.5;
   text-decoration: none;
+  transition: background-color 0.15s var(--rf-ease), color 0.15s var(--rf-ease);
 }
 
 .tag-chip:hover {
-  border-color: var(--rf-green);
-  background-color: var(--rf-green-tint-strong);
-  color: var(--rf-green-darker);
-  text-decoration: underline;
+  background-color: var(--rf-raised-strong);
+  color: var(--rf-ink);
 }
 
-/* Yellow stars get a brown outline so the shape stands out on white (7.8:1). */
+/* Yellow stars get a brown outline so the shape stands out (7:1). */
 .text-star {
   color: var(--rf-yellow);
   -webkit-text-stroke: 1px var(--rf-brown);
@@ -220,20 +366,20 @@ app-root {
 }
 
 .badge-admin {
-  background-color: var(--rf-yellow);
-  color: var(--rf-ink);          /* 7.5:1 */
+  background-color: var(--rf-raised);
+  color: var(--rf-ink);
+  border: 1px solid var(--rf-border);
 }
 
-/* Recipe cards: lift on hover / keyboard focus, equal heights via .h-100. */
+/* Recipe cards: a quiet surface step on hover / keyboard focus. */
 .recipe-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s var(--rf-ease), box-shadow 0.15s var(--rf-ease);
 }
 
 .recipe-card:hover,
 .recipe-card:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--rf-green);
-  box-shadow: 0 0.5rem 1.25rem rgba(62, 53, 45, 0.1);
+  border-color: #cfc5b5;
+  box-shadow: 0 8px 24px rgba(var(--rf-ink-rgb), 0.06);
 }
 
 .recipe-card-title {
@@ -245,13 +391,6 @@ app-root {
   overflow: hidden;
 }
 
-.time-badge {
-  background-color: var(--rf-bg);
-  color: var(--rf-ink);
-  border: 1px solid var(--rf-border);
-  font-weight: 500;
-}
-
 /* Toasts (see components/toasts) */
 .toast-success {
   background-color: var(--rf-green-dark);
@@ -260,16 +399,17 @@ app-root {
 
 .toast-info {
   background-color: var(--rf-ink);
-  color: #fff;                   /* 12:1 */
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recipe-card {
+  .btn,
+  .recipe-card,
+  .tag-chip {
     transition: none;
   }
 
-  .recipe-card:hover,
-  .recipe-card:focus-within {
+  .btn:active {
     transform: none;
   }
 }

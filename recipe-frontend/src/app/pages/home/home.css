@@ -1,0 +1,21 @@
+.top-rated {
+  padding-bottom: 32px;
+}
+
+.section-title {
+  margin: 0 0 4px;
+  font-family: var(--rf-serif);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.section-title:focus {
+  outline: none;
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--rf-brown);
+}

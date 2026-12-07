@@ -2,112 +2,18 @@
   display: block;
 }
 
-/* ---------- Page background (fixed, behind everything incl. the navbar) ---------- */
-.auth-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: linear-gradient(160deg, #eef6ec 0%, #f7fbf5 100%);
-  pointer-events: none;
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  animation: drift 26s ease-in-out infinite alternate;
-}
-
-.blob-1 {
-  top: -10%;
-  left: -8%;
-  width: 46vw;
-  height: 46vw;
-  background: radial-gradient(circle, rgba(var(--rf-green-rgb), 0.32), rgba(var(--rf-green-rgb), 0) 70%);
-}
-
-.blob-2 {
-  top: 30%;
-  right: -12%;
-  width: 40vw;
-  height: 40vw;
-  background: radial-gradient(circle, rgba(232, 204, 76, 0.3), rgba(232, 204, 76, 0) 70%);
-  animation-duration: 30s;
-  animation-delay: -8s;
-}
-
-.blob-3 {
-  bottom: -18%;
-  left: 20%;
-  width: 44vw;
-  height: 44vw;
-  background: radial-gradient(circle, rgba(var(--rf-green-rgb), 0.24), rgba(var(--rf-green-rgb), 0) 70%);
-  animation-duration: 22s;
-  animation-delay: -4s;
-}
-
-.blob-4 {
-  top: 8%;
-  left: 52%;
-  width: 26vw;
-  height: 26vw;
-  background: radial-gradient(circle, rgba(232, 204, 76, 0.22), rgba(232, 204, 76, 0) 70%);
-  animation-duration: 28s;
-  animation-delay: -12s;
-}
-
-@keyframes drift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(4vw, 3vh) scale(1.08); }
-}
-
-/* Floating leaves (screen edges only) */
-.leaf {
-  position: absolute;
-  display: block;
-  transform: rotate(var(--rot, 0deg));
-  animation: bob 7s ease-in-out infinite;
-}
-
-.leaf svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.leaf-body {
-  fill: rgba(var(--rf-green-rgb), 0.55);
-}
-
-.leaf-vein {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.7);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.leaf.is-yellow .leaf-body {
-  fill: rgba(232, 204, 76, 0.7);
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-  50% { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) + 8deg)); }
-}
-
 /* ---------- Centred form card ----------
-   The area below the navbar: <main> adds 1.5rem above (under the sticky pill)
+   The area below the navbar: <main> adds 1.5rem above (under the sticky bar)
    and 3rem below (pb-5), so the card is centred in what's left of the screen. */
 .auth-wrap {
   display: grid;
   place-items: center;
   min-height: calc(100svh - var(--nav-h) - 1.5rem - 3rem);
-  padding: 0.5rem 0 1.5rem;
+  padding: 8px 0 24px;
 }
 
 /* Logo watermark: fixed (so it never makes the page scroll), centred on the
-   same area as the card, and behind it (z-index -1, like the background). */
+   same area as the card, and behind it. At 7% it never lowers text contrast. */
 .auth-watermark {
   position: fixed;
   z-index: -1;
@@ -122,23 +28,15 @@
   user-select: none;
 }
 
-/* The form card: frosted glass, opaque enough that all text on it is easy to read. */
+/* The form card: a raised paper surface with a hairline and a soft neutral shadow. */
 .auth-card {
   width: 100%;
   max-width: 440px;
-  padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);          /* fallback without backdrop-filter */
-  box-shadow: 0 30px 80px -30px rgba(31, 83, 38, 0.35), 0 16px 40px -20px rgba(31, 83, 38, 0.3);
-}
-
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .auth-card {
-    background: rgba(255, 255, 255, 0.72);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
+  padding: 32px;
+  border: 1px solid var(--rf-border);
+  border-radius: 16px;
+  background: var(--rf-card);
+  box-shadow: 0 1px 2px rgba(var(--rf-ink-rgb), 0.04), 0 8px 24px rgba(var(--rf-ink-rgb), 0.06);
 }
 
 /* ---------- Phones: card full width minus 16px each side ---------- */
@@ -150,22 +48,10 @@
   .auth-card {
     width: calc(100% - 8px);      /* + the page's 12px padding = 16px from each edge */
     max-width: none;
-    padding: 1.5rem 1.25rem;
+    padding: 24px 20px;
   }
 
   .auth-watermark {
     width: 90vw;
-  }
-
-  /* The card is almost full width here, so the edge leaves would sit behind it. */
-  .leaf {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blob,
-  .leaf {
-    animation: none;
   }
 }
