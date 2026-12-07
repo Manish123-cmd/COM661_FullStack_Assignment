@@ -62,18 +62,7 @@
   to { transform: translate(4vw, 3vh) scale(1.08); }
 }
 
-/* Large, very blurred copy of the illustration/logo behind the panel. */
-.bg-ghost {
-  position: absolute;
-  top: 50%;
-  left: 62%;
-  width: min(70vw, 900px);
-  transform: translate(-50%, -50%);
-  filter: blur(40px);
-  opacity: 0.22;
-}
-
-/* Floating leaves */
+/* Floating leaves (screen edges only) */
 .leaf {
   position: absolute;
   display: block;
@@ -107,50 +96,41 @@
   50% { transform: translateY(-12px) rotate(calc(var(--rot, 0deg) + 8deg)); }
 }
 
-/* ---------- Glass panel ---------- */
+/* ---------- Centred form card ----------
+   The area below the navbar: <main> adds 1.5rem above (under the sticky pill)
+   and 3rem below (pb-5), so the card is centred in what's left of the screen. */
 .auth-wrap {
   display: grid;
   place-items: center;
-  min-height: calc(100svh - var(--rf-nav-top) - var(--rf-nav-h) - 1.5rem - 3rem);
+  min-height: calc(100svh - var(--nav-h) - 1.5rem - 3rem);
   padding: 0.5rem 0 1.5rem;
 }
 
-.auth-panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  width: 100%;
-  max-width: 1000px;
-  min-height: 560px;
-  padding: 1.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.85);          /* fallback without backdrop-filter */
-  box-shadow: 0 30px 80px -30px rgba(31, 83, 38, 0.35);
+/* Logo watermark: fixed (so it never makes the page scroll), centred on the
+   same area as the card, and behind it (z-index -1, like the background). */
+.auth-watermark {
+  position: fixed;
+  z-index: -1;
+  top: calc((var(--nav-h) + 100svh - 1.5rem) / 2);
+  left: 50%;
+  width: min(70vw, 720px);
+  height: auto;
+  opacity: 0.07;
+  filter: blur(1px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
 }
 
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .auth-panel {
-    background: rgba(255, 255, 255, 0.35);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-  }
-}
-
-.auth-form-col {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-/* The form card: more opaque glass, so all text on it is easy to read. */
+/* The form card: frosted glass, opaque enough that all text on it is easy to read. */
 .auth-card {
   width: 100%;
+  max-width: 440px;
   padding: 2rem;
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);          /* fallback */
-  box-shadow: 0 16px 40px -20px rgba(31, 83, 38, 0.3);
+  background: rgba(255, 255, 255, 0.92);          /* fallback without backdrop-filter */
+  box-shadow: 0 30px 80px -30px rgba(31, 83, 38, 0.35), 0 16px 40px -20px rgba(31, 83, 38, 0.3);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -161,87 +141,25 @@
   }
 }
 
-/* ---------- Illustration ---------- */
-.auth-art {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  min-width: 0;
-  padding: 1rem;
-}
-
-.auth-illustration {
-  width: 100%;
-  max-height: 480px;
-  object-fit: contain;
-}
-
-/* Fallback: the logo on a soft glowing white circle. */
-.auth-logo-glow {
-  display: grid;
-  place-items: center;
-  width: 320px;
-  height: 320px;
-  max-width: 80%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 72%);
-}
-
-.auth-logo-glow img {
-  width: 260px;
-  max-width: 80%;
-  height: auto;
-}
-
-/* On an opaque pill so it never sits directly on the thin glass. */
-.auth-tagline {
-  margin: 0;
-  padding: 0.45rem 1.1rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--rf-ink);
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.auth-art .leaf {
-  z-index: 1;
-}
-
-/* ---------- Smaller screens: form only, centred ---------- */
-@media (max-width: 991.98px) {
-  .auth-panel {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 520px;
-    min-height: 0;
-    padding: 1.25rem;
-  }
-
-  .auth-art {
-    display: none;
-  }
-}
-
+/* ---------- Phones: card full width minus 16px each side ---------- */
 @media (max-width: 575.98px) {
   .auth-wrap {
-    align-items: start;
     padding-top: 0;
   }
 
-  .auth-panel {
+  .auth-card {
     width: calc(100% - 8px);      /* + the page's 12px padding = 16px from each edge */
-    padding: 0.75rem;
-    border-radius: 22px;
+    max-width: none;
+    padding: 1.5rem 1.25rem;
   }
 
-  .auth-card {
-    padding: 1.5rem 1.25rem;
+  .auth-watermark {
+    width: 90vw;
+  }
+
+  /* The card is almost full width here, so the edge leaves would sit behind it. */
+  .leaf {
+    display: none;
   }
 }
 

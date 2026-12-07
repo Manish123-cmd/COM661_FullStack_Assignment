@@ -1,6 +1,7 @@
 /* Shared by the Login and Register pages: the form inside the glass card
    (components/auth-shell). Text sits on the card (white at 72% over a very
-   light green): ink ~11:1, green-dark ~4.9:1, brown ~7:1. */
+   light green, a blob and the 7% logo watermark): worst case ink ~10.4:1,
+   green-dark ~4.6:1, brown ~6.8:1. */
 
 .auth-eyebrow {
   margin: 0 0 0.25rem;
