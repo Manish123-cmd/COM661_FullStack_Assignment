@@ -2,201 +2,106 @@
   display: block;
 }
 
-/* ---------- Section: tall, so the sticky scene stays while the layers change ----------
-   Full width (like the hero above it). */
+/* ---------- Section: one screen, full width; GSAP pins it while the dish builds ---------- */
 .ll {
   position: relative;
   width: 100vw;
+  height: 100vh;
+  height: 100svh;
   margin-left: calc(50% - 50vw);
+  overflow: hidden;
   background: var(--rf-card);
   border-top: 1px solid var(--rf-line);
   border-bottom: 1px solid var(--rf-line);
 }
 
-.ll-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  /* Keep everything below the floating navbar. */
-  padding-top: calc(var(--nav-h) + 1rem);
-}
-
-/* Heading + content as one block, centred in the space below the navbar. */
-.ll-inner {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 24px 24px;
-}
-
-.ll-heading {
-  flex: none;
-  margin: 0 0 32px;
-  color: var(--rf-ink);
-  font-family: var(--rf-serif);
-  font-weight: 400;
-  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-
-.ll-grid {
-  flex: none;
-  min-height: 0;
+/* The area below the floating navbar; the dish sits in its centre. */
+.ll-stage {
+  position: absolute;
+  inset: var(--nav-h) 0 0;
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  align-items: center;
-  gap: 3rem;
+  place-items: center;
+  perspective: 1400px;
+  /* Dish width: ~70vw up to 980px, and never taller than the free area.
+     The dish, its shadow and the glow all size from this. */
+  --dish-w: min(70vw, 980px, calc((100svh - var(--nav-h) - 96px) * 1468 / 704));
 }
 
-/* ---------- Text ---------- */
-.ll-copy {
-  min-width: 0;
+@media (max-width: 767.98px) {
+  .ll-stage {
+    --dish-w: 86vw;   /* room for the 1.06 zoom on the last stage */
+  }
 }
 
-/* Tall enough for step 6 (with rating and button), so the dots don't move. */
-.ll-text {
-  min-height: 15.5rem;
-}
-
-.ll-text-in {
-  animation: ll-text-in 0.35s var(--rf-ease) both;
-}
-
-@keyframes ll-text-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-.ll-count {
-  margin: 0 0 8px;
-  color: var(--rf-green-dark);
-  font-family: var(--rf-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ll-title {
-  margin: 0 0 12px;
-  color: var(--rf-ink);
-  font-family: var(--rf-font);
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.ll-desc {
-  margin: 0 0 1rem;
-  color: var(--rf-brown);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  line-height: 1.55;
-}
-
-.ll-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 16px;
-  color: var(--rf-ink);
-  font-weight: 400;
-}
-
-.ll-star {
-  color: #b8860b;   /* darkened star yellow, 3.3:1 as a non-text mark */
-}
-
-.ll-btn {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 10px;
-  background: var(--rf-green-dark);
-  color: #fff;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 0.15s var(--rf-ease);
-}
-
-.ll-btn:hover,
-.ll-btn:focus-visible {
-  background: var(--rf-green-darker);
-  color: #fff;
-}
-
-/* ---------- Progress dots ---------- */
-.ll-dots {
-  display: flex;
-  gap: 0.25rem;
-  margin-top: 1rem;
-}
-
-/* 32px hit area around a small visible dot. */
-.ll-dot {
+.ll-dish {
   position: relative;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
+  z-index: 1;
+  width: var(--dish-w);
+  aspect-ratio: 1468 / 704;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-.ll-dot::before {
-  content: '';
+/* Soft ellipse under the dish (outside the 3D wrapper, so it stays on the counter). */
+.ll-shadow {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--rf-green-dark);
-  border-radius: 50%;
-  background: var(--rf-card);
-  transform: translate(-50%, -50%);
-  transition: background-color 0.2s var(--rf-ease), transform 0.2s var(--rf-ease);
-}
-
-.ll-dot.is-done::before {
-  background: rgba(var(--rf-green-dark-rgb), 0.35);
-}
-
-.ll-dot.is-active::before {
-  background: var(--rf-green-dark);
-  transform: translate(-50%, -50%) scale(1.25);
-}
-
-/* ---------- Dish ---------- */
-.ll-dish-col {
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-}
-
-/* All six images are the same size and aligned, stacked in one box.
-   Its width is also limited by the screen height, so it never gets cut off. */
-.ll-dish {
-  position: relative;
-  width: 100%;
-  max-width: calc((100svh - var(--nav-h) - 9rem) * 1468 / 704);
-  aspect-ratio: 1468 / 704;
-}
-
-.ll-shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -5%;
-  height: 16%;
+  width: calc(var(--dish-w) * 0.84);
+  height: calc(var(--dish-w) * 0.08);
+  margin-top: calc(var(--dish-w) * 0.2);
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(62, 53, 45, 0.32) 0%, rgba(62, 53, 45, 0.12) 45%, transparent 70%);
   filter: blur(6px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Warm oven light behind the dish while it bakes (GSAP fades it in and out). */
+.ll-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--dish-w) * 1.2);
+  aspect-ratio: 2 / 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(232, 150, 70, 0.28) 0%, rgba(232, 150, 70, 0.08) 45%, transparent 70%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---------- The link: the whole dish, active once it is finished ---------- */
+.ll-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  pointer-events: none;
+  cursor: default;
+  transition: transform 0.2s var(--rf-ease);
+}
+
+.ll-link.is-finished {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ll-link.is-finished:hover,
+.ll-link:focus-visible {
+  transform: translateY(-4px);
+}
+
+.ll-link:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 8px;
+}
+
+/* ---------- The six aligned layers, stacked in one box ---------- */
+.ll-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .ll-img {
@@ -204,98 +109,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Before GSAP starts, only the empty dish shows. */
+.ll-img:not(.is-first) {
   opacity: 0;
-  /* The outgoing layer waits until the new one is mostly in, so the dish never looks see-through. */
-  transition: opacity 0.25s ease 0.3s;
-}
-
-.ll-img.is-active {
-  opacity: 1;
-  transition: opacity 0.5s ease;
-  animation: ll-settle 0.5s var(--rf-ease);
-}
-
-@keyframes ll-settle {
-  from { transform: translateY(-8px) scale(1.01); }
-  to { transform: translateY(0) scale(1); }
-}
-
-/* ---------- Phones: dish on top, text below ---------- */
-@media (max-width: 767.98px) {
-  .ll-inner {
-    padding: 0 16px 16px;
-  }
-
-  .ll-heading {
-    margin-bottom: 16px;
-    font-size: clamp(1.35rem, 6.4vw, 1.9rem);
-  }
-
-  .ll-grid {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 1.25rem;
-  }
-
-  .ll-dish-col {
-    order: -1;
-  }
-
-  .ll-text {
-    min-height: 12.5rem;
-  }
-
-  .ll-dots {
-    margin-top: 0.25rem;
-  }
-}
-
-/* ---------- Reduced motion: no sticky scrolling, finished dish + numbered list ---------- */
-.ll.is-static .ll-sticky {
-  position: static;
-  height: auto;
-  overflow: visible;
-  padding-top: 3rem;
-}
-
-.ll.is-static .ll-inner {
-  padding-bottom: 3rem;
-}
-
-.ll-list {
-  margin: 0 0 1.25rem;
-  padding-left: 1.4rem;
-  color: var(--rf-brown);
-}
-
-.ll-list li {
-  margin-bottom: 0.6rem;
-}
-
-.ll-list li::marker {
-  color: var(--rf-muted);
-  font-family: var(--rf-mono);
-  font-size: 0.875rem;
-}
-
-.ll-list-title {
-  display: block;
-  color: var(--rf-ink);
-  font-weight: 500;
-}
-
-.ll-list-text {
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ll-text-in,
-  .ll-img.is-active {
-    animation: none;
-  }
-
-  .ll-img,
-  .ll-img.is-active {
-    transition: none;
-  }
 }

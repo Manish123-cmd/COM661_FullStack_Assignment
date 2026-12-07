@@ -3,190 +3,167 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
-  computed,
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 
-import { RecipeService } from '../../services/recipe.service';
-import { Recipe, averageRating } from '../../models/recipe';
-import { formatMinutes } from '../../utils/text';
-import { Icon } from '../icon/icon';
+import { ScrollTrigger, gsap, preloadImages, refreshOnLayoutChange } from '../../animation/gsap';
 
-/** Rich No Boil Lasagne: the recipe the steps are taken from. */
+/** Rich No Boil Lasagne: the recipe the pictures show. */
 const RECIPE_ID = 326416;
-/** Extra scroll distance per step, on top of one screen. */
-const VH_PER_STEP = 22;
-/** Start preloading the images this far before the section scrolls into view. */
-const PRELOAD_MARGIN = '600px 0px';
 
-interface LasagneStep {
-  title: string;
-  text: string;
-  alt: string;
-}
+/** Announced (visually hidden) as the dish reaches each stage. */
+const STAGE_NAMES = ['Empty dish', 'Sauce and noodles', 'Cheese layer', 'Second layer', 'Baked', 'Sliced'];
+const STAGES = STAGE_NAMES.length;
+const REVEALS = STAGES - 1;
 
-const STEPS: LasagneStep[] = [
-  {
-    title: 'Preheat & prepare',
-    text: 'Preheat the oven to 375°F and grab your baking dish.',
-    alt: 'An empty white rectangular baking dish.',
-  },
-  {
-    title: 'Sauce & noodles',
-    text: 'Spread a cup of Italian sausage & tomato sauce, then lay the no-boil noodles.',
-    alt: 'The baking dish with a layer of sausage and tomato sauce, covered by three flat lasagne noodles.',
-  },
-  {
-    title: 'The cheese layer',
-    text: 'Cottage cheese, egg, mozzarella and parmesan, seasoned with basil & oregano.',
-    alt: 'The noodles covered with a creamy layer of cottage cheese and shredded mozzarella.',
-  },
-  {
-    title: 'Layer it up',
-    text: 'Repeat noodles, cheese and sauce twice, finishing with sauce.',
-    alt: 'The dish filled to the top, finished with a thick layer of meaty tomato sauce.',
-  },
-  {
-    title: 'Into the oven',
-    text: 'Top with 2 cups of mozzarella. Bake covered 55 min, then 5 min uncovered to brown.',
-    alt: 'The baked lasagne with bubbling, golden-brown melted mozzarella on top.',
-  },
-  {
-    title: 'Let it rest, then slice',
-    text: 'Stand 15 minutes before cutting.',
-    alt: 'The finished lasagne with one slice lifted out on a server, showing the noodle, cheese and sauce layers.',
-  },
-];
+/** Timeline units: each reveal takes 1, with a 0.3 hold between stages (0.15 on each side). */
+const REVEAL = 1;
+const HALF_HOLD = 0.15;
+const SEGMENT = REVEAL + 2 * HALF_HOLD;
+
+/** The -sm images are used below this width (matches the <source> media query). */
+const SMALL_QUERY = '(max-width: 767.98px)';
 
 /**
- * Home page section "How a lasagne comes together": a sticky scene where the
- * dish fills up one layer per scroll step (scrolling back up goes back a step).
- * With reduced motion it is a plain picture of the finished dish next to a
- * numbered list of the steps.
+ * Home page section "How a lasagne comes together". The section is pinned for
+ * five screens of scrolling while one scrubbed GSAP timeline builds the dish:
+ * noodles wipe in, cheese spreads from the centre, sauce pours from the top,
+ * it bakes, then a slice is lifted. Scrolling snaps to whole stages. With
+ * reduced motion there is no pin: the finished dish is simply shown.
  */
 @Component({
   selector: 'app-lasagne-layers',
-  imports: [RouterLink, DecimalPipe, NgTemplateOutlet, Icon],
+  imports: [RouterLink],
   templateUrl: './lasagne-layers.html',
   styleUrl: './lasagne-layers.css',
 })
 export class LasagneLayers {
   private destroyRef = inject(DestroyRef);
-  private recipeService = inject(RecipeService);
 
-  readonly steps = STEPS;
   readonly recipeId = RECIPE_ID;
-  readonly numbers = STEPS.map((_, i) => i + 1);
+  readonly numbers = Array.from({ length: STAGES }, (_, i) => i + 1);
 
-  /** Index (0-5) of the step shown. */
-  active = signal(0);
-  reducedMotion = signal(false);
-  /** True once the section is near the viewport: the images are then rendered (and load). */
-  near = signal(false);
-
-  private recipe = signal<Recipe | null>(null);
-  rating = computed(() => averageRating(this.recipe()?.reviews));
-  /** Reviews with a star rating (some imported reviews have a comment only). */
-  reviewCount = computed(
-    () => (this.recipe()?.reviews ?? []).filter(r => typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5).length,
-  );
-  time = computed(() => {
-    const recipe = this.recipe();
-    return recipe ? formatMinutes(recipe.minutes) : null;
-  });
-
-  current = computed(() => this.steps[this.active()]);
-  /** One-item list, so the text block is re-created (and animates in) on each change. */
-  currentList = computed(() => [this.active()]);
-
-  sectionHeight = computed(() =>
-    this.reducedMotion() ? null : `calc(100vh + ${STEPS.length * VH_PER_STEP}vh)`,
-  );
+  /** Index (0-5) of the stage on screen. */
+  private stage = signal(0);
+  stageName = signal(STAGE_NAMES[0]);
+  /** True on the last stage: the dish then works as a link. */
+  finished = signal(false);
 
   private section = viewChild.required<ElementRef<HTMLElement>>('section');
-  private raf = 0;
+  private dish = viewChild.required<ElementRef<HTMLElement>>('dish');
+  private stack = viewChild.required<ElementRef<HTMLElement>>('stack');
+  private shadow = viewChild.required<ElementRef<HTMLElement>>('shadow');
+  private glow = viewChild.required<ElementRef<HTMLElement>>('glow');
+  private layers = viewChildren<ElementRef<HTMLImageElement>>('layer');
 
   constructor() {
-    this.recipeService
-      .getRecipe(RECIPE_ID)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: recipe => this.recipe.set(recipe), error: () => this.recipe.set(null) });
-
     afterNextRender(() => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-      this.reducedMotion.set(reduce.matches);
-      const onReduce = (e: MediaQueryListEvent) => {
-        this.reducedMotion.set(e.matches);
-        this.schedule();
-      };
-      reduce.addEventListener('change', onReduce);
-
-      const io = new IntersectionObserver(
-        entries => {
-          if (entries.some(e => e.isIntersecting)) {
-            this.near.set(true);
-            io.disconnect();
-          }
-        },
-        { rootMargin: PRELOAD_MARGIN },
-      );
-      io.observe(this.section().nativeElement);
-
-      const onScroll = () => this.schedule();
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      this.update();
+      let mm: gsap.MatchMedia | null = null;
+      let destroyed = false;
+      const stopWatching = refreshOnLayoutChange();
 
       this.destroyRef.onDestroy(() => {
-        reduce.removeEventListener('change', onReduce);
-        io.disconnect();
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('resize', onScroll);
-        cancelAnimationFrame(this.raf);
+        destroyed = true;
+        stopWatching();
+        mm?.revert();
+      });
+
+      const small = window.matchMedia(SMALL_QUERY).matches;
+      const urls = this.numbers.map(n => `images/lasagne/step-${n}${small ? '-sm' : ''}.webp`);
+
+      // Build the timeline only once every layer is loaded, so nothing pops in.
+      preloadImages(urls).then(() => {
+        if (destroyed) {
+          return;
+        }
+        mm = gsap.matchMedia();
+        mm.add('(prefers-reduced-motion: no-preference)', () => this.animate());
+        mm.add('(prefers-reduced-motion: reduce)', () => this.showFinished());
+        ScrollTrigger.refresh();
       });
     });
   }
 
-  private schedule(): void {
-    if (!this.raf) {
-      this.raf = requestAnimationFrame(() => {
-        this.raf = 0;
-        this.update();
-      });
+  private setStage(index: number): void {
+    if (index !== this.stage()) {
+      this.stage.set(index);
+      this.stageName.set(STAGE_NAMES[index]);
+      this.finished.set(index === STAGES - 1);
     }
   }
 
-  private progress(): number {
-    const rect = this.section().nativeElement.getBoundingClientRect();
-    const scrollable = rect.height - window.innerHeight;
-    return scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 1;
+  /** Reduced motion: no pin and no scrub, just the finished dish. */
+  private showFinished(): void {
+    const imgs = this.layers().map(l => l.nativeElement);
+    gsap.set(imgs.slice(1), { opacity: 1 });
+    this.setStage(STAGES - 1);
   }
 
-  /** Step i is active once the scroll progress passes i / 6. */
-  private update(): void {
-    if (this.reducedMotion()) {
-      this.active.set(STEPS.length - 1);
-      return;
-    }
-    const step = Math.min(STEPS.length - 1, Math.floor(this.progress() * STEPS.length));
-    if (step !== this.active()) {
-      this.active.set(step);
-    }
-  }
+  private animate(): void {
+    const imgs = this.layers().map(l => l.nativeElement);
+    const [, noodles, cheese, sauce, baked, sliced] = imgs;
+    const dish = this.dish().nativeElement;
+    const stack = this.stack().nativeElement;
+    const shadow = this.shadow().nativeElement;
+    const glow = this.glow().nativeElement;
 
-  /** Progress dot: scroll to the middle of that step's part of the section. */
-  goTo(index: number): void {
-    const el = this.section().nativeElement;
-    const scrollable = el.offsetHeight - window.innerHeight;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({
-      top: top + scrollable * ((index + 0.5) / STEPS.length),
-      behavior: this.reducedMotion() ? 'auto' : 'smooth',
+    // Start states (gsap.set, so the matchMedia revert restores the CSS).
+    gsap.set(imgs.slice(1), { opacity: 1 });
+    gsap.set(noodles, { clipPath: 'inset(0% 100% 0% 0%)' });
+    gsap.set(cheese, { clipPath: 'circle(0% at 50% 50%)' });
+    gsap.set(sauce, { clipPath: 'inset(0% 0% 100% 0%)' });
+    gsap.set([baked, sliced], { opacity: 0 });
+    gsap.set(dish, { rotateX: 18, rotateZ: -3, scale: 0.92 }); // perspective comes from .ll-stage
+    gsap.set(shadow, { xPercent: -50, scale: 0.88 });
+    gsap.set(glow, { xPercent: -50, yPercent: -50, opacity: 0 });
+    gsap.set(stack, { transformOrigin: '80% 60%', filter: 'saturate(1) brightness(1)' });
+    this.setStage(0);
+
+    const total = REVEALS * SEGMENT;
+    /** Start time of reveal k (1-5): after the previous stage's hold. */
+    const at = (k: number) => (k - 1) * SEGMENT + HALF_HOLD;
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power1.inOut', duration: REVEAL },
+      scrollTrigger: {
+        trigger: this.section().nativeElement,
+        start: 'top top',
+        end: '+=500%',
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        // Snap points sit in the middle of each hold, so a whole stage shows.
+        // It moves on to the next stage in the scroll direction; inertia: false
+        // makes a fast flick stop at that stage instead of skipping several.
+        snap: { snapTo: 1 / REVEALS, duration: 0.4, ease: 'power1.inOut', inertia: false },
+        onUpdate: self => this.setStage(Math.round(self.progress * REVEALS)),
+      },
     });
+
+    // Depth: the dish tilts flat and grows over the whole timeline; the shadow follows.
+    tl.to(dish, { rotateX: 0, rotateZ: 0, scale: 1, ease: 'none', duration: total }, 0);
+    tl.to(shadow, { scale: 1, ease: 'none', duration: total }, 0);
+
+    // 1 → 2: noodles laid left to right.
+    tl.to(noodles, { clipPath: 'inset(0% 0% 0% 0%)' }, at(1));
+    // 2 → 3: cheese spreads out from the middle.
+    tl.to(cheese, { clipPath: 'circle(75% at 50% 50%)' }, at(2));
+    // 3 → 4: sauce poured from the top down.
+    tl.to(sauce, { clipPath: 'inset(0% 0% 0% 0%)' }, at(3));
+    // 4 → 5: baking: the top browns while the dish warms and an oven glow comes and goes.
+    tl.to(baked, { opacity: 1 }, at(4));
+    tl.to(stack, { filter: 'saturate(1.15) brightness(1.05)', duration: REVEAL / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(4));
+    tl.to(glow, { opacity: 1, duration: REVEAL / 2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(4));
+    // 5 → 6: a slice is lifted; the view moves in towards it.
+    tl.to(sliced, { opacity: 1 }, at(5));
+    tl.to(stack, { scale: 1.06 }, at(5));
+
+    // Pad the end so the last stage gets its hold too (total = 5 segments).
+    tl.set({}, {}, total);
   }
 }
