@@ -1,0 +1,254 @@
+/* Tooltip, focus view and toast (part of book-orbit). */
+
+/* ---------- Tooltip ---------- */
+.bo-tip {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--rf-ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(14px, 16px);
+  pointer-events: none;
+}
+
+.bo-tip-meta {
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--rf-mono);
+  font-weight: 400;
+}
+
+/* ---------- Focus view ---------- */
+.bo-close {
+  position: absolute;
+  top: calc(var(--view-top, 0px) + var(--bo-nav) + 16px);
+  left: 24px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rf-ink);
+  color: #fff;
+  animation: bo-fade 0.4s var(--rf-ease) both;
+}
+
+.bo-panel {
+  position: absolute;
+  /* Centre of the screen-sized window the focus view uses (set from TS). */
+  top: calc(var(--view-top, 0px) + var(--bo-nav) + (100% - 2 * var(--view-top, 0px) - var(--bo-nav)) / 2);
+  left: 57%;
+  z-index: 4;
+  width: min(420px, 36vw);
+  transform: translateY(-50%);
+  user-select: text;
+}
+
+.bo-panel > * {
+  animation: bo-fade-up 0.5s var(--rf-ease) both;
+}
+
+.bo-panel > :nth-child(2) { animation-delay: 0.05s; }
+.bo-panel > :nth-child(3) { animation-delay: 0.1s; }
+.bo-panel > :nth-child(4) { animation-delay: 0.15s; }
+.bo-panel > :nth-child(5) { animation-delay: 0.2s; }
+.bo-panel > :nth-child(6) { animation-delay: 0.25s; }
+
+@keyframes bo-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.bo-p-cat {
+  margin: 0 0 8px;
+  color: var(--rf-muted);
+  font-size: 0.875rem;
+}
+
+.bo-p-title {
+  margin: 0 0 8px;
+  color: var(--rf-ink);
+  font-family: var(--rf-serif);
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.bo-p-by {
+  margin: 0 0 20px;
+  color: var(--rf-brown);
+}
+
+.bo-p-meta {
+  display: flex;
+  gap: 32px;
+  margin: 0 0 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rf-line);
+  border-bottom: 1px solid var(--rf-line);
+}
+
+.bo-p-meta dt {
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.bo-p-meta dd {
+  margin: 0;
+  color: var(--rf-ink);
+  font-family: var(--rf-mono);
+  font-size: 1rem;
+}
+
+.bo-star {
+  color: var(--rf-yellow);
+}
+
+.bo-p-count {
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.bo-p-note {
+  margin: 0 0 24px;
+  color: var(--rf-brown);
+  line-height: 1.55;
+}
+
+.bo-p-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bo-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s var(--rf-ease), border-color 0.15s var(--rf-ease);
+}
+
+.bo-btn-solid {
+  border: 0;
+  background: var(--rf-green-dark);
+  color: #fff;
+}
+
+.bo-btn-solid:hover {
+  background: var(--rf-green-darker);
+  color: #fff;
+}
+
+.bo-btn-line {
+  border: 1px solid var(--rf-border);
+  background: var(--rf-card);
+  color: var(--rf-ink);
+}
+
+.bo-btn-line:hover {
+  border-color: var(--rf-ink);
+}
+
+.bo-nav {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--view-top, 0px) + 20px);
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+  animation: bo-fade 0.4s var(--rf-ease) both;
+}
+
+.bo-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rf-border);
+  border-radius: 50%;
+  background: var(--rf-card);
+  color: var(--rf-ink);
+}
+
+.bo-nav button:hover {
+  border-color: var(--rf-ink);
+}
+
+/* ---------- Toast ---------- */
+.bo-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--view-top, 0px) + 72px);
+  z-index: 6;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--rf-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.25s var(--rf-ease), transform 0.25s var(--rf-ease);
+  pointer-events: none;
+}
+
+.bo-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+
+/* ---------- Phones: book at the top, details at the bottom ---------- */
+@media (max-width: 759.98px) {
+  .bo-close {
+    top: calc(var(--view-top, 0px) + var(--bo-nav) + 8px);
+    left: 12px;
+  }
+
+  .bo-panel {
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--view-top, 0px) + 76px);
+    width: auto;
+    transform: none;
+  }
+
+  .bo-p-title {
+    font-size: 1.75rem;
+  }
+
+  .bo-p-by,
+  .bo-p-note {
+    display: none;
+  }
+
+  .bo-p-meta {
+    gap: 24px;
+    margin-bottom: 14px;
+    padding: 10px 0;
+  }
+
+  .bo-toast {
+    bottom: calc(var(--view-top, 0px) + 64px);
+  }
+}

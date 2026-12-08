@@ -1,0 +1,188 @@
+<!-- Book orbit: twelve recipes as 3D cookbooks circling the headline. -->
+<section #root class="bo" [class.is-grid]="mode() === 'grid'" [class.is-focus]="focused() !== null"
+         aria-labelledby="bo-title"
+         (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
+         (pointercancel)="onPointerUp($event)" (pointerleave)="onPointerLeave()">
+
+  <!-- Books and their floor shadows -->
+  <div class="bo-stage" (pointerdown)="onStagePointerDown($event)">
+    @for (book of books(); track book.recipeId) {
+      <div #shadow class="bo-shadow" aria-hidden="true"></div>
+    }
+    @for (book of books(); track book.recipeId; let i = $index) {
+      <button #book type="button" class="bo-book"
+              [style.--cover]="book.cover" [style.--spine]="book.spine"
+              [style.--endpaper]="book.endpaper" [style.--ink]="book.ink"
+              [attr.aria-label]="'Open ' + book.title"
+              [attr.tabindex]="active()[i] && focused() === null ? 0 : -1"
+              [attr.aria-hidden]="active()[i] && (focused() === null || focused() === i) ? null : 'true'"
+              (pointerdown)="onBookPointerDown($event, i)" (click)="onBookClick(i)"
+              (pointerenter)="hover(i, $event)" (pointerleave)="hover(null)"
+              (focus)="hover(i)" (blur)="hover(null)">
+        <span class="b3d">
+          <!-- Front cover: opens on its hinge -->
+          <span class="f-front">
+            <span class="cv" [class.has-photo]="book.image">
+              @if (book.image) {
+                <span class="cv-photo"><img [src]="book.image" alt="" width="1200" height="800" loading="lazy" decoding="async" draggable="false"></span>
+                <span class="cv-text">
+                  <span class="cv-cat">{{ book.category }}</span>
+                  <span class="cv-title">{{ book.title }}</span>
+                </span>
+              } @else {
+                <span class="cv-frame">
+                  <span class="cv-cat">{{ book.category }}</span>
+                  <span class="cv-title">{{ book.title }}</span>
+                  @if (book.minutes) {
+                    <span class="cv-time"><app-icon name="timer" [size]="14" />{{ book.minutes }}</span>
+                  }
+                </span>
+              }
+              <span class="cv-hinge"></span>
+              <span class="cv-sheen"></span>
+            </span>
+            <span class="inside"></span>
+          </span>
+          <!-- First page, seen when the cover opens -->
+          <span class="f-page">
+            <span class="pg-cat">{{ book.category }}</span>
+            <span class="pg-title">{{ book.title }}</span>
+            @if (book.note) {
+              <span class="pg-note">{{ book.note }}</span>
+            }
+            <span class="pg-meta">
+              @if (book.minutes) { <span>{{ book.minutes }}</span> }
+              @if (book.ingredientCount) { <span>{{ book.ingredientCount }} ingredients</span> }
+            </span>
+          </span>
+          <span class="f-back"></span>
+          <span class="f-spine"><span>{{ book.title }}</span></span>
+          <span class="f-fore"></span>
+          <span class="f-top"></span>
+          <span class="f-bottom"></span>
+        </span>
+      </button>
+    }
+  </div>
+
+  <!-- Headline, search, grid button, categories -->
+  <div #copy class="bo-copy">
+    <h2 id="bo-title" class="bo-title">
+      <span class="bo-line"><span>Pick a recipe</span></span>
+      <span class="bo-line"><span>off the
+        <button type="button" class="bo-mini" (click)="shuffle()" aria-label="Shuffle the shelf">
+          @for (book of books(); track book.recipeId; let i = $index) {
+            <span class="bo-mini-cover" [class.is-on]="i === miniIndex()"
+                  [style.--cover]="book.cover" [style.--ink]="book.ink" aria-hidden="true">
+              @if (book.image) { <img [src]="book.image" alt="" loading="lazy" draggable="false"> }
+            </span>
+          }
+        </button>
+        shelf</span></span>
+    </h2>
+    <p class="bo-sub">Twelve favourites from the collection, bound as cookbooks. Drag one around, or open it.</p>
+
+    <div class="bo-actions">
+      <div class="bo-search" role="search">
+        <app-icon name="search" [size]="16" />
+        <label for="bo-search" class="visually-hidden">Search the shelf</label>
+        <input #search id="bo-search" type="search" autocomplete="off" placeholder="Search the shelf"
+               role="combobox" aria-controls="bo-results" [attr.aria-expanded]="searchOpen()"
+               [attr.aria-activedescendant]="searchOpen() && results().length ? 'bo-r-' + searchIndex() : null"
+               [value]="query()" (input)="onQuery($any($event.target).value)"
+               (keydown)="onSearchKey($event)" (focus)="searchOpen.set(query().trim().length > 0)"
+               (blur)="searchOpen.set(false)">
+        <kbd aria-hidden="true">/</kbd>
+        @if (searchOpen()) {
+          <ul id="bo-results" class="bo-results" role="listbox" aria-label="Matching books">
+            @for (r of results(); track r.book.recipeId; let k = $index) {
+              <li [id]="'bo-r-' + k" role="option" [attr.aria-selected]="k === searchIndex()"
+                  [class.is-sel]="k === searchIndex()"
+                  (mousedown)="$event.preventDefault(); open(r.index)" (mouseenter)="searchIndex.set(k)">
+                <span class="bo-thumb" [style.--cover]="r.book.cover">
+                  @if (r.book.image) { <img [src]="r.book.image" alt="" loading="lazy"> }
+                </span>
+                <span class="bo-r-text">
+                  <span class="bo-r-title">{{ highlight(r.book.title)[0] }}<mark>{{ highlight(r.book.title)[1] }}</mark>{{ highlight(r.book.title)[2] }}</span>
+                  <span class="bo-r-meta">{{ r.book.category }}@if (r.book.minutes) { · {{ r.book.minutes }} }</span>
+                </span>
+              </li>
+            } @empty {
+              <li class="bo-r-empty" role="option" aria-disabled="true">No books match “{{ query().trim() }}”</li>
+            }
+          </ul>
+        }
+      </div>
+      <button type="button" class="bo-cta" (click)="toggleMode()">
+        {{ mode() === 'orbit' ? 'View as grid' : 'Back to orbit' }}
+        <app-icon name="arrow-right" [size]="16" />
+      </button>
+    </div>
+
+    <div class="bo-chips" role="group" aria-label="Filter by category">
+      @for (cat of categories; track cat; let c = $index) {
+        <button type="button" class="bo-chip" [class.is-on]="category() === cat"
+                [attr.aria-pressed]="category() === cat" (click)="setCategory(cat)">
+          {{ cat }} <span class="rf-num">{{ categoryCounts[c] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Corners -->
+  <p class="bo-hint" aria-hidden="true">
+    <span class="rf-num">{{ activeCount() }}</span> of 12 cookbooks · Drag to throw · Click to open
+  </p>
+  <div class="bo-switch" role="group" aria-label="Layout">
+    <button type="button" [class.active]="mode() === 'orbit'" [attr.aria-pressed]="mode() === 'orbit'" (click)="setMode('orbit')">Orbit</button>
+    <button type="button" [class.active]="mode() === 'grid'" [attr.aria-pressed]="mode() === 'grid'" (click)="setMode('grid')">Grid</button>
+  </div>
+
+  <!-- Hover tooltip -->
+  @if (hoveredBook(); as hb) {
+    @if (tooltip(); as tip) {
+      <div class="bo-tip" aria-hidden="true" [style.left.px]="tip.x" [style.top.px]="tip.y">
+        <span>{{ hb.title }}</span>
+        @if (hb.minutes) { <span class="bo-tip-meta">{{ hb.minutes }}</span> }
+      </div>
+    }
+  }
+
+  <!-- Focus view: details beside the open book -->
+  @if (focusedBook(); as fb) {
+    <button type="button" class="bo-close" (click)="close()" aria-label="Close book">
+      <app-icon name="arrow-left" [size]="18" />
+    </button>
+    <div class="bo-panel" role="region" aria-live="polite" [attr.aria-label]="fb.title">
+      <p class="bo-p-cat">{{ fb.category }}@if (fb.minutes) { · {{ fb.minutes }} }</p>
+      <h3 class="bo-p-title">{{ fb.title }}</h3>
+      <p class="bo-p-by">From the food.com collection</p>
+      <dl class="bo-p-meta">
+        <div><dt>Ingredients</dt><dd class="rf-num">{{ fb.ingredientCount ?? '–' }}</dd></div>
+        <div><dt>Steps</dt><dd class="rf-num">{{ fb.stepCount ?? '–' }}</dd></div>
+        <div>
+          <dt>Rating</dt>
+          <dd class="rf-num">
+            @if (fb.rating !== null) { <span class="bo-star" aria-hidden="true">★</span> {{ fb.rating | number: '1.1-1' }} <span class="bo-p-count">({{ fb.reviewCount }})</span> } @else { – }
+          </dd>
+        </div>
+      </dl>
+      @if (fb.note) {
+        <p class="bo-p-note">{{ fb.note }}</p>
+      }
+      <div class="bo-p-actions">
+        <a class="bo-btn bo-btn-solid" [routerLink]="['/recipes', fb.recipeId]">View recipe</a>
+        <button type="button" class="bo-btn bo-btn-line" (click)="toggleCover()">
+          {{ coverOpen() ? 'Close the cover' : 'Look inside' }}
+        </button>
+      </div>
+    </div>
+    <div class="bo-nav" role="group" aria-label="Other books">
+      <button type="button" (click)="go(-1)" aria-label="Previous book"><app-icon name="chevron-left" [size]="18" /></button>
+      <button type="button" (click)="go(1)" aria-label="Next book"><app-icon name="chevron-right" [size]="18" /></button>
+    </div>
+  }
+
+  <!-- Toast -->
+  <p class="bo-toast" [class.is-on]="toast() !== null" role="status">{{ toast() }}</p>
+</section>

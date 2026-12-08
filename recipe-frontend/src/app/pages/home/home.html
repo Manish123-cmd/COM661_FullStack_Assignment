@@ -1,8 +1,8 @@
 <!-- Hero: headline, search and recipe photos laid out on the counter -->
 <app-falling-hero [recipes]="allRecipes()" />
 
-<!-- "How a lasagne comes together": the dish fills up layer by layer as you scroll -->
-<app-lasagne-layers />
+<!-- Book orbit: twelve recipes as 3D cookbooks circling the headline -->
+<app-book-orbit [recipes]="allRecipes()" />
 
 <!-- Explore: a sideways shelf of recipes, quickest first -->
 <app-recipe-shelf [recipes]="allRecipes()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />

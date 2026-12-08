@@ -1,0 +1,483 @@
+:host {
+  display: block;
+}
+
+/* ---------- Section: one screen, full width, on the page's paper ----------
+   --bw / --bh / --bd (book width, height, depth) are set from TS. */
+.bo {
+  --bo-nav: 78px;                    /* space the floating navbar covers at the top */
+  --bw: 180px;
+  --bh: 239px;
+  --bd: 15px;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  background: var(--rf-bg);
+  border-top: 1px solid var(--rf-line);
+  border-bottom: 1px solid var(--rf-line);
+  touch-action: pan-y;               /* touch scrolls the page; books take their own drags */
+  user-select: none;
+}
+
+.bo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 1900px;
+}
+
+/* ---------- Headline block (above the books; only its controls take clicks) ---------- */
+.bo-copy {
+  position: absolute;
+  top: var(--copy-y, 50%);           /* ring centre, set from TS */
+  left: 50%;
+  z-index: 2;
+  width: min(760px, 92vw);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+  transition: transform 0.7s var(--rf-ease), opacity 0.35s var(--rf-ease);
+  pointer-events: none;
+}
+
+.bo-copy button,
+.bo-copy input,
+.bo-copy .bo-results {
+  pointer-events: auto;
+}
+
+.bo.is-grid .bo-copy {
+  transform: translate(-50%, calc(-50% + var(--grid-dy, -21vh))) scale(0.62);
+}
+
+/* In the grid the copy is shrunk: drop the subline rather than show it tiny. */
+.bo-sub {
+  transition: opacity 0.3s var(--rf-ease);
+}
+
+.bo.is-grid .bo-sub {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.bo.is-focus .bo-copy {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--rf-ease), visibility 0s 0.3s;
+}
+
+.bo-title {
+  margin: 0 0 16px;
+  color: var(--rf-ink);
+  font-family: var(--rf-serif);
+  font-size: clamp(2.5rem, 5.6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* Each line rises in from a mask. */
+.bo-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.bo-line > span {
+  display: inline-block;
+  animation: bo-rise 0.9s var(--rf-ease) both;
+}
+
+.bo-line:nth-child(2) > span {
+  animation-delay: 0.08s;
+}
+
+@keyframes bo-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+/* Inline mini book: flips to the next cover every few seconds; click shuffles. */
+.bo-mini {
+  position: relative;
+  display: inline-block;
+  width: 0.62em;
+  height: 0.84em;
+  margin: 0 0.08em;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: -0.08em;
+  transform: rotate(-9deg);
+  perspective: 300px;
+  cursor: pointer;
+  transition: transform 0.3s var(--rf-ease);
+}
+
+.bo-mini:hover {
+  transform: rotate(-9deg) scale(1.12);
+}
+
+.bo-mini:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.bo-mini-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--cover);
+  box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.18), 0 6px 14px rgba(58, 44, 28, 0.25);
+  backface-visibility: hidden;
+  transform: rotateY(-180deg);
+  opacity: 0;
+  transition: transform 0.6s var(--rf-ease), opacity 0s 0.3s;
+}
+
+.bo-mini-cover.is-on {
+  transform: none;
+  opacity: 1;
+  transition: transform 0.6s var(--rf-ease), opacity 0s 0.15s;
+}
+
+.bo-mini-cover img {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.bo-sub {
+  max-width: 30rem;
+  margin: 0 auto 24px;
+  color: var(--rf-brown);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.bo-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Shelf search */
+.bo-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 300px;
+  height: 44px;
+  padding: 0 10px 0 14px;
+  gap: 8px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: rgba(253, 251, 247, 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--rf-muted);
+  pointer-events: auto;
+}
+
+.bo-search:focus-within {
+  border-color: var(--rf-green-dark);
+}
+
+.bo-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--rf-ink);
+  font-size: 0.9375rem;
+  outline: none;
+}
+
+.bo-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.bo-search kbd {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--rf-border);
+  border-radius: 6px;
+  background: var(--rf-card);
+  color: var(--rf-muted);
+  font-family: var(--rf-mono);
+  font-size: 0.75rem;
+  box-shadow: none;
+}
+
+.bo-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 300px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--rf-border);
+  border-radius: 14px;
+  background: var(--rf-card);
+  box-shadow: 0 12px 32px rgba(var(--rf-ink-rgb), 0.14);
+  text-align: left;
+}
+
+.bo-results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bo-results li.is-sel {
+  background: var(--rf-raised);
+}
+
+.bo-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 37px;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--cover);
+}
+
+.bo-thumb img {
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bo-r-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bo-r-title {
+  color: var(--rf-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bo-r-title mark {
+  padding: 0;
+  background: #f6e3a0;
+  color: inherit;
+}
+
+.bo-r-meta {
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.bo-r-empty {
+  color: var(--rf-muted);
+  font-size: 0.875rem;
+  cursor: default !important;
+}
+
+/* Grid / orbit button */
+.bo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rf-ink);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--rf-ease);
+}
+
+.bo-cta ::ng-deep .rf-icon {
+  transition: transform 0.25s var(--rf-ease);
+}
+
+.bo-cta:hover {
+  background: #000;
+}
+
+.bo-cta:hover ::ng-deep .rf-icon {
+  transform: rotate(-45deg);
+}
+
+.bo-cta:focus-visible,
+.bo-chip:focus-visible,
+.bo-switch button:focus-visible,
+.bo-btn:focus-visible,
+.bo-close:focus-visible,
+.bo-nav button:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+/* Category chips */
+.bo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--rf-border);
+  border-radius: 999px;
+  background: rgba(253, 251, 247, 0.88);
+  color: var(--rf-ink);
+  font-size: 0.875rem;
+  transition: background-color 0.15s var(--rf-ease), color 0.15s var(--rf-ease), border-color 0.15s var(--rf-ease);
+}
+
+.bo-chip .rf-num {
+  color: var(--rf-muted);
+  font-family: var(--rf-mono);
+  font-size: 0.75rem;
+}
+
+.bo-chip:hover {
+  border-color: var(--rf-ink);
+}
+
+.bo-chip.is-on {
+  border-color: var(--rf-ink);
+  background: var(--rf-ink);
+  color: #fff;
+}
+
+.bo-chip.is-on .rf-num {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Corners ---------- */
+.bo-hint {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  z-index: 3;
+  margin: 0;
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.bo-switch {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  z-index: 3;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rf-border);
+  border-radius: 10px;
+  background: var(--rf-raised);
+}
+
+.bo-switch button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--rf-brown);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.bo-switch button.active {
+  background: var(--rf-card);
+  color: var(--rf-ink);
+  box-shadow: 0 1px 2px rgba(var(--rf-ink-rgb), 0.08);
+}
+
+.bo.is-focus .bo-hint,
+.bo.is-focus .bo-switch {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 759.98px) {
+  .bo {
+    --bo-nav: 74px;
+  }
+
+  .bo-copy {
+    width: 80vw;
+  }
+
+  .bo-title {
+    font-size: 10.2vw;
+  }
+
+  .bo-sub {
+    margin-bottom: 16px;
+    font-size: 0.9375rem;
+  }
+
+  .bo-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bo-search {
+    width: min(300px, 86vw);
+  }
+
+  .bo-hint {
+    display: none;
+  }
+
+  .bo-switch {
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bo-line > span,
+  .bo-panel > *,
+  .bo-close,
+  .bo-nav {
+    animation: none;
+  }
+
+  .bo-copy,
+  .bo-mini,
+  .bo-mini-cover,
+  .bo-toast {
+    transition: none;
+  }
+}

@@ -1,0 +1,320 @@
+/* The CSS 3D hardcover and its floor shadow (part of book-orbit). */
+
+/* ---------- Floor shadows ---------- */
+.bo-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--bw);
+  height: calc(var(--bw) * 0.16);
+  border-radius: 50%;
+  /* Dark where the book touches the counter, soft further out. */
+  background: radial-gradient(ellipse at center, rgba(48, 36, 22, 0.42) 0%, rgba(48, 36, 22, 0.2) 45%, transparent 72%);
+  filter: blur(6px);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ---------- The 3D hardcover ---------- */
+.bo-book {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--bw);
+  height: var(--bh);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bo-book:active {
+  cursor: grabbing;
+}
+
+.bo-book:focus-visible {
+  outline: none;
+}
+
+.bo-book:focus-visible .cv {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 4px;
+}
+
+.b3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* :where() keeps this at zero weight, so each face can set its own display. */
+:where(.b3d) > span {
+  position: absolute;
+  display: block;
+}
+
+/* Front cover: a two-sided board that swings open on its left hinge. */
+.f-front {
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transform: translateZ(calc(var(--bd) / 2)) rotateY(calc(var(--open, 0) * -158deg));
+}
+
+.cv,
+.inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Cloth-bound board: the cloth colour, a fine weave, light falling from the
+   top left, and a slightly lighter pressed edge. */
+.cv {
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 38%, transparent 62%, rgba(0, 0, 0, 0.16)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 3px),
+    var(--cover);
+  color: var(--ink);
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.12),
+    inset -2px 0 3px rgba(0, 0, 0, 0.1);
+}
+
+.cv-cat {
+  font-size: calc(var(--bw) * 0.056);
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.cv-title {
+  font-family: var(--rf-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  /* Pressed into the cloth. */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Photo covers: the photo printed edge to edge across the top, title below. */
+.cv-photo {
+  position: relative;
+  flex: none;
+  height: 58%;
+  margin-left: 9%;            /* starts after the hinge groove */
+  overflow: hidden;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.cv-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Paper sheen on the printed photo. */
+.cv-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), transparent 40%, rgba(0, 0, 0, 0.12));
+}
+
+.cv-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--bw) * 0.03);
+  padding: 0 calc(var(--bw) * 0.07) 0 calc(var(--bw) * 0.14);
+}
+
+.cv-text .cv-title {
+  font-size: calc(var(--bw) * 0.1);
+}
+
+/* Text-only covers: a double rule frame, like an old cloth cookbook. */
+.cv-frame {
+  position: absolute;
+  inset: 7% 7% 7% 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--bw) * 0.1) calc(var(--bw) * 0.06);
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: calc(var(--bw) * -0.03);
+  opacity: 0.94;
+}
+
+.cv-frame .cv-title {
+  font-size: calc(var(--bw) * 0.12);
+}
+
+.cv-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--rf-mono);
+  font-size: calc(var(--bw) * 0.055);
+  opacity: 0.85;
+}
+
+.cv-time ::ng-deep .rf-icon {
+  width: calc(var(--bw) * 0.07);
+  height: calc(var(--bw) * 0.07);
+}
+
+/* Hinge groove pressed into the board next to the spine. */
+.cv-hinge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5%;
+  width: 2.2%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.16) 55%, rgba(0, 0, 0, 0.06));
+}
+
+/* Light moving across the cloth as the book tilts (--gx from TS). */
+.cv-sheen {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+  mix-blend-mode: soft-light;
+  transform: translateX(calc(var(--gx, 0) * 1%));
+  pointer-events: none;
+}
+
+.inside {
+  transform: rotateY(180deg);
+  background: var(--endpaper);
+  box-shadow: inset -10px 0 18px rgba(0, 0, 0, 0.12);
+}
+
+/* First page, just under the cover. */
+.f-page {
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--bw) * 0.04);
+  padding: calc(var(--bw) * 0.11) calc(var(--bw) * 0.1);
+  border-radius: 1px 3px 3px 1px;
+  overflow: hidden;
+  background: #fbf8f1;
+  box-shadow: inset 12px 0 16px -10px rgba(58, 44, 28, 0.28);
+  color: #2a241d;
+  text-align: left;
+  transform: translateZ(calc(var(--bd) / 2 - 1.5px));
+}
+
+.pg-cat {
+  color: #71685c;
+  font-size: calc(var(--bw) * 0.055);
+}
+
+.pg-title {
+  font-family: var(--rf-serif);
+  font-size: calc(var(--bw) * 0.1);
+  line-height: 1.1;
+}
+
+.pg-note {
+  color: #5e554a;
+  font-size: calc(var(--bw) * 0.056);
+  line-height: 1.45;
+}
+
+.pg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--bw) * 0.05);
+  margin-top: auto;
+  color: #71685c;
+  font-family: var(--rf-mono);
+  font-size: calc(var(--bw) * 0.05);
+}
+
+.f-back {
+  inset: 0;
+  border-radius: 5px 2px 2px 5px;
+  background:
+    linear-gradient(225deg, rgba(255, 255, 255, 0.1), transparent 40%, rgba(0, 0, 0, 0.18)),
+    var(--spine);
+  transform: translateZ(calc(var(--bd) / -2)) rotateY(180deg);
+}
+
+.f-spine {
+  top: 0;
+  left: calc(var(--bd) / -2);
+  width: var(--bd);
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, transparent 7%, rgba(0, 0, 0, 0.22) 7%, rgba(0, 0, 0, 0.22) 7.6%, transparent 7.6%, transparent 92.4%, rgba(0, 0, 0, 0.22) 92.4%, rgba(0, 0, 0, 0.22) 93%, transparent 93%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.18) 45%, rgba(0, 0, 0, 0.16)),
+    var(--spine);
+  transform: rotateY(-90deg);
+}
+
+.f-spine span {
+  color: var(--ink);
+  font-size: calc(var(--bd) * 0.5);
+  white-space: nowrap;
+  transform: rotate(90deg);
+}
+
+/* Page block edges: cream stripes. */
+.f-fore,
+.f-top,
+.f-bottom {
+  background: repeating-linear-gradient(90deg, #f4efe4 0 1px, #e2dacb 1px 2px);
+}
+
+.f-fore {
+  top: 3px;
+  left: calc(var(--bw) - var(--bd) / 2 - 3px);
+  width: var(--bd);
+  height: calc(100% - 6px);
+  transform: rotateY(90deg);
+}
+
+.f-top,
+.f-bottom {
+  left: 0;
+  width: calc(100% - 3px);
+  height: var(--bd);
+  background: repeating-linear-gradient(0deg, #f4efe4 0 1px, #e2dacb 1px 2px);
+}
+
+.f-top {
+  top: calc(var(--bd) / -2 + 2px);
+  transform: rotateX(90deg);
+}
+
+.f-bottom {
+  top: calc(100% - var(--bd) / 2 - 2px);
+  transform: rotateX(-90deg);
+}
+

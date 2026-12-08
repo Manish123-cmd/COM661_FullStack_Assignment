@@ -4,6 +4,7 @@ export type IconName =
   | 'timer'
   | 'arrow-left'
   | 'arrow-right'
+  | 'arrow-down'
   | 'chevron-left'
   | 'chevron-right'
   | 'search'
@@ -34,6 +35,7 @@ export type IconName =
         }
         @case ('arrow-left') { <path d="m12 19-7-7 7-7" /><path d="M19 12H5" /> }
         @case ('arrow-right') { <path d="M5 12h14" /><path d="m12 5 7 7-7 7" /> }
+        @case ('arrow-down') { <path d="M12 5v14" /><path d="m19 12-7 7-7-7" /> }
         @case ('chevron-left') { <path d="m15 18-6-6 6-6" /> }
         @case ('chevron-right') { <path d="m9 18 6-6-6-6" /> }
         @case ('search') { <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /> }

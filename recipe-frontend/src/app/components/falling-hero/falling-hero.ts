@@ -33,8 +33,14 @@ const GAP_BELOW_BUTTONS = 32;
 const SIDE_MARGIN = 24;
 const BOTTOM_MARGIN = 24;
 const RELAYOUT_DEBOUNCE_MS = 120;
+// Where each card starts its fall: a different-looking spin per card (±20°).
+const FALL_SPIN = [-17, 14, -9, 19, -13, 8, -20, 11];
 
 const PHONE_MAX_CARDS = 6;
+const VH_PER_CARD = 14;
+const VH_PER_CARD_PHONE = 10;
+// Kept small so the tilt never pushes a card out of its area (margins are 24px+).
+const MAX_PARALLAX_DEG = 2;
 
 interface HeroCard {
   recipeId: number;
@@ -44,11 +50,13 @@ interface HeroCard {
   minutes: string | null;
   rating: number | null;
   place: CardPlacement;
+  spin: number;
 }
 
 /**
- * Home page hero: headline + search on top, and recipe photos laid out on the
- * counter in the free space below (one screen tall, no scroll effects).
+ * Home page hero: headline + search on top, and recipe photos "tossed on a
+ * table" in the free space below, each falling into place as you scroll
+ * (one scroll step ≈ one card; scrolling back up lifts them off again).
  * Positions come from a seeded random layout measured at runtime, so every
  * photo is fully visible and never overlaps the text.
  */
@@ -70,6 +78,9 @@ export class FallingHero {
 
   phone = signal(false);
   tablet = signal(false);
+  reducedMotion = signal(false);
+  /** How many cards have landed (cards 0..landed-1). */
+  landed = signal(0);
 
   /** Measured layout: card width and one placement per card (empty until measured). */
   cardWidth = signal(240);
@@ -89,17 +100,36 @@ export class FallingHero {
         minutes: recipe ? formatMinutes(recipe.minutes) : null,
         rating: recipe ? averageRating(recipe.reviews) : null,
         place: placements[i] ?? { x: -9999, y: -9999, rot: 0 },
+        spin: FALL_SPIN[i % FALL_SPIN.length],
       };
     });
   });
 
+  /** Total height: one screen plus a scroll step per card (none with reduced motion). */
+  sectionHeight = computed(() =>
+    this.reducedMotion()
+      ? null
+      : `calc(100svh + ${this.cards().length * (this.phone() ? VH_PER_CARD_PHONE : VH_PER_CARD)}vh)`,
+  );
+
+  private section = viewChild.required<ElementRef<HTMLElement>>('section');
   private sticky = viewChild.required<ElementRef<HTMLElement>>('sticky');
   private copy = viewChild.required<ElementRef<HTMLElement>>('copy');
   private actions = viewChild.required<ElementRef<HTMLElement>>('actions');
+  private tilt = viewChild.required<ElementRef<HTMLElement>>('tilt');
+  private raf = 0;
   private relayoutTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     afterNextRender(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      this.reducedMotion.set(reduce.matches);
+      const onReduce = (e: MediaQueryListEvent) => {
+        this.reducedMotion.set(e.matches);
+        this.schedule();
+      };
+      reduce.addEventListener('change', onReduce);
       const phone = window.matchMedia('(max-width: 575.98px)');
       const tablet = window.matchMedia('(min-width: 576px) and (max-width: 991.98px)');
       this.phone.set(phone.matches);
@@ -107,6 +137,7 @@ export class FallingHero {
       const onPhone = (e: MediaQueryListEvent) => {
         this.phone.set(e.matches);
         this.relayout();
+        this.schedule();
       };
       const onTablet = (e: MediaQueryListEvent) => this.tablet.set(e.matches);
       phone.addEventListener('change', onPhone);
@@ -122,11 +153,35 @@ export class FallingHero {
       resize.observe(this.sticky().nativeElement);
       resize.observe(this.copy().nativeElement);
 
+      // Read the scroll position at most once per frame.
+      const onScroll = () => this.schedule();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      this.update();
+
+      // Gentle parallax tilt following the mouse (not on touch screens).
+      const onMove = (e: PointerEvent) => {
+        if (this.reducedMotion() || !finePointer.matches || e.pointerType !== 'mouse') {
+          return;
+        }
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        const el = this.tilt().nativeElement;
+        el.style.setProperty('--tilt-x', `${(-ny * 2 * MAX_PARALLAX_DEG).toFixed(2)}deg`);
+        el.style.setProperty('--tilt-y', `${(nx * 2 * MAX_PARALLAX_DEG).toFixed(2)}deg`);
+      };
+      window.addEventListener('pointermove', onMove, { passive: true });
+
       this.destroyRef.onDestroy(() => {
         phone.removeEventListener('change', onPhone);
         tablet.removeEventListener('change', onTablet);
         resize.disconnect();
         clearTimeout(this.relayoutTimer);
+        reduce.removeEventListener('change', onReduce);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        window.removeEventListener('pointermove', onMove);
+        cancelAnimationFrame(this.raf);
       });
     });
   }
@@ -150,6 +205,34 @@ export class FallingHero {
     const result = scatterCards(area, this.featured().length, size.min, size.max);
     this.cardWidth.set(result.cardWidth);
     this.placements.set(result.placements);
+  }
+
+  private schedule(): void {
+    if (!this.raf) {
+      this.raf = requestAnimationFrame(() => {
+        this.raf = 0;
+        this.update();
+      });
+    }
+  }
+
+  /** Card i lands once the scroll progress passes (i + 0.5) / count. */
+  private update(): void {
+    const count = this.cards().length;
+    if (this.reducedMotion()) {
+      this.landed.set(count);
+      return;
+    }
+    const rect = this.section().nativeElement.getBoundingClientRect();
+    const scrollable = rect.height - window.innerHeight;
+    const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 1;
+    let landed = 0;
+    while (landed < count && progress > (landed + 0.5) / count) {
+      landed++;
+    }
+    if (landed !== this.landed()) {
+      this.landed.set(landed);  // only changes (not every frame) trigger a render
+    }
   }
 
   search(): void {
