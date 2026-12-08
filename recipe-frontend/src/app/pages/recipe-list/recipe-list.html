@@ -19,7 +19,7 @@
              [(ngModel)]="maxMinutes">
     </div>
     <div class="col-md-3 d-flex gap-2">
-      <button type="submit" class="btn btn-primary flex-fill">Search</button>
+      <button rfMagnetic type="submit" class="btn btn-primary flex-fill">Search</button>
       <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()"
               [disabled]="!hasFilters()">Clear</button>
     </div>
@@ -76,7 +76,7 @@
   } @else {
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
       @for (recipe of recipes(); track recipe.recipe_id) {
-        <div class="col">
+        <div class="col" [attr.data-flip-id]="'r' + recipe.recipe_id">
           <app-recipe-card [recipe]="recipe" />
         </div>
       }

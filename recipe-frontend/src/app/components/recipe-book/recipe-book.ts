@@ -113,6 +113,11 @@ export class RecipeBook {
   baseLeft = computed(() => (this.flip() ? this.flip()!.baseLeft : this.current().left));
   baseRight = computed(() => (this.flip() ? this.flip()!.baseRight : this.current().right));
   basePage = computed(() => (this.flip() ? this.flip()!.basePage : this.current().page));
+  /** The recipe on show, for the results page's Book/Grid morph (GSAP Flip). */
+  flipId = computed(() => {
+    const ref = this.single() ? this.basePage() : this.baseLeft();
+    return ref ? 'r' + ref.recipe.recipe_id : null;
+  });
 
   currentRecipe = computed(() => this.recipes()[this.pos().index] ?? null);
   currentNumber = computed(() => this.firstNumber() + this.pos().index);

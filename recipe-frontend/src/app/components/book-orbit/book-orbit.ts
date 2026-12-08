@@ -18,6 +18,7 @@ import { Recipe, averageRating } from '../../models/recipe';
 import { SHELF_BOOKS, SHELF_CATEGORIES, ShelfBook, ShelfCategory } from '../../config/cookbook-shelf';
 import { formatMinutes } from '../../utils/text';
 import { Icon } from '../icon/icon';
+import { Magnetic } from '../../directives/magnetic';
 
 /** One cookbook: the shelf entry plus what the recipe data says about it. */
 export interface OrbitBook extends ShelfBook {
@@ -77,7 +78,7 @@ function fold(text: string): string {
  */
 @Component({
   selector: 'app-book-orbit',
-  imports: [RouterLink, DecimalPipe, Icon],
+  imports: [RouterLink, DecimalPipe, Icon, Magnetic],
   templateUrl: './book-orbit.html',
   styleUrls: ['./book-orbit.css', './book-3d.css', './book-panel.css'],
 })

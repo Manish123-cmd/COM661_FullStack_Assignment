@@ -17,7 +17,7 @@
       <app-icon name="chevron-left" [size]="20" />
     </button>
 
-    <div #book class="rb-book" [class.is-single]="single()" [class.is-turning]="!!flip()" tabindex="0"
+    <div #book class="rb-book" [attr.data-flip-id]="flipId()" [class.is-single]="single()" [class.is-turning]="!!flip()" tabindex="0"
          aria-label="Recipe book pages. Use the left and right arrow keys to turn the page."
          (keydown)="onKeydown($event)" (wheel)="onWheel($event)"
          (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"

@@ -15,6 +15,7 @@ import { DecimalPipe } from '@angular/common';
 
 import { Icon } from '../icon/icon';
 import { HeroShapes } from '../hero-shapes/hero-shapes';
+import { Magnetic } from '../../directives/magnetic';
 import { REDUCED_MOTION_OK, SplitText, fontsReady, gsap } from '../../animation/gsap';
 import { addSquiggle, charSpan, removeSquiggle } from '../../animation/squiggle';
 
@@ -65,7 +66,7 @@ interface HeroCard {
  */
 @Component({
   selector: 'app-falling-hero',
-  imports: [RouterLink, FormsModule, DecimalPipe, Icon, HeroShapes],
+  imports: [RouterLink, FormsModule, DecimalPipe, Icon, HeroShapes, Magnetic],
   templateUrl: './falling-hero.html',
   styleUrl: './falling-hero.css',
 })

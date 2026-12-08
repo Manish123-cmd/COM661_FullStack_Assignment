@@ -39,12 +39,6 @@
       <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
     </app-empty-state>
   } @else {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-      @for (recipe of topRated(); track recipe.recipe_id) {
-        <div class="col">
-          <app-recipe-card [recipe]="recipe" [headingLevel]="3" />
-        </div>
-      }
-    </div>
+    <app-drag-row [recipes]="topRated()" [headingLevel]="3" label="Top rated recipes" />
   }
 </section>

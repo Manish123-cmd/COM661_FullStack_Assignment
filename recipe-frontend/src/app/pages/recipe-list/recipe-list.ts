@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -10,17 +10,19 @@ import { RecipeFilmstrip } from '../../components/recipe-filmstrip/recipe-filmst
 import { RecipeBook } from '../../components/recipe-book/recipe-book';
 import { Icon } from '../../components/icon/icon';
 import { Reveal } from '../../directives/reveal';
+import { Magnetic } from '../../directives/magnetic';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe } from '../../models/recipe';
+import { Flip, gsap } from '../../animation/gsap';
 
 type View = 'filmstrip' | 'book' | 'grid';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon, Reveal],
+  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon, Reveal, Magnetic],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -77,7 +79,22 @@ export class RecipeList {
   // "Try again" after an error re-runs the current search.
   private reload$ = new Subject<void>();
 
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private injector = inject(Injector);
+  private pendingFlip: ReturnType<typeof Flip.getState> | null = null;
+
   constructor() {
+    // A view switch was asked for: once it has rendered, play the morph.
+    effect(() => {
+      this.view();
+      const state = this.pendingFlip;
+      if (!state) {
+        return;
+      }
+      this.pendingFlip = null;
+      afterNextRender(() => this.playFlip(state), { injector: this.injector });
+    });
+
     const onWide = (e: MediaQueryListEvent) => this.wide.set(e.matches);
     this.wideQuery.addEventListener('change', onWide);
     inject(DestroyRef).onDestroy(() => this.wideQuery.removeEventListener('change', onWide));
@@ -146,7 +163,32 @@ export class RecipeList {
   }
 
   setView(view: View): void {
+    if (view === this.view()) {
+      return;
+    }
+    // Remember where things are now; the morph plays once the new view renders.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const els = this.host.nativeElement.querySelectorAll('[data-flip-id]');
+      this.pendingFlip = els.length ? Flip.getState(els) : null;
+    }
     this.navigateKeepingScroll({ view });
+  }
+
+  /**
+   * Book <-> Grid with GSAP Flip: the recipe open in the book turns into its
+   * card (or the first card grows into the book), and the other cards rise in.
+   * Only transforms and opacity are animated, so nothing below jumps.
+   */
+  private playFlip(state: ReturnType<typeof Flip.getState>): void {
+    const targets = this.host.nativeElement.querySelectorAll('[data-flip-id]');
+    Flip.from(state, {
+      targets,
+      duration: 0.7,
+      ease: 'power3.inOut',
+      scale: true,
+      onEnter: els =>
+        gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.15, stagger: 0.04, ease: 'power2.out' }),
+    });
   }
 
   /** The book reached the end of this results page: load the next/previous one. */

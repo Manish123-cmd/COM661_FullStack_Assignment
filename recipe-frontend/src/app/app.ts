@@ -15,6 +15,8 @@ import { filter } from 'rxjs';
 
 import { SiteFooter } from './components/site-footer/site-footer';
 import { Toasts } from './components/toasts/toasts';
+import { Magnetic } from './directives/magnetic';
+import { ScrollTrigger, gsap } from './animation/gsap';
 import { AuthService } from './services/auth.service';
 import { ToastService } from './services/toast.service';
 
@@ -22,7 +24,7 @@ type MenuName = 'admin' | 'user';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SiteFooter, Toasts],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SiteFooter, Toasts, Magnetic],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -58,6 +60,11 @@ export class App {
         takeUntilDestroyed(),
       )
       .subscribe(event => {
+        // A new page (not just new query params, like the book's page): fade it up.
+        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        if (event.id > 1 && path !== this.url().split(/[?#]/)[0]) {
+          this.fadeInMain();
+        }
         this.url.set(event.urlAfterRedirects);
         this.closeAll();
       });
@@ -67,6 +74,24 @@ export class App {
     inject(ViewportScroller).setOffset(() => {
       const pill = this.host.nativeElement.querySelector('.rf-nav');
       return [0, pill ? pill.getBoundingClientRect().bottom + 16 : 0];
+    });
+  }
+
+  /** Route change: the page content rises in (not the navbar or footer). */
+  private fadeInMain(): void {
+    const main = this.host.nativeElement.querySelector('main');
+    if (!main || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    gsap.fromTo(main, { y: 16, opacity: 0 }, {
+      y: 0,
+      opacity: 1,
+      duration: 0.4,
+      ease: 'power2.out',
+      overwrite: true,
+      clearProps: 'transform,opacity',
+      // Triggers measured during the rise were 16px off: measure again.
+      onComplete: () => ScrollTrigger.refresh(),
     });
   }
 
