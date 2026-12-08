@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
+import { Reveal } from '../../directives/reveal';
 import { ErrorState } from '../../components/states/error-state';
 import { AdminService } from '../../services/admin.service';
 import { apiErrorMessage } from '../../services/api-error';
@@ -14,7 +15,7 @@ const TOP_TAG_COUNT = 15;
 // Admin dashboard for GET /admin/analytics.
 @Component({
   selector: 'app-admin-analytics',
-  imports: [RouterLink, DecimalPipe, ErrorState],
+  imports: [RouterLink, DecimalPipe, ErrorState, Reveal],
   templateUrl: './admin-analytics.html',
 })
 export class AdminAnalytics {

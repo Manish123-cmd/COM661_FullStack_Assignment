@@ -1,6 +1,12 @@
 <!-- Hero: headline, search and recipe photos laid out on the counter -->
 <app-falling-hero [recipes]="allRecipes()" />
 
+<!-- A band of recipe names moving with the scroll -->
+<app-recipe-marquee [recipes]="allRecipes()" />
+
+<!-- The collection in numbers -->
+<app-stats-strip [recipes]="allRecipes()" />
+
 <!-- Book orbit: twelve recipes as 3D cookbooks circling the headline -->
 <app-book-orbit [recipes]="allRecipes()" />
 
@@ -11,7 +17,7 @@
 <section id="top-rated" aria-labelledby="top-rated-title" class="top-rated">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
     <div>
-      <h2 id="top-rated-title" class="section-title" tabindex="-1">Top rated</h2>
+      <h2 rfReveal id="top-rated-title" class="section-title" tabindex="-1">Top <span class="rf-key">rated</span></h2>
       <p class="section-lead">Ranked by star rating and number of reviews</p>
     </div>
     <a routerLink="/recipes">See all recipes</a>

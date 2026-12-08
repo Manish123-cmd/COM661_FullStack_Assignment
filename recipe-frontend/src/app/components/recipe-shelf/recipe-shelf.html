@@ -1,9 +1,9 @@
 <section class="shelf" aria-labelledby="shelf-title">
   <div class="shelf-head">
     <div>
-      <h2 id="shelf-title" class="shelf-title">
-        {{ recipes().length ? 'Explore ' + recipes().length + ' recipes' : 'Explore the recipes' }}
-      </h2>
+      <!-- Bound text goes through rfRevealText: the reveal splits the heading's DOM -->
+      <h2 rfReveal [rfRevealText]="recipes().length ? 'Explore ' + recipes().length + ' recipes' : 'Explore the recipes'"
+          id="shelf-title" class="shelf-title"></h2>
       <p class="shelf-lead">Quickest first. Scroll sideways for more</p>
     </div>
     <div class="shelf-nav">

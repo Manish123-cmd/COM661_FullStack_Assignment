@@ -415,3 +415,46 @@ app-root {
     transform: none;
   }
 }
+
+/* ---------- Headline reveals (directives/reveal.ts) ----------
+   Hidden until split, so the unsplit text never flashes first. The fail-safe
+   shows it anyway if the script never runs. */
+.rf-reveal {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf-reveal:not(.is-in) {
+    opacity: 0;
+    animation: rf-reveal-failsafe 0s 2.5s forwards;
+  }
+}
+
+@keyframes rf-reveal-failsafe {
+  to { opacity: 1; }
+}
+
+/* Squiggle under a key word, drawn in by DrawSVG (animation/squiggle.ts) */
+.rf-squiggle {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rf-squiggle path {
+  fill: none;
+  stroke: #e2b63a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Reduced motion: no script squiggle, a still wavy underline instead */
+@media (prefers-reduced-motion: reduce) {
+  .rf-key {
+    text-decoration: underline wavy #e2b63a;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+    text-decoration-skip-ink: none;
+  }
+}

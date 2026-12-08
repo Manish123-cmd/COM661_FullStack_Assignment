@@ -1,0 +1,14 @@
+<section class="ss" aria-label="The collection in numbers">
+  <ul class="ss-list">
+    @for (label of labels; track label; let i = $index) {
+      <li class="ss-item">
+        <!-- Filled in and counted up from TS -->
+        <span #num class="ss-num" aria-hidden="true"></span>
+        @if (stats(); as s) {
+          <span class="visually-hidden">{{ format(s[i].value, s[i].decimals) }}</span>
+        }
+        <span class="ss-label">{{ label }}</span>
+      </li>
+    }
+  </ul>
+</section>

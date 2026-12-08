@@ -4,7 +4,10 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { FallingHero } from '../../components/falling-hero/falling-hero';
+import { RecipeMarquee } from '../../components/recipe-marquee/recipe-marquee';
+import { StatsStrip } from '../../components/stats-strip/stats-strip';
 import { BookOrbit } from '../../components/book-orbit/book-orbit';
+import { Reveal } from '../../directives/reveal';
 import { RecipeShelf } from '../../components/recipe-shelf/recipe-shelf';
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
 import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
@@ -23,7 +26,7 @@ const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, FallingHero, BookOrbit, RecipeShelf, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [RouterLink, Reveal, FallingHero, RecipeMarquee, StatsStrip, BookOrbit, RecipeShelf, RecipeCard, RecipeCardSkeleton, EmptyState, ErrorState],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

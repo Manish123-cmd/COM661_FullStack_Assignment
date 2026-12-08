@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
 import { Icon } from '../icon/icon';
+import { Reveal } from '../../directives/reveal';
 import { Recipe, averageRating } from '../../models/recipe';
 import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 import { formatMinutes } from '../../utils/text';
@@ -25,7 +26,7 @@ interface ShelfItem {
  */
 @Component({
   selector: 'app-recipe-shelf',
-  imports: [RouterLink, DecimalPipe, Icon],
+  imports: [RouterLink, DecimalPipe, Icon, Reveal],
   templateUrl: './recipe-shelf.html',
   styleUrl: './recipe-shelf.css',
 })

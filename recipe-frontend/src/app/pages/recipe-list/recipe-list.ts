@@ -9,6 +9,7 @@ import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe
 import { RecipeFilmstrip } from '../../components/recipe-filmstrip/recipe-filmstrip';
 import { RecipeBook } from '../../components/recipe-book/recipe-book';
 import { Icon } from '../../components/icon/icon';
+import { Reveal } from '../../directives/reveal';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
@@ -19,7 +20,7 @@ type View = 'filmstrip' | 'book' | 'grid';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon],
+  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon, Reveal],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })

@@ -16,6 +16,7 @@ import { DecimalPipe } from '@angular/common';
 import { Icon } from '../icon/icon';
 import { HeroShapes } from '../hero-shapes/hero-shapes';
 import { REDUCED_MOTION_OK, SplitText, fontsReady, gsap } from '../../animation/gsap';
+import { addSquiggle, charSpan, removeSquiggle } from '../../animation/squiggle';
 
 import { AuthService } from '../../services/auth.service';
 import { FEATURED_RECIPES } from '../../config/featured-recipes';
@@ -122,6 +123,7 @@ export class FallingHero {
   private title = viewChild.required<ElementRef<HTMLElement>>('title');
   private sub = viewChild.required<ElementRef<HTMLElement>>('sub');
   private searchForm = viewChild.required<ElementRef<HTMLElement>>('searchForm');
+  private ingredientInput = viewChild.required<ElementRef<HTMLInputElement>>('ingredientInput');
   private raf = 0;
   private relayoutTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -248,6 +250,40 @@ export class FallingHero {
    * the heading readable to screen readers (aria-label on the h1, the split
    * pieces hidden). Reduced motion: no split, everything simply shown.
    */
+  /**
+   * Cycle the example in the search placeholder (chicken, salmon, basil,
+   * mushrooms), scrambling from one to the next, while the field is empty
+   * and not focused. A placeholder is an attribute, so the scramble runs on
+   * a detached span and each frame is copied across. Returns a stop function.
+   */
+  private scramblePlaceholder(): () => void {
+    const input = this.ingredientInput().nativeElement;
+    const original = input.placeholder;
+    const prefix = 'An ingredient, like ';
+    const words = ['chicken', 'salmon', 'basil', 'mushrooms'];
+    const proxy = document.createElement('span');
+    proxy.textContent = words[0];
+    let i = 0;
+    const next = gsap.delayedCall(2.5, () => {
+      if (!input.value && document.activeElement !== input) {
+        i = (i + 1) % words.length;
+        gsap.to(proxy, {
+          duration: 0.9,
+          scrambleText: { text: words[i], chars: 'lowercase', speed: 0.5 },
+          onUpdate: () => {
+            input.placeholder = prefix + proxy.textContent;
+          },
+        });
+      }
+      next.restart(true);
+    });
+    return () => {
+      next.kill();
+      gsap.killTweensOf(proxy);
+      input.placeholder = original;
+    };
+  }
+
   private entrance(): void {
     const mm = gsap.matchMedia();
     const copy = this.copy().nativeElement;
@@ -263,26 +299,40 @@ export class FallingHero {
       }
       mm.add(REDUCED_MOTION_OK, () => {
         const rest = [this.sub().nativeElement, this.searchForm().nativeElement, this.actions().nativeElement];
-        const split = SplitText.create(this.title().nativeElement, {
+        const title = this.title().nativeElement;
+        // Splitting into chars empties the key word's span: find its letters by position.
+        const keyEl = title.querySelector('.rf-key');
+        const key = keyEl ? charSpan(title, keyEl) : null;
+        const split = SplitText.create(title, {
           type: 'lines,chars',
           mask: 'lines',
           aria: 'auto',
           autoSplit: true,
           // Re-split on resize; returning the tween carries its progress over.
-          onSplit: self =>
-            gsap.from(self.chars, {
+          onSplit: self => {
+            const tl = gsap.timeline();
+            const path = key ? addSquiggle(title, self.chars.slice(key.start, key.start + key.length)) : null;
+            tl.from(self.chars, {
               yPercent: 110,
               rotation: 8,
               transformOrigin: '0% 100%',
               stagger: 0.03,
               duration: 1.1,
               ease: 'expo.out',
-            }),
+            });
+            if (path) {
+              tl.from(path, { drawSVG: '0%', duration: 0.8, ease: 'power2.inOut' }, 0.9);
+            }
+            return tl;
+          },
         });
         copy.classList.add('is-in');
         gsap.from(rest, { opacity: 0, y: 24, duration: 0.8, ease: 'power3.out', stagger: 0.1, delay: 0.55 });
+        const stopScramble = this.scramblePlaceholder();
         return () => {
+          stopScramble();
           split.revert();
+          removeSquiggle(title);
           copy.classList.remove('is-in');
         };
       });

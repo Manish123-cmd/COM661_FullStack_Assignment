@@ -1,0 +1,21 @@
+<section class="mq" aria-label="Some of the recipes">
+  <div #band class="mq-band" aria-hidden="true">
+    <div #track class="mq-track">
+      <!-- Two identical copies, so wrapping by one copy's width is seamless -->
+      @for (copy of [0, 1]; track copy) {
+        <div class="mq-set">
+          @for (r of names(); track r.recipe_id; let odd = $odd) {
+            <span class="mq-name" [class.is-outline]="odd">{{ r.name }}</span>
+            <span class="mq-dot"></span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <ul class="mq-links">
+    @for (r of names(); track r.recipe_id) {
+      <li><a class="visually-hidden-focusable" [routerLink]="['/recipes', r.recipe_id]">{{ r.name }}</a></li>
+    }
+  </ul>
+</section>

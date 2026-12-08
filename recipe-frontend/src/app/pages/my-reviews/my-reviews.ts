@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
+import { Reveal } from '../../directives/reveal';
 import { ReviewCard } from '../../components/review-card/review-card';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
@@ -13,7 +14,7 @@ import { MyReview } from '../../models/review';
 // Every review the logged-in user has written (GET /user/reviews).
 @Component({
   selector: 'app-my-reviews',
-  imports: [RouterLink, ReviewCard, EmptyState, ErrorState],
+  imports: [RouterLink, Reveal, ReviewCard, EmptyState, ErrorState],
   templateUrl: './my-reviews.html',
 })
 export class MyReviews {

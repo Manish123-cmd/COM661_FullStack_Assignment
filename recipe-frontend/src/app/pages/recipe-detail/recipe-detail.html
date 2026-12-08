@@ -27,7 +27,8 @@
 } @else if (error(); as message) {
   <app-error-state title="Couldn't load this recipe" [message]="message" (retry)="retry()" />
 } @else if (recipe(); as r) {
-  <h1 class="rd-title text-capitalize">{{ r.name }}</h1>
+  <!-- Bound text goes through rfRevealText: the reveal splits the heading's DOM -->
+  <h1 rfReveal [rfRevealText]="r.name" class="rd-title text-capitalize"></h1>
   <div class="rd-meta">
     <span class="rf-time rd-time"><app-icon name="timer" [size]="18" />{{ time() }}</span>
     <span class="text-muted">{{ r.ingredients.length }} ingredients · {{ r.steps.length }} steps</span>

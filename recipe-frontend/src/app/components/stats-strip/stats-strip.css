@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+.ss {
+  padding: 56px 0;
+}
+
+.ss-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ss-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.ss-item + .ss-item {
+  border-left: 1px solid var(--rf-line);
+}
+
+.ss-num {
+  /* One line held even while empty, so nothing shifts when it fills */
+  min-height: 1em;
+  color: var(--rf-ink);
+  font-family: var(--rf-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ss-label {
+  color: var(--rf-brown);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 575.98px) {
+  .ss {
+    padding: 40px 0;
+  }
+
+  .ss-item {
+    padding: 0 8px;
+  }
+
+  .ss-label {
+    font-size: 0.8125rem;
+  }
+}
