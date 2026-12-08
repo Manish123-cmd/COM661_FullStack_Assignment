@@ -32,15 +32,53 @@
   text-align: center;
 }
 
+/* The headline block: centred on the page, lines left-aligned inside it,
+   so line 2's indent reads like gsap.com's "Animate / anything". It is also
+   the box the floating shapes are placed around (em of the headline size). */
+.fh-title-wrap {
+  position: relative;
+  isolation: isolate;            /* the tomato's z-index: -1 stays inside */
+  display: inline-block;
+  margin: 0 auto 20px;
+  font-family: var(--rf-display);
+  font-size: clamp(3rem, min(8vw, 12.5svh), 7.5rem);  /* gsap.com size, capped on short screens */
+  font-weight: 800;
+  line-height: 0.95;
+  text-align: left;
+}
+
 .fh-title {
-  max-width: 15ch;
-  margin: 0 auto 16px;
+  margin: 0;
   color: var(--rf-ink);
-  font-family: var(--rf-serif);
-  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font: inherit;
+  letter-spacing: -0.045em;
+}
+
+.fh-l1,
+.fh-l2 {
+  display: block;
+  white-space: nowrap;
+}
+
+.fh-l2 {
+  padding-left: 1.1em;
+}
+
+/* Before the entrance runs, the parts it reveals are held invisible (no
+   layout change). If GSAP never starts, they appear anyway after 2.5 s.
+   Reduced motion: never hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  .fh-copy:not(.is-in) .fh-title,
+  .fh-copy:not(.is-in) .fh-sub,
+  .fh-copy:not(.is-in) .fh-search,
+  .fh-copy:not(.is-in) .fh-actions {
+    opacity: 0;
+    animation: fh-failsafe 0s linear 2.5s forwards;
+  }
+}
+
+@keyframes fh-failsafe {
+  to { opacity: 1; }
 }
 
 .fh-sub {
@@ -260,6 +298,14 @@
 @media (max-width: 575.98px) {
   .fh-copy {
     padding-top: calc(var(--nav-space) + 24px);
+  }
+
+  .fh-title-wrap {
+    font-size: clamp(2.25rem, 10.5vw, 3rem);
+  }
+
+  .fh-l2 {
+    padding-left: 0.55em;
   }
 
   .fh-sub {

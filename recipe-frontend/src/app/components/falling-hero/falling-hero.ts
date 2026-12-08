@@ -14,6 +14,8 @@ import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 
 import { Icon } from '../icon/icon';
+import { HeroShapes } from '../hero-shapes/hero-shapes';
+import { REDUCED_MOTION_OK, SplitText, fontsReady, gsap } from '../../animation/gsap';
 
 import { AuthService } from '../../services/auth.service';
 import { FEATURED_RECIPES } from '../../config/featured-recipes';
@@ -62,7 +64,7 @@ interface HeroCard {
  */
 @Component({
   selector: 'app-falling-hero',
-  imports: [RouterLink, FormsModule, DecimalPipe, Icon],
+  imports: [RouterLink, FormsModule, DecimalPipe, Icon, HeroShapes],
   templateUrl: './falling-hero.html',
   styleUrl: './falling-hero.css',
 })
@@ -117,10 +119,15 @@ export class FallingHero {
   private copy = viewChild.required<ElementRef<HTMLElement>>('copy');
   private actions = viewChild.required<ElementRef<HTMLElement>>('actions');
   private tilt = viewChild.required<ElementRef<HTMLElement>>('tilt');
+  private title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private sub = viewChild.required<ElementRef<HTMLElement>>('sub');
+  private searchForm = viewChild.required<ElementRef<HTMLElement>>('searchForm');
   private raf = 0;
   private relayoutTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    afterNextRender(() => this.entrance());
+
     afterNextRender(() => {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
       const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -233,6 +240,57 @@ export class FallingHero {
     if (landed !== this.landed()) {
       this.landed.set(landed);  // only changes (not every frame) trigger a render
     }
+  }
+
+  /**
+   * Kinetic headline: once the fonts are in, the letters rise out of
+   * line masks, then the subline, search and link slide in. SplitText keeps
+   * the heading readable to screen readers (aria-label on the h1, the split
+   * pieces hidden). Reduced motion: no split, everything simply shown.
+   */
+  private entrance(): void {
+    const mm = gsap.matchMedia();
+    const copy = this.copy().nativeElement;
+    let destroyed = false;
+    this.destroyRef.onDestroy(() => {
+      destroyed = true;
+      mm.revert();
+    });
+
+    fontsReady().then(() => {
+      if (destroyed) {
+        return;
+      }
+      mm.add(REDUCED_MOTION_OK, () => {
+        const rest = [this.sub().nativeElement, this.searchForm().nativeElement, this.actions().nativeElement];
+        const split = SplitText.create(this.title().nativeElement, {
+          type: 'lines,chars',
+          mask: 'lines',
+          aria: 'auto',
+          autoSplit: true,
+          // Re-split on resize; returning the tween carries its progress over.
+          onSplit: self =>
+            gsap.from(self.chars, {
+              yPercent: 110,
+              rotation: 8,
+              transformOrigin: '0% 100%',
+              stagger: 0.03,
+              duration: 1.1,
+              ease: 'expo.out',
+            }),
+        });
+        copy.classList.add('is-in');
+        gsap.from(rest, { opacity: 0, y: 24, duration: 0.8, ease: 'power3.out', stagger: 0.1, delay: 0.55 });
+        return () => {
+          split.revert();
+          copy.classList.remove('is-in');
+        };
+      });
+      // Reduced motion: nothing hidden, nothing split.
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        copy.classList.add('is-in');
+      });
+    });
   }
 
   search(): void {

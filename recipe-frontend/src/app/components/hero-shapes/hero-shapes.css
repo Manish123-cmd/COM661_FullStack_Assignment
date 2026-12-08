@@ -1,0 +1,92 @@
+/* Laid over the headline block; sizes are in em of the headline font,
+   so the shapes scale with it. Positions keep them at the edges of words. */
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sh {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+
+.sh-m,
+.sh-i {
+  display: block;
+  will-change: transform;
+}
+
+.sh svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0.06em 0.08em rgba(58, 44, 28, 0.18));
+}
+
+/* Top left, over the start of line 1 */
+.sh-hat {
+  top: -0.42em;
+  left: -0.62em;
+  width: 0.78em;
+}
+
+.sh-hat svg {
+  transform: rotate(-12deg);
+}
+
+/* In the space after line 1 (line 2 runs further right) */
+.sh-noodle {
+  top: 0.08em;
+  right: -0.2em;
+  width: 1.15em;
+}
+
+/* In line 2's indent, before "favourite" */
+.sh-basil {
+  top: 1.22em;
+  left: -0.1em;
+  width: 0.62em;
+}
+
+/* Behind the full stop at the end of line 2: overlaps a letter, like gsap.com's pinwheel */
+.sh-tomato {
+  bottom: 0.02em;
+  right: -0.42em;
+  z-index: -1;
+  width: 0.6em;
+}
+
+/* Above "next" */
+.sh-peas {
+  top: -0.46em;
+  left: 50%;
+  width: 0.42em;
+}
+
+/* Phones: fewer, smaller shapes */
+@media (max-width: 575.98px) {
+  .sh-noodle,
+  .sh-peas {
+    display: none;
+  }
+
+  .sh-hat {
+    top: -0.62em;
+    left: -0.2em;
+    width: 0.62em;
+  }
+
+  .sh-basil {
+    top: 1.26em;
+    left: -0.32em;
+    width: 0.5em;
+  }
+
+  .sh-tomato {
+    right: -0.18em;
+    width: 0.5em;
+  }
+}

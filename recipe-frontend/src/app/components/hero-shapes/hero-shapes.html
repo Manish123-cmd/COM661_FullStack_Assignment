@@ -1,0 +1,93 @@
+<!-- Each shape: outer (scroll) > middle (cursor) > inner (idle) > drawing -->
+
+<!-- Chef's hat, after the logo's -->
+<span #shape class="sh sh-hat" data-shape="hat"><span class="sh-m"><span class="sh-i">
+  <svg viewBox="0 0 120 104" focusable="false">
+    <defs>
+      <linearGradient id="sh-hat-g" x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0" stop-color="#f6e08a" />
+        <stop offset="1" stop-color="#e2b63a" />
+      </linearGradient>
+      <linearGradient id="sh-hat-band" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9c252" />
+        <stop offset="1" stop-color="#c99a2e" />
+      </linearGradient>
+    </defs>
+    <path fill="url(#sh-hat-g)"
+          d="M30 70 C14 70 6 56 12 44 C18 32 32 30 40 36 C42 20 54 10 62 10 C72 10 84 20 84 34 C92 28 106 32 110 44 C114 56 104 70 92 70 Z" />
+    <rect x="30" y="66" width="62" height="28" rx="6" fill="url(#sh-hat-band)" />
+    <path d="M44 66 V92 M61 66 V92 M78 66 V92" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round" />
+    <ellipse cx="50" cy="30" rx="12" ry="7" fill="rgba(255,255,255,0.45)" transform="rotate(-20 50 30)" />
+  </svg>
+</span></span></span>
+
+<!-- Noodle squiggle -->
+<span #shape class="sh sh-noodle" data-shape="noodle"><span class="sh-m"><span class="sh-i">
+  <svg viewBox="0 0 170 90" focusable="false">
+    <defs>
+      <linearGradient id="sh-noodle-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f7dc7a" />
+        <stop offset="1" stop-color="#e3ae31" />
+      </linearGradient>
+    </defs>
+    <path d="M12 58 C26 14 50 12 62 46 C72 74 96 80 108 48 C118 22 142 14 158 40"
+          fill="none" stroke="url(#sh-noodle-g)" stroke-width="17" stroke-linecap="round" />
+    <path d="M18 50 C30 22 48 20 58 40" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round" />
+  </svg>
+</span></span></span>
+
+<!-- Basil leaf -->
+<span #shape class="sh sh-basil" data-shape="basil"><span class="sh-m"><span class="sh-i">
+  <svg viewBox="0 0 120 90" focusable="false">
+    <defs>
+      <linearGradient id="sh-basil-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7cc576" />
+        <stop offset="1" stop-color="#2f7a36" />
+      </linearGradient>
+    </defs>
+    <path fill="url(#sh-basil-g)" d="M8 72 C18 26 66 4 114 14 C104 58 62 88 8 72 Z" />
+    <path d="M10 71 C42 56 72 36 108 17" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M40 56 L48 40 M58 46 L68 30 M76 36 L88 24 M44 54 L58 60 M62 44 L78 48"
+          fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+</span></span></span>
+
+<!-- Tomato slice (sits behind the letters it overlaps) -->
+<span #shape class="sh sh-tomato" data-shape="tomato"><span class="sh-m"><span class="sh-i">
+  <svg viewBox="0 0 100 100" focusable="false">
+    <defs>
+      <radialGradient id="sh-tomato-g" cx="0.4" cy="0.35" r="0.7">
+        <stop offset="0" stop-color="#f0705a" />
+        <stop offset="1" stop-color="#c8432f" />
+      </radialGradient>
+    </defs>
+    <circle cx="50" cy="50" r="48" fill="url(#sh-tomato-g)" />
+    <circle cx="50" cy="50" r="40" fill="#e65a44" />
+    @for (a of [0, 60, 120, 180, 240, 300]; track a) {
+      <g [attr.transform]="'rotate(' + a + ' 50 50)'">
+        <ellipse cx="50" cy="27" rx="10" ry="14" fill="#f59a82" />
+        <ellipse cx="47" cy="26" rx="2" ry="3.2" fill="#f7e08a" />
+        <ellipse cx="53" cy="30" rx="2" ry="3.2" fill="#f7e08a" />
+      </g>
+    }
+    <circle cx="50" cy="50" r="9" fill="#f08a72" />
+  </svg>
+</span></span></span>
+
+<!-- Peas -->
+<span #shape class="sh sh-peas" data-shape="peas"><span class="sh-m"><span class="sh-i">
+  <svg viewBox="0 0 90 70" focusable="false">
+    <defs>
+      <radialGradient id="sh-pea-g" cx="0.35" cy="0.3" r="0.75">
+        <stop offset="0" stop-color="#9ad78a" />
+        <stop offset="1" stop-color="#3f8f3c" />
+      </radialGradient>
+    </defs>
+    <circle cx="24" cy="42" r="18" fill="url(#sh-pea-g)" />
+    <circle cx="56" cy="46" r="16" fill="url(#sh-pea-g)" />
+    <circle cx="44" cy="20" r="14" fill="url(#sh-pea-g)" />
+    <circle cx="18" cy="35" r="5" fill="rgba(255,255,255,0.55)" />
+    <circle cx="51" cy="40" r="4.5" fill="rgba(255,255,255,0.55)" />
+    <circle cx="40" cy="15" r="4" fill="rgba(255,255,255,0.55)" />
+  </svg>
+</span></span></span>

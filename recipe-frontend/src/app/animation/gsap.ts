@@ -1,19 +1,38 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { Flip } from 'gsap/Flip';
+import { Draggable } from 'gsap/Draggable';
+import { InertiaPlugin } from 'gsap/InertiaPlugin';
 
 /**
- * Shared GSAP setup. ScrollTrigger is registered once, here; components import
- * gsap and ScrollTrigger from this file, never from 'gsap' directly.
+ * Shared GSAP setup. Every plugin is registered once, here; components import
+ * gsap and the plugins from this file, never from 'gsap' directly.
  *
  * Rules for components that animate:
  * - Only start GSAP in the browser, inside afterNextRender.
- * - Create every tween and trigger inside gsap.context() or gsap.matchMedia()
- *   and call .revert() on destroy, so leaving the page and coming back never
- *   leaves pins, spacers or duplicate triggers behind.
+ * - Create every tween and trigger inside gsap.matchMedia() and call .revert()
+ *   on destroy, so leaving the page and coming back never leaves pins,
+ *   spacers or duplicate triggers behind.
+ * - Put motion under REDUCED_MOTION_OK, so with reduced motion nothing
+ *   animates and content is simply shown.
+ * - Animate only transform and opacity.
  */
 // A module body runs once, so this registers the plugin exactly once.
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin, Flip, Draggable, InertiaPlugin);
+}
+
+/** Media query for "motion is fine": use as a gsap.matchMedia() condition. */
+export const REDUCED_MOTION_OK = '(prefers-reduced-motion: no-preference)';
+/** A mouse or trackpad (hover effects, magnetic pulls, cursor follow). */
+export const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+
+/** Resolve when web fonts are loaded, so SplitText measures the final lines. */
+export function fontsReady(): Promise<void> {
+  return (document.fonts?.ready ?? Promise.resolve()).then(() => undefined);
 }
 
 /** Debounce time for refreshes caused by layout changes. */
@@ -60,4 +79,4 @@ export function preloadImages(urls: string[]): Promise<void> {
   ).then(() => undefined);
 }
 
-export { gsap, ScrollTrigger };
+export { gsap, ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin, Flip, Draggable, InertiaPlugin };

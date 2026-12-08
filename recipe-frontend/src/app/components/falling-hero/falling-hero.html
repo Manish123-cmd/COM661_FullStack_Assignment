@@ -3,10 +3,17 @@
   <div #sticky class="fh-sticky">
     <!-- Headline, search and one secondary link -->
     <div #copy class="fh-copy container">
-      <h1 id="hero-title" class="fh-title">Cook from what’s already in your fridge</h1>
-      <p class="fh-sub">Search 110 food.com recipes by ingredient, then read what other cooks thought of them</p>
+      <!-- Headline over two lines, the second indented (split into letters by GSAP) -->
+      <div class="fh-title-wrap">
+        <h1 #title id="hero-title" class="fh-title">
+          <span class="fh-l1">Find your next </span>
+          <span class="fh-l2"><span class="fh-key">favourite</span> dish.</span>
+        </h1>
+        <app-hero-shapes />
+      </div>
+      <p #sub class="fh-sub">Search 110 food.com recipes by ingredient, then read what other cooks thought of them</p>
 
-      <form class="fh-search" role="search" (ngSubmit)="search()">
+      <form #searchForm class="fh-search" role="search" (ngSubmit)="search()">
         <label for="home-ingredient" class="visually-hidden">Search by ingredient</label>
         <span class="fh-search-field">
           <app-icon name="search" [size]="18" />
