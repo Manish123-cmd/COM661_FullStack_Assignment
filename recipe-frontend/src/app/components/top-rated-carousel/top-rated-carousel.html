@@ -1,0 +1,63 @@
+<section #section id="top-rated" class="tr" aria-labelledby="top-rated-title" (keydown)="onKeydown($event)">
+  <div #head class="tr-head">
+    <div>
+      <h2 rfReveal id="top-rated-title" class="tr-title" tabindex="-1">Top <span class="rf-key">rated</span></h2>
+      <p class="tr-lead">Ranked by star rating and number of reviews</p>
+    </div>
+    <a class="tr-all" routerLink="/recipes">See all recipes</a>
+  </div>
+
+  @if (loading()) {
+    <p class="visually-hidden" role="status">Loading top rated recipes…</p>
+    <div class="tr-placeholder" aria-hidden="true"></div>
+  } @else if (error(); as message) {
+    <div class="tr-state">
+      <app-error-state title="Couldn't load top rated recipes" [message]="message" (retry)="retry.emit()" />
+    </div>
+  } @else if (views().length) {
+    <p class="visually-hidden" aria-live="polite">{{ liveText() }}</p>
+
+    <!-- Photos: laid out by TS while pinned; a plain scrolling row with reduced motion -->
+    <ul #stage class="tr-stage" aria-label="Top rated recipes">
+      @for (v of views(); track v.id; let i = $index) {
+        <li #card class="tr-item">
+          <a class="tr-card" [href]="'/recipes/' + v.id" [attr.aria-label]="v.name"
+             (click)="onCardClick($event, i, v.id)" (focus)="onCardFocus(i)" draggable="false">
+            <img [src]="v.image" [alt]="v.alt" width="1200" height="800" draggable="false"
+                 [attr.loading]="i < 3 ? null : 'lazy'">
+          </a>
+          <!-- Reduced motion only: each photo with its own caption -->
+          <div class="tr-mini">
+            <p class="tr-name">{{ v.name }}</p>
+            <p class="tr-meta">
+              @if (v.rating !== null) {<span class="tr-star" aria-hidden="true">★</span> {{ v.rating | number: '1.1-1' }} · }{{ v.reviews }} reviews · {{ v.time }}
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <!-- Caption of the dish in the centre (they crossfade), with the arrows -->
+    <div #bar class="tr-bar">
+      <button type="button" class="tr-arrow" [disabled]="active() === 0" (click)="goTo(active() - 1)">
+        <app-icon name="arrow-left" [size]="18" /><span class="visually-hidden">Previous dish</span>
+      </button>
+      <div class="tr-caps">
+        @for (v of views(); track v.id; let i = $index) {
+          <div #cap class="tr-cap" [attr.aria-hidden]="i !== active()">
+            <p class="tr-name">{{ v.name }}</p>
+            <p class="tr-meta">
+              @if (v.rating !== null) {<span class="tr-star" aria-hidden="true">★</span> {{ v.rating | number: '1.1-1' }} · }{{ v.reviews }} reviews · {{ v.time }}
+            </p>
+            <a class="tr-view" [routerLink]="['/recipes', v.id]" [attr.tabindex]="i === active() ? null : -1">
+              View recipe <app-icon name="arrow-right" [size]="16" />
+            </a>
+          </div>
+        }
+      </div>
+      <button type="button" class="tr-arrow" [disabled]="active() === views().length - 1" (click)="goTo(active() + 1)">
+        <app-icon name="arrow-right" [size]="18" /><span class="visually-hidden">Next dish</span>
+      </button>
+    </div>
+  }
+</section>

@@ -13,32 +13,5 @@
 <!-- Explore: a sideways shelf of recipes, quickest first -->
 <app-recipe-shelf [recipes]="allRecipes()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />
 
-<!-- Top rated -->
-<section id="top-rated" aria-labelledby="top-rated-title" class="top-rated">
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-    <div>
-      <h2 rfReveal id="top-rated-title" class="section-title" tabindex="-1">Top <span class="rf-key">rated</span></h2>
-      <p class="section-lead">Ranked by star rating and number of reviews</p>
-    </div>
-    <a routerLink="/recipes">See all recipes</a>
-  </div>
-
-  @if (loading()) {
-    <p class="visually-hidden" role="status">Loading top rated recipes…</p>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-      @for (i of skeletons; track i) {
-        <div class="col"><app-recipe-card-skeleton /></div>
-      }
-    </div>
-  } @else if (error(); as message) {
-    <app-error-state title="Couldn't load top rated recipes" [message]="message"
-                     (retry)="loadTopRated()" />
-  } @else if (topRated().length === 0) {
-    <app-empty-state icon="star" title="No ratings yet"
-                     message="Once people start reviewing recipes, the best ones will show up here.">
-      <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
-    </app-empty-state>
-  } @else {
-    <app-drag-row [recipes]="topRated()" [headingLevel]="3" label="Top rated recipes" />
-  }
-</section>
+<!-- Top rated: five dish photos on green; pins and moves one dish per scroll step -->
+<app-top-rated-carousel [items]="topRated()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />

@@ -1,34 +1,25 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { FallingHero } from '../../components/falling-hero/falling-hero';
 import { RecipeMarquee } from '../../components/recipe-marquee/recipe-marquee';
 import { StatsStrip } from '../../components/stats-strip/stats-strip';
 import { BookOrbit } from '../../components/book-orbit/book-orbit';
-import { Reveal } from '../../directives/reveal';
 import { RecipeShelf } from '../../components/recipe-shelf/recipe-shelf';
-import { DragRow } from '../../components/drag-row/drag-row';
-import { RecipeCardSkeleton } from '../../components/recipe-card-skeleton/recipe-card-skeleton';
-import { EmptyState } from '../../components/states/empty-state';
-import { ErrorState } from '../../components/states/error-state';
+import { TopRatedCarousel, TopRatedItem } from '../../components/top-rated-carousel/top-rated-carousel';
 import { RecipeService } from '../../services/recipe.service';
 import { apiErrorMessage } from '../../services/api-error';
-import { Recipe, Review } from '../../models/recipe';
+import { Recipe, averageRating } from '../../models/recipe';
+import { TOP_RATED_PHOTOS } from '../../config/featured-recipes';
 
 const PAGE_SIZE = 50;          // backend maximum for ?limit=
 const MAX_PAGES = 10;          // safety cap: never fetch more than 500 recipes here
-const TOP_RATED_COUNT = 6;
-// Bayesian average: each recipe gets PRIOR_WEIGHT "virtual" ratings at the overall
-// mean, so one 5-star review doesn't outrank twenty 4.8-star reviews.
-const PRIOR_WEIGHT = 2;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Reveal, FallingHero, RecipeMarquee, StatsStrip, BookOrbit, RecipeShelf, DragRow, RecipeCardSkeleton, EmptyState, ErrorState],
+  imports: [FallingHero, RecipeMarquee, StatsStrip, BookOrbit, RecipeShelf, TopRatedCarousel],
   templateUrl: './home.html',
-  styleUrl: './home.css',
 })
 export class Home {
   private destroyRef = inject(DestroyRef);
@@ -39,8 +30,19 @@ export class Home {
   loading = signal(true);
   error = signal<string | null>(null);
 
-  topRated = computed(() => pickTopRated(this.allRecipes(), TOP_RATED_COUNT));
-  readonly skeletons = Array.from({ length: TOP_RATED_COUNT }, (_, i) => i);
+  // The Top rated carousel: the dishes we have photos for, best rated first
+  // (then most reviewed), with live data from the API.
+  topRated = computed<TopRatedItem[]>(() => {
+    const byId = new Map(this.allRecipes().map(r => [r.recipe_id, r]));
+    return TOP_RATED_PHOTOS.flatMap(photo => {
+      const recipe = byId.get(photo.recipeId);
+      return recipe ? [{ recipe, image: photo.image, alt: photo.alt }] : [];
+    }).sort(
+      (a, b) =>
+        (averageRating(b.recipe.reviews) ?? 0) - (averageRating(a.recipe.reviews) ?? 0) ||
+        b.recipe.reviews.length - a.recipe.reviews.length,
+    );
+  });
 
   constructor() {
     this.loadTopRated();
@@ -79,32 +81,4 @@ export class Home {
         },
       });
   }
-}
-
-function validRatings(reviews: Review[]): number[] {
-  return reviews.map(r => r.rating).filter(r => typeof r === 'number' && r >= 1 && r <= 5);
-}
-
-function pickTopRated(recipes: Recipe[], count: number): Recipe[] {
-  const rated = recipes
-    .map(recipe => ({ recipe, ratings: validRatings(recipe.reviews) }))
-    .filter(item => item.ratings.length > 0);
-  if (rated.length === 0) {
-    return [];
-  }
-
-  const all = rated.flatMap(item => item.ratings);
-  const overallMean = all.reduce((sum, r) => sum + r, 0) / all.length;
-
-  return rated
-    .map(item => ({
-      recipe: item.recipe,
-      count: item.ratings.length,
-      score:
-        (item.ratings.reduce((sum, r) => sum + r, 0) + PRIOR_WEIGHT * overallMean) /
-        (item.ratings.length + PRIOR_WEIGHT),
-    }))
-    .sort((a, b) => b.score - a.score || b.count - a.count)
-    .slice(0, count)
-    .map(item => item.recipe);
 }

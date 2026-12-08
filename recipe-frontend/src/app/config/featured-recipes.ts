@@ -16,7 +16,7 @@ export const FEATURED_RECIPES: FeaturedRecipe[] = [
     recipeId: 326416,
     name: 'Rich No Boil Lasagne',
     image: 'images/recipes/326416.webp',
-    alt: 'Slice of lasagne with fresh basil on a white plate',
+    alt: 'Slice of lasagne with a basil leaf on a white plate',
   },
   {
     recipeId: 179233,
@@ -53,5 +53,42 @@ export const FEATURED_RECIPES: FeaturedRecipe[] = [
     name: 'Strawberry Orange Banana Frappe',
     image: 'images/recipes/66421.webp',
     alt: 'Pink strawberry smoothie in a glass mason jar',
+  },
+];
+
+/**
+ * The five dishes in the home page "Top rated" photo carousel. The page sorts
+ * them by rating, then number of reviews, using live data from the API.
+ */
+export const TOP_RATED_PHOTOS: FeaturedRecipe[] = [
+  {
+    recipeId: 107239,
+    name: 'Bacon Wrapped Steak With Balsamic Onion Sauce',
+    image: 'images/recipes/107239.webp',
+    alt: 'Bacon-wrapped steak topped with caramelised onions, with broccolini and mashed potato',
+  },
+  {
+    recipeId: 326416,
+    name: 'Rich No Boil Lasagne',
+    image: 'images/recipes/326416.webp',
+    alt: 'Slice of lasagne with a basil leaf on a white plate',
+  },
+  {
+    recipeId: 364590,
+    name: 'Lazy Day Overnight Lasagna',
+    image: 'images/recipes/364590.webp',
+    alt: 'Slice of cheesy lasagne sprinkled with parsley',
+  },
+  {
+    recipeId: 45691,
+    name: 'Almost KFC Coleslaw',
+    image: 'images/recipes/45691.webp',
+    alt: 'Bowl of creamy coleslaw with a lemon wedge',
+  },
+  {
+    recipeId: 61171,
+    name: 'Apple Bars',
+    image: 'images/recipes/61171.webp',
+    alt: 'Apple and oat crumble bar on a plate',
   },
 ];
