@@ -70,8 +70,7 @@
 
 .tr-all:focus-visible,
 .tr-view:focus-visible,
-.tr-card:focus-visible,
-.tr-arrow:focus-visible {
+.tr-card:focus-visible {
   outline: 3px solid var(--rf-yellow);
   outline-offset: 4px;
   border-radius: 6px;
@@ -99,21 +98,136 @@
 
 .tr-card {
   display: block;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  border: 4px solid #fff;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 18px 40px rgba(10, 30, 12, 0.35), 0 4px 10px rgba(10, 30, 12, 0.2);
   -webkit-user-drag: none;
 }
 
-.tr-card img {
+/* Glass card: cut corners, a cool sheen and a thin bright edge over the photo.
+   The shadow is a filter on the item, since the clip would cut a box-shadow. */
+.tr-item {
+  filter: drop-shadow(0 18px 28px rgba(8, 28, 10, 0.4));
+}
+
+.tr-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  clip-path: var(--chamfer, polygon(3.5% 0, 100% 0, 100% 94.75%, 96.5% 100%, 0 100%, 0 5.25%));
+  background: #1f3a22;
+}
+
+.tr-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 10px;   /* 14 outer - 4 border */
+}
+
+.tr-photo::after,
+.tr-shatter ::ng-deep .tr-shard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 22%, transparent 38%),
+    linear-gradient(305deg, rgba(255, 255, 255, 0.18) 0%, transparent 18%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+/* Frosted pane behind the centre card, cut like the cards, with a lit edge */
+.tr-pane {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  z-index: 1;
+  width: calc(var(--w) + 44px);
+  height: calc(var(--w) * 2 / 3 + 44px);
+  margin-left: calc(var(--w) / -2 - 22px);
+  clip-path: polygon(36px 0, 100% 0, 100% calc(100% - 36px), calc(100% - 36px) 100%, 0 100%, 0 36px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1) 35%, rgba(255, 255, 255, 0.06) 65%, rgba(255, 255, 255, 0.45));
+  pointer-events: none;
+}
+
+.tr-pane::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  clip-path: polygon(35px 0, 100% 0, 100% calc(100% - 35px), calc(100% - 35px) 100%, 0 100%, 0 35px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(10px);
+}
+
+/* A glowing yellow line along the cut corner */
+.tr-pane::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 51px;
+  height: 3px;
+  background: var(--rf-yellow);
+  box-shadow: 0 0 12px 2px rgba(232, 204, 76, 0.8);
+  transform: translate(0, 34px) rotate(-45deg);
+  transform-origin: 0 0;
+}
+
+/* ---------- Broken glass ---------- */
+.tr-shatter {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 200;
+  width: var(--w);
+  height: calc(var(--w) * 2 / 3);
+  margin-left: calc(var(--w) / -2);
+  perspective: 900px;
+  pointer-events: none;
+}
+
+.tr-shatter ::ng-deep .tr-shards {
+  position: absolute;
+  inset: 0;
+}
+
+.tr-shatter ::ng-deep .tr-shard {
+  position: absolute;
+  inset: 0;
+  background: var(--img) center / cover no-repeat, #1f3a22;
+  will-change: transform, opacity;
+}
+
+.tr-shatter ::ng-deep .tr-cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tr-shatter ::ng-deep .tr-crack-shadow {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.tr-shatter ::ng-deep .tr-crack-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* The glint where the glass is struck */
+.tr-shatter ::ng-deep .tr-flash {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 248, 210, 0.4) 35%, transparent 70%);
+  opacity: 0;
 }
 
 /* Only shown in the reduced-motion row */
@@ -169,31 +283,6 @@
   gap: 6px;
 }
 
-.tr-arrow {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  background: transparent;
-  color: #fff;
-  transition: background-color 0.15s var(--rf-ease), opacity 0.15s var(--rf-ease);
-}
-
-.tr-arrow:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.tr-arrow:disabled {
-  opacity: 0.35;
-}
-
-.tr-arrow:focus-visible {
-  border-radius: 50%;
-}
-
 /* Loading and error: keep the band's height so the page doesn't jump */
 .tr-placeholder {
   height: min(413px, 30vw);
@@ -210,8 +299,11 @@
     font-size: 1.125rem;
   }
 
-  .tr-bar {
-    gap: 12px;
+  .tr-pane {
+    top: -12px;
+    width: calc(var(--w) + 24px);
+    height: calc(var(--w) * 2 / 3 + 24px);
+    margin-left: calc(var(--w) / -2 - 12px);
   }
 }
 
@@ -240,7 +332,9 @@
     margin-top: 12px;
   }
 
-  .tr-bar {
+  .tr-bar,
+  .tr-pane,
+  .tr-shatter {
     display: none;
   }
 }

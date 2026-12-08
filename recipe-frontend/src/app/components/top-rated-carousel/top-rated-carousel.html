@@ -19,12 +19,16 @@
 
     <!-- Photos: laid out by TS while pinned; a plain scrolling row with reduced motion -->
     <ul #stage class="tr-stage" aria-label="Top rated recipes">
+      <!-- Frosted glass pane behind the dish in the centre -->
+      <li class="tr-pane" aria-hidden="true"></li>
       @for (v of views(); track v.id; let i = $index) {
         <li #card class="tr-item">
           <a class="tr-card" [href]="'/recipes/' + v.id" [attr.aria-label]="v.name"
              (click)="onCardClick($event, i, v.id)" (focus)="onCardFocus(i)" draggable="false">
-            <img [src]="v.image" [alt]="v.alt" width="1200" height="800" draggable="false"
-                 [attr.loading]="i < 3 ? null : 'lazy'">
+            <span class="tr-photo">
+              <img [src]="v.image" [alt]="v.alt" width="1200" height="800" draggable="false"
+                   [attr.loading]="i < 3 ? null : 'lazy'">
+            </span>
           </a>
           <!-- Reduced motion only: each photo with its own caption -->
           <div class="tr-mini">
@@ -35,13 +39,12 @@
           </div>
         </li>
       }
+      <!-- The centre card's broken glass (pieces built in TS) -->
+      <li #shatter class="tr-shatter" aria-hidden="true"></li>
     </ul>
 
-    <!-- Caption of the dish in the centre (they crossfade), with the arrows -->
+    <!-- Caption of the dish in the centre (they crossfade) -->
     <div #bar class="tr-bar">
-      <button type="button" class="tr-arrow" [disabled]="active() === 0" (click)="goTo(active() - 1)">
-        <app-icon name="arrow-left" [size]="18" /><span class="visually-hidden">Previous dish</span>
-      </button>
       <div class="tr-caps">
         @for (v of views(); track v.id; let i = $index) {
           <div #cap class="tr-cap" [attr.aria-hidden]="i !== active()">
@@ -55,9 +58,6 @@
           </div>
         }
       </div>
-      <button type="button" class="tr-arrow" [disabled]="active() === views().length - 1" (click)="goTo(active() + 1)">
-        <app-icon name="arrow-right" [size]="18" /><span class="visually-hidden">Next dish</span>
-      </button>
     </div>
   }
 </section>
