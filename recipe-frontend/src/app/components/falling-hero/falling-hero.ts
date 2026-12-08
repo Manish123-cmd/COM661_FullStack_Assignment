@@ -27,6 +27,15 @@ import { CardPlacement, scatterCards } from './scatter-layout';
 
 // Card size limits per screen type (3:2 photos). Cards shrink below the
 // minimum only if the free area is too small to fit them all.
+// With motion the headline makes way and the photos get the whole screen,
+// so they can be much larger. (Reduced motion keeps the headline: SIZE.)
+const FULL_SIZE = {
+  desktop: { min: 280, max: 460 },
+  tablet: { min: 200, max: 320 },
+  phone: { min: 160, max: 250 },
+};
+const FULL_FILL = 0.62;        // share of the screen the photos cover
+const COPY_FADE_SHARE = 0.85;  // the headline is gone by 85% of the way to the first landing
 const SIZE = {
   desktop: { min: 200, max: 300 },
   tablet: { min: 150, max: 190 },
@@ -137,6 +146,7 @@ export class FallingHero {
       this.reducedMotion.set(reduce.matches);
       const onReduce = (e: MediaQueryListEvent) => {
         this.reducedMotion.set(e.matches);
+        this.relayout();
         this.schedule();
       };
       reduce.addEventListener('change', onReduce);
@@ -197,22 +207,29 @@ export class FallingHero {
   }
 
   /**
-   * Card area = from 32px below the buttons to 24px above the bottom of the
-   * screen, with 24px side margins (coordinates relative to the sticky
-   * viewport, where the cards are positioned).
+   * Card area, in coordinates of the sticky viewport (where the cards are
+   * positioned), with 24px side and bottom margins.
+   * - Scrolling: the headline fades away before the first photo lands, so the
+   *   photos get the whole screen below the navbar and are scattered large.
+   * - Reduced motion: the headline stays, so the photos go below the buttons.
    */
   private relayout(): void {
     const sticky = this.sticky().nativeElement;
     const box = sticky.getBoundingClientRect();
-    const buttonsBottom = this.actions().nativeElement.getBoundingClientRect().bottom - box.top;
+    const full = !this.reducedMotion();
+    const navBottom = document.querySelector('.rf-nav')?.getBoundingClientRect().bottom ?? 80;
+    const top = full
+      ? Math.max(0, navBottom - Math.max(0, box.top)) + 20
+      : this.actions().nativeElement.getBoundingClientRect().bottom - box.top + GAP_BELOW_BUTTONS;
     const area = {
       left: SIDE_MARGIN,
       right: sticky.clientWidth - SIDE_MARGIN,
-      top: buttonsBottom + GAP_BELOW_BUTTONS,
+      top,
       bottom: sticky.clientHeight - BOTTOM_MARGIN,
     };
-    const size = this.phone() ? SIZE.phone : this.tablet() ? SIZE.tablet : SIZE.desktop;
-    const result = scatterCards(area, this.featured().length, size.min, size.max);
+    const sizes = full ? FULL_SIZE : SIZE;
+    const size = this.phone() ? sizes.phone : this.tablet() ? sizes.tablet : sizes.desktop;
+    const result = scatterCards(area, this.featured().length, size.min, size.max, full ? FULL_FILL : undefined);
     this.cardWidth.set(result.cardWidth);
     this.placements.set(result.placements);
   }
@@ -230,12 +247,22 @@ export class FallingHero {
   private update(): void {
     const count = this.cards().length;
     if (this.reducedMotion()) {
+      const copy = this.copy().nativeElement;
+      copy.style.transform = copy.style.opacity = copy.style.visibility = '';
       this.landed.set(count);
       return;
     }
     const rect = this.section().nativeElement.getBoundingClientRect();
     const scrollable = rect.height - window.innerHeight;
     const progress = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 1;
+
+    // The headline, search and link rise and fade out before the first photo
+    // lands, making room for large photos; scrolling back brings them back.
+    const out = Math.min(1, progress / ((0.5 / count) * COPY_FADE_SHARE));
+    const copy = this.copy().nativeElement;
+    copy.style.transform = out ? `translateY(${(-out * 80).toFixed(1)}px)` : '';
+    copy.style.opacity = out ? String(1 - out) : '';
+    copy.style.visibility = out >= 1 ? 'hidden' : '';
     let landed = 0;
     while (landed < count && progress > (landed + 0.5) / count) {
       landed++;

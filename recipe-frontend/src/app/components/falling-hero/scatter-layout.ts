@@ -68,17 +68,20 @@ function halfExtent(w: number, rot: number): [number, number] {
 
 /**
  * Lay out `count` cards inside `area`. Card width starts from a size that fills
- * about 42% of the area (clamped to [minWidth, maxWidth]) and shrinks step by
- * step until every card can be placed randomly under the overlap rule.
+ * `fill` of the area (42% by default; clamped to [minWidth, maxWidth]) and
+ * shrinks step by step until every card can be placed randomly under the
+ * overlap rule.
  */
-export function scatterCards(area: CardArea, count: number, minWidth: number, maxWidth: number): ScatterResult {
+export function scatterCards(
+  area: CardArea, count: number, minWidth: number, maxWidth: number, fill = TARGET_FILL,
+): ScatterResult {
   const W = Math.max(0, area.right - area.left);
   const H = Math.max(0, area.bottom - area.top);
   if (count === 0 || W === 0 || H === 0) {
     return { cardWidth: minWidth, placements: [], allRandom: true };
   }
 
-  let width = Math.sqrt((TARGET_FILL * W * H * ASPECT) / count);
+  let width = Math.sqrt((fill * W * H * ASPECT) / count);
   width = Math.max(minWidth, Math.min(maxWidth, width));
   // A rotated card must always fit in the area at all.
   const fits = (w: number) => {
