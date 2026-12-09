@@ -1,6 +1,6 @@
-// Production settings (npm run build). Set apiUrl to your deployed backend,
-// e.g. 'https://recipe-finder-api.onrender.com' (no trailing slash).
+// Production settings (npm run build): the deployed Render backend
+// (no trailing slash).
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR-BACKEND-URL',
+  apiUrl: 'https://com661-fullstack-assignment.onrender.com',
 };
