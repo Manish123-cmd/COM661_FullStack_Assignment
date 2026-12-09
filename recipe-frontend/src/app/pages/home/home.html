@@ -10,8 +10,5 @@
 <!-- Book orbit: twelve recipes as 3D cookbooks circling the headline -->
 <app-book-orbit [recipes]="allRecipes()" />
 
-<!-- Explore: a sideways shelf of recipes, quickest first -->
-<app-recipe-shelf [recipes]="allRecipes()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />
-
 <!-- Top rated: five dish photos on green; pins and moves one dish per scroll step -->
 <app-top-rated-carousel [items]="topRated()" [loading]="loading()" [error]="error()" (retry)="loadTopRated()" />

@@ -6,7 +6,6 @@ import { FallingHero } from '../../components/falling-hero/falling-hero';
 import { RecipeMarquee } from '../../components/recipe-marquee/recipe-marquee';
 import { StatsStrip } from '../../components/stats-strip/stats-strip';
 import { BookOrbit } from '../../components/book-orbit/book-orbit';
-import { RecipeShelf } from '../../components/recipe-shelf/recipe-shelf';
 import { TopRatedCarousel, TopRatedItem } from '../../components/top-rated-carousel/top-rated-carousel';
 import { RecipeService } from '../../services/recipe.service';
 import { apiErrorMessage } from '../../services/api-error';
@@ -18,14 +17,14 @@ const MAX_PAGES = 10;          // safety cap: never fetch more than 500 recipes 
 
 @Component({
   selector: 'app-home',
-  imports: [FallingHero, RecipeMarquee, StatsStrip, BookOrbit, RecipeShelf, TopRatedCarousel],
+  imports: [FallingHero, RecipeMarquee, StatsStrip, BookOrbit, TopRatedCarousel],
   templateUrl: './home.html',
 })
 export class Home {
   private destroyRef = inject(DestroyRef);
   private recipeService = inject(RecipeService);
 
-  // All recipes: shared by the hero, the Explore shelf and the Top rated section.
+  // All recipes: shared by the hero, the marquee, the stats, the book orbit and Top rated.
   protected allRecipes = signal<Recipe[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);

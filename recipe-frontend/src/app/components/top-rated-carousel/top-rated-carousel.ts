@@ -5,7 +5,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
-import { REDUCED_MOTION_OK, ScrollTrigger, gsap } from '../../animation/gsap';
+import { REDUCED_MOTION_OK, ScrollTrigger, gsap, refreshOnLayoutChange } from '../../animation/gsap';
 import { Reveal } from '../../directives/reveal';
 import { Icon } from '../icon/icon';
 import { ErrorState } from '../states/error-state';
@@ -182,9 +182,14 @@ export class TopRatedCarousel {
       },
     });
     this.st = tween.scrollTrigger;
+    // Measure the pin now, and again whenever the page above changes height
+    // (sections load data, a section is added or removed), so it starts at
+    // the right scroll position.
     ScrollTrigger.refresh();
+    const stopWatching = refreshOnLayoutChange(document.body);
 
     return () => {
+      stopWatching();
       this.st = undefined;
       section.classList.remove('is-pinned');
       this.sets.forEach(s => s.root.remove());
