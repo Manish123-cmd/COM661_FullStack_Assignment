@@ -8,7 +8,9 @@
     "prebuild": "node scripts/build-image-manifest.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test",
+    "e2e": "playwright test",
     "images": "node scripts/build-image-manifest.mjs"
   },
   "private": true,
@@ -34,6 +36,7 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.65.2",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",

@@ -31,6 +31,19 @@ Deep links such as `/recipes/123` work after a refresh on the host thanks to
 `public/_redirects` (Netlify) and `vercel.json` (Vercel), which send every
 route to `index.html`.
 
+## Tests
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | Unit tests once (Vitest via `ng test`): services, interceptor, guards, pipe, components. `npm run test:watch` re-runs on save. |
+| `npm run e2e` | Playwright end-to-end tests against the live site, headless in Microsoft Edge. |
+
+The e2e suite wakes the Render backend first (up to ~60 s on a cold start).
+It registers a throwaway user `e2e_<timestamp>`, then posts, edits and deletes
+a review on recipe 10757. The review is always removed; the user account stays.
+Set `E2E_BASE_URL` (and `E2E_API_URL`) to run it against another deployment,
+e.g. `E2E_BASE_URL=http://localhost:4200 E2E_API_URL=http://localhost:5003`.
+
 ## How the front end talks to the backend
 
 The base URL comes from the build's environment (`src/environments/`, used by
