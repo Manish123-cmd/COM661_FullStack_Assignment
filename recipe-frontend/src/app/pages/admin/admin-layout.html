@@ -1,0 +1,41 @@
+<div class="al">
+  <nav class="al-side" aria-label="Admin">
+    <p class="al-kicker">Admin</p>
+    <ul class="al-links">
+      <li>
+        <a class="al-link" routerLink="/admin/overview" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+          <app-icon name="chart" [size]="18" /> Overview
+        </a>
+      </li>
+      <li>
+        <a class="al-link" routerLink="/admin/recipes" [class.is-active]="recipesActive()"
+           [attr.aria-current]="recipesActive() ? 'page' : null">
+          <app-icon name="book" [size]="18" /> Recipes
+        </a>
+      </li>
+      <li>
+        <a class="al-link" routerLink="/admin/reviews" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+          <app-icon name="message" [size]="18" /> Reviews
+        </a>
+      </li>
+    </ul>
+    <a class="btn btn-primary al-add" routerLink="/admin/recipes/new" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+      <app-icon name="plus" [size]="18" /> Add recipe
+    </a>
+    @if (auth.currentUser(); as user) {
+      <p class="al-user">Signed in as <strong>{{ user.username }}</strong></p>
+    }
+  </nav>
+
+  <div class="al-main">
+    @if (access.denied()) {
+      <div class="al-denied" role="alert">
+        <h1 class="al-denied-title">Admin access required</h1>
+        <p>Your account can't use the admin area. If you were just made an admin, log out and in again.</p>
+        <a class="btn btn-primary" routerLink="/">Back to home</a>
+      </div>
+    } @else {
+      <router-outlet />
+    }
+  </div>
+</div>

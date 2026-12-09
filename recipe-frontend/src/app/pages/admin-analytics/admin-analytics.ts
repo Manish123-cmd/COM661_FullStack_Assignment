@@ -3,7 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 
-import { Reveal } from '../../directives/reveal';
+import { CountUp } from '../../directives/count-up';
+import { AdminAccess } from '../admin/admin-access';
 import { ErrorState } from '../../components/states/error-state';
 import { AdminService } from '../../services/admin.service';
 import { apiErrorMessage } from '../../services/api-error';
@@ -12,28 +13,42 @@ import { HIDDEN_TAGS, tagLabel } from '../../config/hidden-tags';
 
 const TOP_TAG_COUNT = 15;
 
-// Admin dashboard for GET /admin/analytics.
+type SortKey = 'name' | 'rating' | 'count';
+
+// Admin overview for GET /admin/analytics: totals, ratings per recipe, top tags.
 @Component({
   selector: 'app-admin-analytics',
-  imports: [RouterLink, DecimalPipe, ErrorState, Reveal],
+  imports: [RouterLink, DecimalPipe, ErrorState, CountUp],
   templateUrl: './admin-analytics.html',
+  styleUrls: ['../admin/admin-shared.css', './admin-analytics.css'],
 })
 export class AdminAnalytics {
   private adminService = inject(AdminService);
   private destroyRef = inject(DestroyRef);
+  private access = inject(AdminAccess);
 
   data = signal<Analytics | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);
 
-  // Rating table order; unrated recipes always go to the bottom.
+  // Rating table order: any column, either way; unrated recipes always go to the bottom.
+  sortKey = signal<SortKey>('rating');
   sortDirection = signal<'desc' | 'asc'>('desc');
 
-  sortedRatings = computed(() =>
-    [...(this.data()?.recipe_ratings ?? [])].sort((a, b) =>
-      compareRatings(a, b, this.sortDirection()),
-    ),
-  );
+  sortedRatings = computed(() => {
+    const key = this.sortKey();
+    const dir = this.sortDirection();
+    const rows = [...(this.data()?.recipe_ratings ?? [])];
+    if (key === 'rating') {
+      return rows.sort((a, b) => compareRatings(a, b, dir));
+    }
+    const sign = dir === 'desc' ? -1 : 1;
+    return rows.sort((a, b) =>
+      key === 'name'
+        ? sign * a.name.localeCompare(b.name)
+        : sign * (a.rated_reviews - b.rated_reviews) || a.name.localeCompare(b.name),
+    );
+  });
 
   // The backend already sorts tags by recipe_count (highest first).
   // Structural tags ("preparation", "course", ...) are on nearly every recipe, so skip them.
@@ -61,14 +76,26 @@ export class AdminAnalytics {
           this.loading.set(false);
         },
         error: err => {
-          this.error.set(apiErrorMessage(err));
           this.loading.set(false);
+          if (!this.access.check(err)) {
+            this.error.set(apiErrorMessage(err));
+          }
         },
       });
   }
 
-  toggleSort(): void {
-    this.sortDirection.update(direction => (direction === 'desc' ? 'asc' : 'desc'));
+  /** Click a column header: sort by it, or flip the order if it is already the sort. */
+  sortBy(key: SortKey): void {
+    if (this.sortKey() === key) {
+      this.sortDirection.update(direction => (direction === 'desc' ? 'asc' : 'desc'));
+    } else {
+      this.sortKey.set(key);
+      this.sortDirection.set(key === 'name' ? 'asc' : 'desc');
+    }
+  }
+
+  ariaSort(key: SortKey): string | null {
+    return this.sortKey() === key ? (this.sortDirection() === 'desc' ? 'descending' : 'ascending') : null;
   }
 }
 

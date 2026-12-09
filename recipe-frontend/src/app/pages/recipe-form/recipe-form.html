@@ -1,10 +1,16 @@
-<h1 class="h3 mb-3">{{ editId === null ? 'Add a recipe' : 'Edit recipe' }}</h1>
+<header class="ad-head">
+  <div>
+    <h1 class="ad-title">{{ editId === null ? 'Add a recipe' : 'Edit recipe' }}</h1>
+    <p class="ad-lead">{{ editId === null ? 'Fill in the details; the ID is suggested for you' : 'Recipe #' + editId }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" routerLink="/admin/recipes">Back to recipes</a>
+</header>
 
 @if (loading()) {
   <p class="visually-hidden" role="status">Loading recipe…</p>
-  <div class="col-lg-9 placeholder-glow" aria-hidden="true">
+  <div class="rf-form placeholder-glow" aria-hidden="true">
     @for (i of [1, 2, 3]; track i) {
-      <div class="card card-body mb-4">
+      <div class="ad-panel mb-3">
         <span class="placeholder col-3 mb-2"></span>
         <span class="placeholder col-12 mb-2" style="height: 2.25rem;"></span>
         <span class="placeholder col-12" style="height: 2.25rem;"></span>
@@ -14,16 +20,17 @@
 } @else if (notFound()) {
   <app-empty-state icon="chef" title="Recipe not found"
                    message="It may have been deleted, so there is nothing to edit.">
-    <a class="btn btn-primary" routerLink="/recipes">Browse recipes</a>
+    <a class="btn btn-primary" routerLink="/admin/recipes">Back to recipes</a>
   </app-empty-state>
 } @else if (loadError(); as message) {
   <app-error-state title="Couldn't load this recipe" [message]="message" (retry)="retryLoad()">
-    <a class="btn btn-sm btn-link" routerLink="/recipes">Back to recipes</a>
+    <a class="btn btn-sm btn-link" routerLink="/admin/recipes">Back to recipes</a>
   </app-error-state>
 } @else {
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="col-lg-9">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="rf-form">
     <!-- Basic details -->
-    <div class="card card-body mb-4">
+    <section class="ad-panel" aria-labelledby="rf-basics">
+      <h2 class="ad-panel-title" id="rf-basics">Details</h2>
       <div class="row g-3">
         @if (editId === null) {
           <div class="col-sm-4">
@@ -60,11 +67,11 @@
           <div class="form-text">Separate tags with commas. Optional.</div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Ingredients (FormArray) -->
-    <fieldset class="card card-body mb-4">
-      <legend class="h5">Ingredients</legend>
+    <fieldset class="ad-panel">
+      <legend class="ad-panel-title">Ingredients</legend>
       <div formArrayName="ingredients">
         @for (control of ingredients.controls; track control; let i = $index) {
           <div class="input-group has-validation mb-2">
@@ -89,8 +96,8 @@
     </fieldset>
 
     <!-- Steps (FormArray) -->
-    <fieldset class="card card-body mb-4">
-      <legend class="h5">Method</legend>
+    <fieldset class="ad-panel">
+      <legend class="ad-panel-title">Method</legend>
       <div formArrayName="steps">
         @for (control of steps.controls; track control; let i = $index) {
           <div class="input-group has-validation mb-2">
@@ -115,8 +122,8 @@
     </fieldset>
 
     <!-- Nutrition -->
-    <fieldset class="card card-body mb-4" formGroupName="nutrition">
-      <legend class="h5">Nutrition</legend>
+    <fieldset class="ad-panel" formGroupName="nutrition">
+      <legend class="ad-panel-title">Nutrition</legend>
       <div class="row g-3">
         @for (field of nutritionFields; track field.key) {
           <div class="col-sm-6 col-md-4">
@@ -135,18 +142,17 @@
     </fieldset>
 
     @if (error()) {
-      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</div>
     }
 
-    <div class="d-flex gap-2">
+    <div class="rf-form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="saving()">
         @if (saving()) {
           <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
         }
         {{ editId === null ? 'Create recipe' : 'Save changes' }}
       </button>
-      <a class="btn btn-outline-secondary"
-         [routerLink]="editId === null ? ['/recipes'] : ['/recipes', editId]">Cancel</a>
+      <a class="btn btn-outline-secondary" routerLink="/admin/recipes">Cancel</a>
     </div>
   </form>
 }

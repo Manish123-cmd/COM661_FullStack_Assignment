@@ -22,6 +22,8 @@ import { ToastService } from '../../services/toast.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Nutrition, Recipe } from '../../models/recipe';
 import { RecipeInput } from '../../models/admin';
+import { AdminAccess } from '../admin/admin-access';
+import { titleCase } from '../../utils/text';
 
 // The 7 nutrition values the backend stores, in display order.
 const NUTRITION_FIELDS: { key: keyof Nutrition; label: string; unit: string }[] = [
@@ -48,6 +50,7 @@ const notBlank = Validators.pattern(/\S/);
   selector: 'app-recipe-form',
   imports: [ReactiveFormsModule, RouterLink, EmptyState, ErrorState],
   templateUrl: './recipe-form.html',
+  styleUrls: ['../admin/admin-shared.css', './recipe-form.css'],
 })
 export class RecipeForm {
   private fb = inject(FormBuilder);
@@ -57,6 +60,7 @@ export class RecipeForm {
   private recipeService = inject(RecipeService);
   private adminService = inject(AdminService);
   private toast = inject(ToastService);
+  private access = inject(AdminAccess);
 
   readonly nutritionFields = NUTRITION_FIELDS;
 
@@ -158,11 +162,16 @@ export class RecipeForm {
     this.saving.set(true);
     this.error.set(null);
     request.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: recipeId => {
-        this.toast.success(editId === null ? 'Recipe created.' : 'Recipe saved.');
-        this.router.navigate(['/recipes', recipeId]);
+      // Back to the admin list, with the name in the message.
+      next: () => {
+        this.toast.success(`${editId === null ? 'Created' : 'Saved'} “${titleCase(recipe.name)}”.`);
+        this.router.navigate(['/admin/recipes']);
       },
-      error: err => this.error.set(apiErrorMessage(err)),
+      error: err => {
+        if (!this.access.check(err)) {
+          this.error.set(apiErrorMessage(err));
+        }
+      },
     });
   }
 

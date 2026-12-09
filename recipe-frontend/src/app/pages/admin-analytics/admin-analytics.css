@@ -1,0 +1,142 @@
+.ov-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  background: var(--rf-card);
+}
+
+.ov-label {
+  color: var(--rf-brown);
+  font-size: 0.875rem;
+}
+
+.ov-value {
+  margin-top: 6px;
+  color: var(--rf-ink);
+  font-family: var(--rf-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ov-star {
+  margin-right: 4px;
+  font-size: 1.75rem;
+}
+
+.ov-note {
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.ov-scroll {
+  max-height: 34rem;
+  overflow-y: auto;
+}
+
+.ov-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.ov-scroll:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+.ov-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.ov-sort:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ov-link {
+  color: var(--rf-ink);
+  text-decoration: none;
+}
+
+.ov-link:hover {
+  color: var(--rf-green-dark);
+  text-decoration: underline;
+}
+
+.ov-tag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-tag-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 0.9375rem;
+}
+
+.ov-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--rf-raised);
+}
+
+.ov-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rf-green-dark);
+}
+
+@media (max-width: 1199.98px) {
+  .ov-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ov-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ov-stat {
+    padding: 14px 16px;
+  }
+
+  .ov-value {
+    font-size: 1.75rem;
+  }
+}

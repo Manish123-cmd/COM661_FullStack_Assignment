@@ -1,0 +1,142 @@
+.arv-filters {
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.arv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arv-item {
+  position: relative;
+  padding: 16px 20px;
+  padding-right: 120px;
+  border: 1px solid var(--rf-line);
+  border-radius: 14px;
+  background: var(--rf-card);
+}
+
+.arv-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+}
+
+.arv-stars {
+  letter-spacing: 1px;
+}
+
+.arv-star-off {
+  color: #ddd3c3;
+}
+
+.arv-author {
+  color: var(--rf-ink);
+  font-weight: 600;
+}
+
+.arv-source {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--rf-raised);
+  color: var(--rf-brown);
+  font-size: 0.75rem;
+}
+
+.arv-source {
+  background: #e3efe0;
+  color: #24612a;
+}
+
+.arv-date {
+  color: var(--rf-muted);
+  font-family: var(--rf-mono);
+  font-size: 0.8125rem;
+}
+
+.arv-recipe {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--rf-green-dark);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.arv-comment {
+  margin: 0;
+  color: var(--rf-ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.arv-comment.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.arv-more {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rf-green-dark);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.arv-remove {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--rf-border);
+  background: var(--rf-card);
+  color: #a3332a;
+}
+
+.arv-remove:hover {
+  border-color: #e7b4ab;
+  background: #f8e1dc;
+  color: #8c2a22;
+}
+
+.arv-remove:focus-visible,
+.arv-more:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+  .arv-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .arv-filters > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .arv-item {
+    padding: 14px 16px 56px;
+  }
+
+  .arv-remove {
+    top: auto;
+    right: auto;
+    bottom: 12px;
+    left: 16px;
+  }
+}

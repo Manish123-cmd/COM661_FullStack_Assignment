@@ -1,0 +1,112 @@
+<header class="ad-head">
+  <div>
+    <h1 class="ad-title">Reviews</h1>
+    <p class="ad-lead">
+      @if (!loading() && !error()) {
+        {{ totals().all | number }} reviews, {{ totals().app | number }} written in the app
+      } @else {
+        Moderate reviews across every recipe
+      }
+    </p>
+  </div>
+</header>
+
+<div class="ad-filters arv-filters" role="search">
+  <div>
+    <label for="arv-q" class="form-label">Search comments</label>
+    <input id="arv-q" type="search" class="form-control" placeholder="Words in the comment"
+           [value]="query()" (input)="setQuery($any($event.target).value)">
+  </div>
+  <div>
+    <label for="arv-source" class="form-label">Source</label>
+    <select id="arv-source" class="form-select" [value]="source()" (change)="setSource($any($event.target).value)">
+      <option value="all">All sources</option>
+      <option value="app">App</option>
+      <option value="food">food.com</option>
+    </select>
+  </div>
+  <div>
+    <label for="arv-rating" class="form-label">Rating</label>
+    <select id="arv-rating" class="form-select" [value]="'' + rating()" (change)="setRating($any($event.target).value)">
+      <option value="0">Any rating</option>
+      @for (n of [5, 4, 3, 2, 1]; track n) {
+        <option [value]="'' + n">{{ n }} star{{ n === 1 ? '' : 's' }}</option>
+      }
+    </select>
+  </div>
+  <div class="ad-filter-actions">
+    <button type="button" class="btn btn-outline-secondary" (click)="clear()" [disabled]="!hasFilters()">Clear</button>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="visually-hidden" role="status">Loading reviews…</p>
+  <ul class="arv-list" aria-hidden="true">
+    @for (i of skeletonRows; track i) {
+      <li class="arv-item">
+        <span class="ad-skel" style="width: 35%; margin-bottom: 10px"></span>
+        <span class="ad-skel" style="width: 90%; margin-bottom: 6px"></span>
+        <span class="ad-skel" style="width: 70%"></span>
+      </li>
+    }
+  </ul>
+} @else if (error(); as message) {
+  <app-error-state title="Couldn't load reviews" [message]="message" (retry)="load()" />
+} @else if (filtered().length === 0) {
+  <div class="ad-panel">
+    @if (hasFilters()) {
+      <app-empty-state icon="search" title="No reviews match these filters" message="Try another word, source or rating.">
+        <button type="button" class="btn btn-primary" (click)="clear()">Clear filters</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state icon="message" title="No reviews yet" message="Reviews from food.com and the app will appear here." />
+    }
+  </div>
+} @else {
+  <p class="ad-count" role="status">
+    Showing {{ first() }}–{{ first() + shown().length - 1 }} of {{ filtered().length | number }} reviews, newest first
+  </p>
+  <ul class="arv-list">
+    @for (row of shown(); track row.key) {
+      <li class="arv-item">
+        <div class="arv-top">
+          <span class="arv-stars" [attr.aria-label]="row.rating ? row.rating + ' out of 5 stars' : 'No rating'">
+            @if (row.rating) {
+              <span class="ad-star" aria-hidden="true">{{ '★'.repeat(row.rating) }}</span><span class="arv-star-off" aria-hidden="true">{{ '★'.repeat(5 - row.rating) }}</span>
+            } @else {
+              <span class="ad-muted">No rating</span>
+            }
+          </span>
+          <span class="arv-author">{{ row.author }}</span>
+          @if (row.app) {
+            <span class="arv-source">App</span>
+          }
+          @if (row.date) {
+            <time class="arv-date" [attr.datetime]="row.date.toISOString()">{{ row.date | date: 'd MMM y' }}</time>
+          }
+        </div>
+        <a class="arv-recipe" [routerLink]="['/recipes', row.recipeId]">{{ row.recipeName }}</a>
+        @if (row.comment) {
+          <p class="arv-comment" [class.is-clamped]="row.comment.length > longComment && !expanded().has(row.key)">{{ row.comment }}</p>
+          @if (row.comment.length > longComment) {
+            <button type="button" class="arv-more" (click)="toggle(row)" [attr.aria-expanded]="expanded().has(row.key)">
+              {{ expanded().has(row.key) ? 'Show less' : 'Show more' }}
+            </button>
+          }
+        } @else {
+          <p class="arv-comment ad-muted">No comment</p>
+        }
+        <button type="button" class="btn btn-sm arv-remove" (click)="askRemove(row)"
+                [attr.aria-label]="'Remove review by ' + row.author + ' of ' + row.recipeName">
+          <app-icon name="trash" [size]="16" /> Remove
+        </button>
+      </li>
+    }
+  </ul>
+  <app-admin-pager [page]="page()" [pages]="pages()" label="Review pages" (go)="goTo($event)" />
+}
+
+<app-confirm-dialog [open]="!!pending()" title="Remove this review?"
+                    [message]="pending() ? 'The review by ' + pending()!.author + ' of “' + pending()!.recipeName + '” will be removed. This can’t be undone.' : ''"
+                    confirmLabel="Remove review" [busy]="removing()" [error]="removeError()"
+                    (confirm)="confirmRemove()" (cancel)="cancelRemove()" />

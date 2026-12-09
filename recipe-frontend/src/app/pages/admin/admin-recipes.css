@@ -1,0 +1,65 @@
+.ar-thumb-cell {
+  width: 88px;
+  padding-right: 0;
+}
+
+.ar-thumb {
+  display: block;
+  width: 72px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--rf-raised);
+}
+
+.ar-thumb-empty {
+  display: grid;
+  place-items: center;
+  color: var(--rf-muted);
+}
+
+.ar-name a {
+  color: var(--rf-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ar-name a:hover {
+  text-decoration: underline;
+}
+
+/* Extra details under the name, only where the columns are hidden */
+.ar-sub {
+  display: none;
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 767.98px) {
+  .ar-hide-sm {
+    display: none;
+  }
+
+  .ar-sub {
+    display: block;
+  }
+
+  .ar-thumb-cell {
+    width: 64px;
+  }
+
+  .ar-thumb {
+    width: 52px;
+    height: 36px;
+  }
+
+  .ad-table td,
+  .ad-table th {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .ad-actions {
+    gap: 0;
+  }
+}

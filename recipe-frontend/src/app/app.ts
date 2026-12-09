@@ -20,7 +20,7 @@ import { ScrollTrigger, gsap } from './animation/gsap';
 import { AuthService } from './services/auth.service';
 import { ToastService } from './services/toast.service';
 
-type MenuName = 'admin' | 'user';
+type MenuName = 'user';
 
 @Component({
   selector: 'app-root',

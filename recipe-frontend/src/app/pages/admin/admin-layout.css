@@ -1,0 +1,162 @@
+:host {
+  display: block;
+}
+
+/* Sidebar + page. The page background is the site's paper (#F7F4EE). */
+.al {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  padding-top: 8px;
+}
+
+.al-side {
+  position: sticky;
+  top: calc(var(--rf-nav-top, 16px) + var(--rf-nav-h, 60px) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  background: var(--rf-card);
+}
+
+.al-kicker {
+  margin: 0 0 8px 8px;
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.al-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.al-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--rf-brown);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s var(--rf-ease), color 0.15s var(--rf-ease);
+}
+
+.al-link:hover {
+  background: var(--rf-raised);
+  color: var(--rf-ink);
+}
+
+.al-link.is-active {
+  background: var(--rf-raised);
+  color: var(--rf-ink);
+  box-shadow: inset 0 0 0 1px var(--rf-line);
+}
+
+.al-link:focus-visible,
+.al-add:focus-visible {
+  outline: 2px solid var(--rf-green-dark);
+  outline-offset: 2px;
+}
+
+.al-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.al-user {
+  margin: 16px 0 0 8px;
+  color: var(--rf-muted);
+  font-size: 0.8125rem;
+}
+
+.al-main {
+  min-width: 0;
+}
+
+.al-denied {
+  max-width: 520px;
+  padding: 32px;
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  background: var(--rf-card);
+}
+
+.al-denied-title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.al-denied p {
+  color: var(--rf-brown);
+}
+
+/* Tablets and phones: the sidebar becomes a tab bar above the page */
+@media (max-width: 991.98px) {
+  .al {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .al-side {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .al-kicker,
+  .al-user {
+    display: none;
+  }
+
+  .al-links {
+    flex-direction: row;
+    margin: 0;
+  }
+
+  .al-link {
+    white-space: nowrap;
+  }
+
+  .al-add {
+    flex: none;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .al-link {
+    padding: 0 10px;
+  }
+
+  /* Room for all three tabs and the add button: labels only */
+  .al-link ::ng-deep .rf-icon {
+    display: none;
+  }
+
+  .al-add {
+    font-size: 0;            /* icon only; the label stays for screen readers below */
+    gap: 0;
+    width: 36px;
+    padding: 0;
+  }
+}

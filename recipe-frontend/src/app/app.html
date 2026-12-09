@@ -26,24 +26,9 @@
         </li>
       }
       @if (auth.isAdmin()) {
-        <li class="rf-dd" (focusout)="onMenuFocusOut($event, 'admin')">
-          <button id="admin-toggle" type="button" class="rf-link rf-dd-toggle" [class.is-active]="onAdminPage()"
-                  aria-controls="admin-menu" [attr.aria-expanded]="openMenu() === 'admin'"
-                  (click)="toggleMenu('admin')">
-            Admin <span class="rf-caret" aria-hidden="true"></span>
-          </button>
-          @if (openMenu() === 'admin') {
-            <ul id="admin-menu" class="rf-menu" (keydown)="onMenuKeydown($event)">
-              <li>
-                <a class="rf-menu-item" routerLink="/admin/recipes/new" routerLinkActive="is-active"
-                   ariaCurrentWhenActive="page">Add recipe</a>
-              </li>
-              <li>
-                <a class="rf-menu-item" routerLink="/admin/analytics" routerLinkActive="is-active"
-                   ariaCurrentWhenActive="page">Analytics</a>
-              </li>
-            </ul>
-          }
+        <li>
+          <a class="rf-link" routerLink="/admin" [class.is-active]="onAdminPage()"
+             [attr.aria-current]="onAdminPage() ? 'page' : null">Admin</a>
         </li>
       }
     </ul>
@@ -112,14 +97,9 @@
           </li>
         }
         @if (auth.isAdmin()) {
-          <li class="rf-mobile-group">Admin</li>
           <li>
-            <a class="rf-mobile-link" routerLink="/admin/recipes/new" routerLinkActive="is-active"
-               ariaCurrentWhenActive="page">Add recipe</a>
-          </li>
-          <li>
-            <a class="rf-mobile-link" routerLink="/admin/analytics" routerLinkActive="is-active"
-               ariaCurrentWhenActive="page">Analytics</a>
+            <a class="rf-mobile-link" routerLink="/admin" [class.is-active]="onAdminPage()"
+               [attr.aria-current]="onAdminPage() ? 'page' : null">Admin</a>
           </li>
         }
         @if (!auth.isLoggedIn()) {

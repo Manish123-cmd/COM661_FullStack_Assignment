@@ -1,127 +1,121 @@
-<h1 rfReveal class="h3 mb-3">Analytics</h1>
+<header class="ad-head">
+  <div>
+    <h1 class="ad-title">Overview</h1>
+    <p class="ad-lead">Recipes, reviews and ratings across the collection</p>
+  </div>
+</header>
 
 @if (loading()) {
   <p class="visually-hidden" role="status">Loading analytics…</p>
-  <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4" aria-hidden="true">
-    @for (i of [1, 2, 3]; track i) {
-      <div class="col">
-        <div class="card h-100">
-          <div class="card-body placeholder-glow">
-            <span class="placeholder col-6 mb-2"></span>
-            <span class="placeholder col-4 placeholder-lg d-block" style="height: 2.5rem;"></span>
-          </div>
-        </div>
+  <div class="ov-stats" aria-hidden="true">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="ov-stat">
+        <span class="ad-skel" style="width: 50%; margin-bottom: 14px"></span>
+        <span class="ad-skel" style="width: 40%; height: 32px"></span>
       </div>
     }
   </div>
-  <div class="placeholder-glow" aria-hidden="true">
+  <div class="ad-panel" aria-hidden="true">
     @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-      <span class="placeholder col-12 col-lg-8 mb-2"></span>
+      <span class="ad-skel" style="margin-bottom: 14px"></span>
     }
   </div>
 } @else if (error(); as message) {
   <app-error-state title="Couldn't load analytics" [message]="message" (retry)="load()" />
 } @else if (data(); as d) {
-  <!-- Summary cards -->
-  <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
-    <div class="col">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="text-muted small">Total recipes</div>
-          <div class="display-6">{{ d.total_recipes | number }}</div>
-        </div>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="text-muted small">Total reviews</div>
-          <div class="display-6">{{ d.total_reviews | number }}</div>
-          <div class="text-muted small">{{ d.rated_reviews | number }} with a 1–5 rating</div>
-        </div>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="text-muted small">Average rating</div>
-          <div class="display-6">
-            @if (d.average_rating !== null) {
-              <span class="text-star" aria-hidden="true">★</span> {{ d.average_rating | number: '1.2-2' }}
-            } @else {
-              –
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Totals: the digits count up; the real value is in the hidden text -->
+  <ul class="ov-stats">
+    <li class="ov-stat">
+      <span class="ov-label">Total recipes</span>
+      <span class="ov-value" aria-hidden="true" [rfCountUp]="d.total_recipes"></span>
+      <span class="visually-hidden">{{ d.total_recipes | number }}</span>
+    </li>
+    <li class="ov-stat">
+      <span class="ov-label">Total reviews</span>
+      <span class="ov-value" aria-hidden="true" [rfCountUp]="d.total_reviews"></span>
+      <span class="visually-hidden">{{ d.total_reviews | number }}</span>
+    </li>
+    <li class="ov-stat">
+      <span class="ov-label">Rated reviews</span>
+      <span class="ov-value" aria-hidden="true" [rfCountUp]="d.rated_reviews"></span>
+      <span class="visually-hidden">{{ d.rated_reviews | number }}</span>
+      <span class="ov-note">with a 1–5 rating</span>
+    </li>
+    <li class="ov-stat">
+      <span class="ov-label">Average rating</span>
+      @if (d.average_rating !== null) {
+        <span class="ov-value"><span class="ad-star ov-star" aria-hidden="true">★</span><span aria-hidden="true" [rfCountUp]="d.average_rating" [decimals]="2"></span></span>
+        <span class="visually-hidden">{{ d.average_rating | number: '1.2-2' }} out of 5</span>
+      } @else {
+        <span class="ov-value">–</span>
+      }
+    </li>
+  </ul>
 
-  <div class="row g-4">
+  <div class="ov-grid">
     <!-- Recipe ratings -->
-    <div class="col-lg-8">
-      <h2 class="h5" id="ratings-title">Recipe ratings</h2>
+    <section class="ov-ratings" aria-labelledby="ratings-title">
+      <h2 class="ad-panel-title" id="ratings-title">Recipe ratings</h2>
       <!-- Scrollable box: tabindex lets keyboard users scroll it too. -->
-      <div class="table-responsive border rounded" style="max-height: 32rem; overflow-y: auto;"
-           tabindex="0" role="region" aria-labelledby="ratings-title">
-        <table class="table table-sm table-hover align-middle mb-0">
-          <caption class="visually-hidden">
-            Average rating per recipe. Use the Average rating column header to change the sort order.
-          </caption>
-          <thead class="table-light sticky-top">
+      <div class="ad-table-wrap ov-scroll" tabindex="0" role="region" aria-labelledby="ratings-title">
+        <table class="ad-table">
+          <caption class="visually-hidden">Average rating per recipe. Use the column headers to change the sort order.</caption>
+          <thead>
             <tr>
-              <th scope="col">Recipe</th>
-              <th scope="col" class="text-end"
-                  [attr.aria-sort]="sortDirection() === 'desc' ? 'descending' : 'ascending'">
-                <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none"
-                        (click)="toggleSort()">
-                  Average rating <span aria-hidden="true">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+              <th scope="col" [attr.aria-sort]="ariaSort('name')">
+                <button type="button" class="ov-sort" (click)="sortBy('name')">
+                  Recipe <span aria-hidden="true">{{ sortKey() === 'name' ? (sortDirection() === 'desc' ? '↓' : '↑') : '' }}</span>
                 </button>
               </th>
-              <th scope="col" class="text-end">Ratings</th>
+              <th scope="col" class="ad-num" [attr.aria-sort]="ariaSort('rating')">
+                <button type="button" class="ov-sort" (click)="sortBy('rating')">
+                  Average rating <span aria-hidden="true">{{ sortKey() === 'rating' ? (sortDirection() === 'desc' ? '↓' : '↑') : '' }}</span>
+                </button>
+              </th>
+              <th scope="col" class="ad-num" [attr.aria-sort]="ariaSort('count')">
+                <button type="button" class="ov-sort" (click)="sortBy('count')">
+                  Ratings <span aria-hidden="true">{{ sortKey() === 'count' ? (sortDirection() === 'desc' ? '↓' : '↑') : '' }}</span>
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
             @for (row of sortedRatings(); track row.recipe_id) {
               <tr>
-                <td class="text-capitalize">
-                  <a [routerLink]="['/recipes', row.recipe_id]">{{ row.name }}</a>
-                </td>
-                <td class="text-end">
+                <td class="text-capitalize"><a class="ov-link" [routerLink]="['/recipes', row.recipe_id]">{{ row.name }}</a></td>
+                <td class="ad-num">
                   @if (row.average_rating !== null) {
-                    <span class="text-star" aria-hidden="true">★</span> {{ row.average_rating | number: '1.2-2' }}
+                    <span class="ad-star" aria-hidden="true">★</span> {{ row.average_rating | number: '1.2-2' }}
                   } @else {
-                    <span class="text-muted">No ratings</span>
+                    <span class="ad-muted">No ratings</span>
                   }
                 </td>
-                <td class="text-end">{{ row.rated_reviews }}</td>
+                <td class="ad-num">{{ row.rated_reviews }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="3" class="text-muted text-center py-4">No recipes yet.</td></tr>
+              <tr><td colspan="3" class="ad-muted text-center py-4">No recipes yet.</td></tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
 
     <!-- Top tags -->
-    <div class="col-lg-4">
-      <h2 class="h5">Top {{ topTags().length }} tags</h2>
-      <ul class="list-group">
+    <section class="ad-panel ov-tags" aria-labelledby="tags-title">
+      <h2 class="ad-panel-title" id="tags-title">Top {{ topTags().length }} tags</h2>
+      <ul class="ov-tag-list">
         @for (t of topTags(); track t.tag) {
-          <li class="list-group-item">
-            <div class="d-flex justify-content-between">
-              <a [routerLink]="['/recipes']" [queryParams]="{ tag: t.tag }">{{ tagLabel(t.tag) }}</a>
-              <span class="badge text-bg-secondary rounded-pill">{{ t.recipe_count }}</span>
+          <li>
+            <div class="ov-tag-row">
+              <a class="ov-link" [routerLink]="['/recipes']" [queryParams]="{ tag: t.tag }">{{ tagLabel(t.tag) }}</a>
+              <span class="ad-num">{{ t.recipe_count }}</span>
             </div>
-            <div class="progress mt-1" style="height: 4px;" role="presentation">
-              <div class="progress-bar" [style.width.%]="(t.recipe_count / maxTagCount()) * 100"></div>
-            </div>
+            <div class="ov-bar" role="presentation"><span [style.width.%]="(t.recipe_count / maxTagCount()) * 100"></span></div>
           </li>
         } @empty {
-          <li class="list-group-item text-muted text-center py-4">No tags yet.</li>
+          <li class="ad-muted">No tags yet.</li>
         }
       </ul>
-    </div>
+    </section>
   </div>
 }

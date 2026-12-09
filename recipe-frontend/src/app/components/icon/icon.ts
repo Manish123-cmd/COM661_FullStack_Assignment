@@ -14,7 +14,13 @@ export type IconName =
   | 'grid'
   | 'chef'
   | 'message'
-  | 'pencil';
+  | 'pencil'
+  | 'plus'
+  | 'trash'
+  | 'eye'
+  | 'chart'
+  | 'home'
+  | 'image';
 
 /**
  * Line icons (paths from lucide, ISC licence), one size and one stroke across
@@ -54,6 +60,12 @@ export type IconName =
         @case ('chef') {
           <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /><path d="M6 17h12" />
         }
+        @case ('plus') { <path d="M12 5v14" /><path d="M5 12h14" /> }
+        @case ('trash') { <path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> }
+        @case ('eye') { <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /> }
+        @case ('chart') { <path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M7 16v-4" /><path d="M12 16V8" /><path d="M17 16v-7" /> }
+        @case ('home') { <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /> }
+        @case ('image') { <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" /> }
         @case ('message') { <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> }
         @case ('pencil') {
           <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />
