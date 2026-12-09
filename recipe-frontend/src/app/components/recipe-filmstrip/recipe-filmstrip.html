@@ -22,7 +22,7 @@
          [style.z-index]="s.zIndex" [style.--fs-veil]="s.veil"
          (click)="onCardClick($event, i)">
         <div class="fs-frame">
-          <div class="fs-top">
+          <div class="fs-top" [class.has-photo]="!!card.photo" [style.--fs-photo]="card.photo ? 'url(' + card.photo + ')' : null">
             <div class="fs-pills">
               <span class="fs-pill fs-time"><app-icon name="timer" [size]="13" />{{ card.time }}</span>
               @if (card.rating !== null) {

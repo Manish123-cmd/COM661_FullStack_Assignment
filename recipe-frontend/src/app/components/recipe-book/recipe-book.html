@@ -4,7 +4,7 @@
     @if (ref.side === 'left') {
       <app-book-left-page [recipe]="ref.recipe" [number]="ref.number" [pageNumber]="ref.number * 2 - 1" />
     } @else {
-      <app-book-right-page [recipe]="ref.recipe" [pageNumber]="ref.number * 2" />
+      <app-book-right-page [recipe]="ref.recipe" [pageNumber]="ref.number * 2" [image]="photo(ref.recipe.recipe_id)" />
     }
   }
 </ng-template>

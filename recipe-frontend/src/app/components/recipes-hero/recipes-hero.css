@@ -1,0 +1,257 @@
+:host {
+  display: block;
+}
+
+/* Full width, pulled up behind the floating navbar like the home hero */
+.rh {
+  --pull: calc(var(--rf-nav-top) + var(--rf-nav-h) + 1.5rem);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  min-height: calc(min(62vh, 560px) + var(--pull));
+  margin: calc(-1 * var(--pull)) 0 32px calc(50% - 50vw);
+  padding: calc(var(--pull) + 24px) 24px 88px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #1c1a17;
+  color: #fff;
+}
+
+.rh-photo,
+.rh-photo img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+
+.rh-photo img {
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+
+/* Darkens the photo so white text passes WCAG AA everywhere; a little more
+   behind the text block in the middle. */
+.rh-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 65% 60% at 50% 50%, rgba(0, 0, 0, 0.36), transparent 78%),
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35));
+}
+
+.rh-inner {
+  width: min(880px, 100%);
+  text-align: center;
+}
+
+.rh-title {
+  margin: 0 0 12px;
+  color: #fff;
+  font-family: var(--rf-display);
+  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.rh-sub {
+  margin: 0 auto 28px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Hidden until the entrance starts (fail-safe if the script never runs) */
+@media (prefers-reduced-motion: no-preference) {
+  :host:not(.is-in) .rh-title,
+  :host:not(.is-in) .rh-sub,
+  :host:not(.is-in) .rh-bar {
+    opacity: 0;
+    animation: rh-failsafe 0s 2.5s forwards;
+  }
+}
+
+@keyframes rh-failsafe {
+  to { opacity: 1; }
+}
+
+/* ---------- The search pill ---------- */
+.rh-bar {
+  display: flex;
+  align-items: center;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  color: var(--rf-ink);
+  text-align: left;
+}
+
+.rh-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  color: var(--rf-muted);
+}
+
+/* Hairline between fields */
+.rh-field + .rh-field::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--rf-border);
+}
+
+.rh-field-ing {
+  flex: 1.5 1 0;
+  gap: 10px;
+  padding-left: 18px;
+}
+
+.rh-field input,
+.rh-field select {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rf-ink);
+  font-size: 1rem;
+  outline: none;
+}
+
+.rh-field input::placeholder {
+  color: var(--rf-muted);
+}
+
+.rh-field select {
+  padding-right: 22px;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371685c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 2px center / 12px no-repeat;
+  cursor: pointer;
+}
+
+.rh-field:focus-within {
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--rf-green-dark);
+}
+
+.rh-field:focus-within::before {
+  display: none;
+}
+
+.rh-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rf-green-dark);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 0.15s var(--rf-ease);
+}
+
+.rh-go:hover {
+  background: var(--rf-green-darker, #24612a);
+}
+
+.rh-go:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.rh-clear {
+  margin-top: 16px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.rh-clear:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Wave in the page colour along the bottom edge */
+.rh-wave {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 56px;
+  fill: var(--rf-bg);
+}
+
+/* ---------- Phones: the fields stack in a white card ---------- */
+@media (max-width: 767.98px) {
+  .rh {
+    min-height: calc(420px + var(--pull));
+    padding: calc(var(--pull) + 16px) 16px 64px;
+  }
+
+  .rh-sub {
+    margin-bottom: 20px;
+  }
+
+  .rh-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .rh-field {
+    flex: none;
+    height: 48px;
+  }
+
+  .rh-field + .rh-field::before {
+    left: 12px;
+    right: 12px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .rh-field:focus-within {
+    border-radius: 12px;
+  }
+
+  .rh-go {
+    justify-content: center;
+    margin-top: 6px;
+    border-radius: 12px;
+  }
+
+  .rh-wave {
+    height: 32px;
+  }
+}

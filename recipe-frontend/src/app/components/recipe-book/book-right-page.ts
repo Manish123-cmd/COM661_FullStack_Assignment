@@ -5,11 +5,12 @@ import { Icon } from '../icon/icon';
 import { Recipe } from '../../models/recipe';
 import { methodSteps, reviewQuote } from './book-text';
 
+const STEPS_WITH_PHOTO = 3;
+
 /**
  * Right page of a spread: the method and a short quote from a review.
- * `image` is optional and unused for now: when recipe photos exist
- * (public/images/recipes/<recipe_id>.webp), pass one in and it is shown
- * above the method without changing the rest of the page.
+ * `image` is optional: recipes with a photo (see utils/recipe-photo) show it
+ * above the method, and then fewer steps fit on the page.
  */
 @Component({
   selector: 'app-book-right-page',
@@ -53,6 +54,6 @@ export class BookRightPage {
   /** Optional photo shown above the method (e.g. 'images/recipes/326416.webp'). */
   image = input<string | null>(null);
 
-  steps = computed(() => methodSteps(this.recipe()));
+  steps = computed(() => methodSteps(this.recipe(), this.image() ? STEPS_WITH_PHOTO : undefined));
   quote = computed(() => reviewQuote(this.recipe()));
 }

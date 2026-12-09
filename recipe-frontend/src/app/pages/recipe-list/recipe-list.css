@@ -58,27 +58,6 @@
   outline-offset: 2px;
 }
 
-.rl-title {
-  margin: 0 0 24px;
-  font-size: clamp(2.25rem, 4vw, 3rem);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
-
-.rl-filters {
-  margin-bottom: 32px;
-  padding: 20px;
-  border: 1px solid var(--rf-border);
-  border-radius: 12px;
-  background: var(--rf-card);
-}
-
-/* Inputs and buttons share one 40px control height. */
-.rl-filters .form-control,
-.rl-filters .btn {
-  height: 40px;
-}
-
 .rl-count {
   color: var(--rf-brown);
   font-variant-numeric: tabular-nums;
@@ -91,4 +70,56 @@
   margin: 0 auto;
   border-radius: 14px;
   overflow: hidden;
+}
+
+/* ---------- Sections under the hero ---------- */
+.rl-section + .rl-section {
+  margin-top: 56px;
+}
+
+.rl-head {
+  margin-bottom: 20px;
+}
+
+.rl-h2 {
+  margin: 0 0 4px;
+  font-family: var(--rf-serif);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.rl-lead {
+  margin: 0;
+  color: var(--rf-brown);
+}
+
+.rl-photo-skel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.rl-photo-skel-img {
+  display: block;
+  aspect-ratio: 3 / 2;
+  height: auto;
+  border-radius: 16px;
+}
+
+@media (max-width: 991.98px) {
+  .rl-photo-skel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .rl-photo-skel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rl-photo-skel > :nth-child(n + 2) {
+    display: none;
+  }
 }

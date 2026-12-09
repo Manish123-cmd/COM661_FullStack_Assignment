@@ -20,6 +20,7 @@ import { titleCase } from '../../utils/text';
 import { BookLeftPage } from './book-left-page';
 import { BookRightPage } from './book-right-page';
 import { Icon } from '../icon/icon';
+import { photoUrl } from '../../utils/recipe-photo';
 
 const FLIP_MS = 800;
 const WHEEL_THROTTLE_MS = 700;
@@ -68,6 +69,8 @@ interface Flip {
   styleUrl: './recipe-book.css',
 })
 export class RecipeBook {
+  /** A recipe's photo, or null (no request for a missing file). */
+  protected readonly photo = photoUrl;
   private injector = inject(Injector);
   private destroyRef = inject(DestroyRef);
 

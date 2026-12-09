@@ -14,13 +14,11 @@ import { ToastService } from '../../services/toast.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe, RecipePage, averageRating } from '../../models/recipe';
 import { formatMinutes, titleCase } from '../../utils/text';
+import { photoUrl } from '../../utils/recipe-photo';
 import { AdminAccess } from './admin-access';
 import { AdminPager } from './admin-pager';
 
 const LIMIT = 20;
-
-/** Recipe ids whose photo failed to load, remembered so we don't ask again. */
-const missingPhotos = new Set<number>();
 
 /**
  * Admin recipe list: GET /admin/recipes with the same filters as the public
@@ -63,6 +61,7 @@ export class AdminRecipes {
       name: titleCase(r.name),
       rating: averageRating(r.reviews),
       time: formatMinutes(r.minutes),
+      photo: photoUrl(r.recipe_id),
     })),
   );
 
@@ -71,7 +70,6 @@ export class AdminRecipes {
   deleting = signal(false);
   deleteError = signal<string | null>(null);
 
-  protected missing = signal(new Set(missingPhotos));
   private reload$ = new Subject<void>();
 
   constructor() {
@@ -134,11 +132,6 @@ export class AdminRecipes {
 
   retry(): void {
     this.reload$.next();
-  }
-
-  photoMissing(id: number): void {
-    missingPhotos.add(id);
-    this.missing.set(new Set(missingPhotos));
   }
 
   askDelete(r: Recipe): void {

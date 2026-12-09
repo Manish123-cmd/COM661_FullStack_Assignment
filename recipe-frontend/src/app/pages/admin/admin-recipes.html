@@ -80,11 +80,10 @@
         @for (row of rows(); track row.recipe.recipe_id) {
           <tr>
             <td class="ar-thumb-cell">
-              @if (missing().has(row.recipe.recipe_id)) {
-                <span class="ar-thumb ar-thumb-empty" aria-hidden="true"><app-icon name="image" [size]="18" /></span>
+              @if (row.photo; as src) {
+                <img class="ar-thumb" [src]="src" alt="" width="72" height="48" loading="lazy">
               } @else {
-                <img class="ar-thumb" [src]="'images/recipes/' + row.recipe.recipe_id + '.webp'" alt=""
-                     width="72" height="48" loading="lazy" (error)="photoMissing(row.recipe.recipe_id)">
+                <span class="ar-thumb ar-thumb-empty" aria-hidden="true"><app-icon name="image" [size]="18" /></span>
               }
             </td>
             <td class="ar-name">

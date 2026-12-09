@@ -1,112 +1,124 @@
-<h1 rfReveal class="rl-title">Recipes</h1>
+<!-- Photo hero with the search; it drives the same URL params as before (ingredient, tag, max_minutes) -->
+<app-recipes-hero [ingredient]="applied().ingredient" [tag]="applied().tag" [maxMinutes]="applied().max"
+                  [count]="catalogCount()" (search)="search($event)" (clear)="clearFilters()" />
 
-<!-- Filters: sent to GET /guest/recipes as query parameters -->
-<form class="rl-filters" (ngSubmit)="search()">
-  <div class="row g-3 align-items-end">
-    <div class="col-md-4">
-      <label for="ingredient" class="form-label">Ingredient</label>
-      <input id="ingredient" name="ingredient" class="form-control"
-             placeholder="Chicken" [(ngModel)]="ingredient">
-    </div>
-    <div class="col-md-3">
-      <label for="tag" class="form-label">Tag</label>
-      <input id="tag" name="tag" class="form-control"
-             placeholder="Vegetarian" [(ngModel)]="tag">
-    </div>
-    <div class="col-md-2">
-      <label for="maxMinutes" class="form-label">Ready in (minutes)</label>
-      <input id="maxMinutes" name="maxMinutes" type="number" min="0" class="form-control"
-             [(ngModel)]="maxMinutes">
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-      <button rfMagnetic type="submit" class="btn btn-primary flex-fill">Search</button>
-      <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()"
-              [disabled]="!hasFilters()">Clear</button>
-    </div>
-  </div>
-</form>
-
-@if (loading() && !(showBook() && recipes().length)) {
-  <p class="visually-hidden" role="status">Loading recipes…</p>
-  @if (showBook()) {
-    <div class="book-placeholder placeholder-glow" aria-hidden="true"><span class="placeholder w-100 h-100"></span></div>
-  } @else if (showFilmstrip()) {
-    <!-- Same footprint as the filmstrip stage, so the page doesn't jump when results arrive -->
-    <div class="filmstrip-placeholder">
-      <div class="filmstrip-placeholder-card"><app-recipe-card-skeleton /></div>
-    </div>
-  } @else {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-      @for (i of skeletons; track i) {
-        <div class="col"><app-recipe-card-skeleton /></div>
+@if (!searchActive() && !error()) {
+  <!-- Every recipe that has a photo (generated manifest), as large photo cards -->
+  <section class="rl-section" aria-labelledby="photos-title">
+    <div class="rl-head">
+      <h2 rfReveal id="photos-title" class="rl-h2">Recipes with photos</h2>
+      @if (photoRecipes().length) {
+        <p class="rl-lead">{{ photoRecipes().length }} dishes, photographed</p>
       }
     </div>
-  }
-} @else if (error(); as message) {
-  <app-error-state title="Couldn't load recipes" [message]="message" (retry)="retry()" />
-} @else if (recipes().length === 0) {
-  @if (hasFilters()) {
-    <app-empty-state icon="search" title="No recipes match your filters"
-                     message="Try a different ingredient or tag, a longer cooking time, or clear the filters.">
-      <button type="button" class="btn btn-primary" (click)="clearFilters()">Clear filters</button>
-    </app-empty-state>
-  } @else {
-    <app-empty-state title="No recipes yet" message="Recipes will appear here once they are added.">
-      <a class="btn btn-outline-primary" routerLink="/">Back to home</a>
-    </app-empty-state>
-  }
-} @else {
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <p class="rl-count mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
-    <div class="view-toggle" role="group" aria-label="Show recipes as">
-      @for (opt of viewOptions(); track opt.value) {
-        <button type="button" [class.active]="view() === opt.value" [attr.aria-pressed]="view() === opt.value"
-                (click)="setView(opt.value)">{{ opt.label }}</button>
-      }
-    </div>
-  </div>
-
-  @if (showBook()) {
-    <app-recipe-book [recipes]="recipes()" [firstNumber]="firstShown()" [total]="total()"
-                     [page]="shownPage()" [totalPages]="totalPages()" [loading]="loading()"
-                     (pageRequest)="onBookPage($event)" />
-  } @else if (showFilmstrip()) {
-    <app-recipe-filmstrip [recipes]="recipes()" label="Search results"
-                          [firstNumber]="firstShown()" [total]="total()" />
-  } @else {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-      @for (recipe of recipes(); track recipe.recipe_id) {
-        <div class="col" [attr.data-flip-id]="'r' + recipe.recipe_id">
-          <app-recipe-card [recipe]="recipe" />
-        </div>
-      }
-    </div>
-  }
-
-  <!-- Pagination: changes ?page= in the URL -->
-  @if (totalPages() > 1) {
-    <nav class="mt-4" aria-label="Recipe pages">
-      <ul class="pagination flex-wrap justify-content-center">
-        <li class="page-item" [class.disabled]="page() === 1">
-          <button type="button" class="page-link" [disabled]="page() === 1"
-                  (click)="goToPage(page() - 1)">
-            <app-icon name="chevron-left" [size]="14" /> Previous
-          </button>
-        </li>
-        @for (p of pageNumbers(); track p) {
-          <li class="page-item" [class.active]="p === page()">
-            <button type="button" class="page-link" [attr.aria-label]="'Page ' + p"
-                    [attr.aria-current]="p === page() ? 'page' : null"
-                    (click)="goToPage(p)">{{ p }}</button>
-          </li>
+    @if (photoRecipes().length) {
+      <app-photo-recipe-grid [recipes]="photoRecipes()" />
+    } @else if (loading()) {
+      <div class="rl-photo-skel" aria-hidden="true">
+        @for (i of photoSkeletons; track i) {
+          <div class="placeholder-glow">
+            <span class="placeholder w-100 rl-photo-skel-img"></span>
+            <span class="placeholder col-8 mt-3"></span>
+            <span class="placeholder col-5 mt-2"></span>
+          </div>
         }
-        <li class="page-item" [class.disabled]="page() === totalPages()">
-          <button type="button" class="page-link" [disabled]="page() === totalPages()"
-                  (click)="goToPage(page() + 1)">
-            Next <app-icon name="chevron-right" [size]="14" />
-          </button>
-        </li>
-      </ul>
-    </nav>
-  }
+      </div>
+    }
+  </section>
 }
+
+<!-- Without a search: the other recipes. With one: the results. -->
+<section class="rl-section" aria-labelledby="results-title">
+  <div class="rl-head">
+    <h2 rfReveal [rfRevealText]="searchActive() ? (loading() ? 'Searching…' : resultsHeading()) : 'Browse all recipes'"
+        id="results-title" class="rl-h2"></h2>
+    @if (!searchActive()) {
+      <p class="rl-lead">The rest of the collection, no photo yet</p>
+    }
+  </div>
+
+  @if (loading() && !(showBook() && recipes().length)) {
+    <p class="visually-hidden" role="status">Loading recipes…</p>
+    @if (showBook()) {
+      <div class="book-placeholder placeholder-glow" aria-hidden="true"><span class="placeholder w-100 h-100"></span></div>
+    } @else if (showFilmstrip()) {
+      <!-- Same footprint as the filmstrip stage, so the page doesn't jump when results arrive -->
+      <div class="filmstrip-placeholder">
+        <div class="filmstrip-placeholder-card"><app-recipe-card-skeleton /></div>
+      </div>
+    } @else {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @for (i of skeletons; track i) {
+          <div class="col"><app-recipe-card-skeleton /></div>
+        }
+      </div>
+    }
+  } @else if (error(); as message) {
+    <app-error-state title="Couldn't load recipes" [message]="message" (retry)="retry()" />
+  } @else if (recipes().length === 0) {
+    @if (hasFilters()) {
+      <app-empty-state icon="search" title="No recipes match your filters"
+                       message="Try a different ingredient or tag, a longer cooking time, or clear the filters.">
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">Clear filters</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state title="No recipes yet" message="Recipes will appear here once they are added.">
+        <a class="btn btn-outline-primary" routerLink="/">Back to home</a>
+      </app-empty-state>
+    }
+  } @else {
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <p class="rl-count mb-0" role="status">Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} recipes</p>
+      <div class="view-toggle" role="group" aria-label="Show recipes as">
+        @for (opt of viewOptions(); track opt.value) {
+          <button type="button" [class.active]="view() === opt.value" [attr.aria-pressed]="view() === opt.value"
+                  (click)="setView(opt.value)">{{ opt.label }}</button>
+        }
+      </div>
+    </div>
+
+    @if (showBook()) {
+      <app-recipe-book [recipes]="recipes()" [firstNumber]="firstShown()" [total]="total()"
+                       [page]="shownPage()" [totalPages]="totalPages()" [loading]="loading()"
+                       (pageRequest)="onBookPage($event)" />
+    } @else if (showFilmstrip()) {
+      <app-recipe-filmstrip [recipes]="recipes()" label="Search results"
+                            [firstNumber]="firstShown()" [total]="total()" />
+    } @else {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @for (recipe of recipes(); track recipe.recipe_id) {
+          <div class="col" [attr.data-flip-id]="'r' + recipe.recipe_id">
+            <app-recipe-card [recipe]="recipe" [showPhoto]="searchActive()" />
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Pagination: changes ?page= in the URL -->
+    @if (totalPages() > 1) {
+      <nav class="mt-4" aria-label="Recipe pages">
+        <ul class="pagination flex-wrap justify-content-center">
+          <li class="page-item" [class.disabled]="page() === 1">
+            <button type="button" class="page-link" [disabled]="page() === 1"
+                    (click)="goToPage(page() - 1)">
+              <app-icon name="chevron-left" [size]="14" /> Previous
+            </button>
+          </li>
+          @for (p of pageNumbers(); track p) {
+            <li class="page-item" [class.active]="p === page()">
+              <button type="button" class="page-link" [attr.aria-label]="'Page ' + p"
+                      [attr.aria-current]="p === page() ? 'page' : null"
+                      (click)="goToPage(p)">{{ p }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="page() === totalPages()">
+            <button type="button" class="page-link" [disabled]="page() === totalPages()"
+                    (click)="goToPage(page() + 1)">
+              Next <app-icon name="chevron-right" [size]="14" />
+            </button>
+          </li>
+        </ul>
+      </nav>
+    }
+  }
+</section>

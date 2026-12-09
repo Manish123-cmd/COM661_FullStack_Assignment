@@ -1,0 +1,51 @@
+<section class="rh" aria-labelledby="rh-title">
+  <!-- Decorative photo: the page says what it is about in text -->
+  <picture class="rh-photo" aria-hidden="true">
+    <img src="images/recipes-hero.webp" alt="" width="735" height="503" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="rh-shade" aria-hidden="true"></div>
+
+  <div class="rh-inner">
+    <h1 #title id="rh-title" class="rh-title">What are you cooking today?</h1>
+    <p #sub class="rh-sub">Search {{ count() ?? '' }} recipes by ingredient, category or time.</p>
+
+    <form #bar class="rh-bar" role="search" aria-label="Recipes" (ngSubmit)="submit()">
+      <div class="rh-field rh-field-ing">
+        <app-icon name="search" [size]="18" />
+        <label for="rh-ingredient" class="visually-hidden">Ingredient</label>
+        <input id="rh-ingredient" name="ingredient" type="search" placeholder="e.g. chicken" autocomplete="off"
+               [ngModel]="ing()" (ngModelChange)="ing.set($event)">
+      </div>
+      <div class="rh-field">
+        <label for="rh-category" class="visually-hidden">Category</label>
+        <select id="rh-category" (change)="cat.set($any($event.target).value)">
+          <option value="" [selected]="!cat()">All categories</option>
+          @for (c of categories(); track c.value) {
+            <option [value]="c.value" [selected]="cat() === c.value">{{ c.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="rh-field">
+        <label for="rh-time" class="visually-hidden">Ready in</label>
+        <select id="rh-time" (change)="setMax($any($event.target).value)">
+          <option value="" [selected]="max() === null">Any time</option>
+          @for (t of times(); track t) {
+            <option [value]="'' + t" [selected]="max() === t">{{ t }} min or less</option>
+          }
+        </select>
+      </div>
+      <button rfMagnetic type="submit" class="rh-go">
+        <app-icon name="search" [size]="18" /> Search
+      </button>
+    </form>
+
+    @if (active()) {
+      <button type="button" class="rh-clear" (click)="clear.emit()">Clear filters</button>
+    }
+  </div>
+
+  <!-- Soft wave into the page -->
+  <svg class="rh-wave" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 40 C 220 74, 460 74, 720 46 S 1200 10, 1440 34 L1440 72 L0 72 Z" />
+  </svg>
+</section>

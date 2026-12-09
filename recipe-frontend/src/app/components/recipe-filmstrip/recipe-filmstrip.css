@@ -132,6 +132,14 @@
   margin-left: auto;
 }
 
+/* With a photo: the dish behind the title, darkened so white text stays readable */
+.fs-top.has-photo {
+  background:
+    linear-gradient(rgba(10, 18, 11, 0.5), rgba(10, 18, 11, 0.72)),
+    var(--fs-photo) center / cover no-repeat,
+    #24452a;
+}
+
 .fs-title {
   margin: 0;
   font-family: var(--rf-serif);

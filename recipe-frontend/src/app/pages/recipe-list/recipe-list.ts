@@ -1,7 +1,6 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { Subject, catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { RecipeCard } from '../../components/recipe-card/recipe-card';
@@ -10,19 +9,23 @@ import { RecipeFilmstrip } from '../../components/recipe-filmstrip/recipe-filmst
 import { RecipeBook } from '../../components/recipe-book/recipe-book';
 import { Icon } from '../../components/icon/icon';
 import { Reveal } from '../../directives/reveal';
-import { Magnetic } from '../../directives/magnetic';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
+import { RecipeCatalog } from '../../services/recipe-catalog.service';
+import { RecipesHero, RecipeSearch } from '../../components/recipes-hero/recipes-hero';
+import { PhotoRecipeGrid } from '../../components/photo-recipe-grid/photo-recipe-grid';
+import { tagLabel } from '../../config/hidden-tags';
+import { hasPhoto } from '../../utils/recipe-photo';
 import { apiErrorMessage } from '../../services/api-error';
-import { Recipe } from '../../models/recipe';
+import { Recipe, RecipePage } from '../../models/recipe';
 import { Flip, gsap } from '../../animation/gsap';
 
 type View = 'filmstrip' | 'book' | 'grid';
 
 @Component({
   selector: 'app-recipe-list',
-  imports: [RouterLink, FormsModule, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon, Reveal, Magnetic],
+  imports: [RouterLink, RecipeCard, RecipeCardSkeleton, RecipeFilmstrip, RecipeBook, EmptyState, ErrorState, Icon, Reveal, RecipesHero, PhotoRecipeGrid],
   templateUrl: './recipe-list.html',
   styleUrl: './recipe-list.css',
 })
@@ -30,6 +33,7 @@ export class RecipeList {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private recipeService = inject(RecipeService);
+  private catalog = inject(RecipeCatalog);
 
   readonly limit = 12;
 
@@ -41,6 +45,30 @@ export class RecipeList {
   shownPage = signal(1);
   loading = signal(true);
   error = signal<string | null>(null);
+
+  // Without a search: the whole collection (cached), split into recipes with
+  // a photo (their own section) and the rest ("Browse all", paged here).
+  photoRecipes = signal<Recipe[]>([]);
+  catalogCount = signal<number | null>(null);
+  readonly photoSkeletons = Array.from({ length: 3 }, (_, i) => i);
+
+  /** "12 recipes with chicken, tagged Main Dish, ready in 30 min or less" */
+  resultsHeading = computed(() => {
+    const n = this.total();
+    let text = `${n} ${n === 1 ? 'recipe' : 'recipes'}`;
+    if (this.applied().ingredient) {
+      text += ` with ${this.applied().ingredient}`;
+    }
+    if (this.applied().tag) {
+      text += `${this.applied().ingredient ? ',' : ''} tagged ${tagLabel(this.applied().tag)}`;
+    }
+    if (this.applied().max !== null) {
+      text += `${this.applied().ingredient || this.applied().tag ? ',' : ''} ready in ${this.applied().max} min or less`;
+    }
+    return text;
+  });
+  /** The filters in the URL (what the results show), for the heading and the hero. */
+  applied = signal<{ ingredient: string; tag: string; max: number | null }>({ ingredient: '', tag: '', max: null });
 
   totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit)));
   firstShown = computed(() => (this.total() === 0 ? 0 : (this.shownPage() - 1) * this.limit + 1));
@@ -120,27 +148,31 @@ export class RecipeList {
           this.tag = q.tag;
           this.maxMinutes = q.max !== null && q.max !== '' ? Number(q.max) : null;
           this.page.set(q.page);
+          this.applied.set({ ingredient: this.ingredient, tag: this.tag, max: this.maxMinutes });
           // Decided from the URL (the applied search), not from what is typed in the form.
           this.searchActive.set(!!(this.ingredient || this.tag || this.maxMinutes !== null));
           this.loading.set(true);
           this.error.set(null);
         }),
-        switchMap(() =>
-          this.recipeService
-            .getRecipes({
-              ingredient: this.ingredient,
-              tag: this.tag,
-              max_minutes: this.maxMinutes,
-              page: this.page(),
-              limit: this.limit,
-            })
-            .pipe(
-              catchError(err => {
-                this.error.set(apiErrorMessage(err));
-                return of(null);
-              }),
-            ),
-        ),
+        switchMap(() => {
+          // A search: the API filters and pages, as before.
+          const request = this.searchActive()
+            ? this.recipeService.getRecipes({
+                ingredient: this.ingredient,
+                tag: this.tag,
+                max_minutes: this.maxMinutes,
+                page: this.page(),
+                limit: this.limit,
+              })
+            : // No search: split the cached collection here; "Browse all" is paged locally.
+              this.catalog.all().pipe(map(all => this.browsePage(all, this.page())));
+          return request.pipe(
+            catchError(err => {
+              this.error.set(apiErrorMessage(err));
+              return of(null);
+            }),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe(result => {
@@ -154,6 +186,16 @@ export class RecipeList {
           this.total.set(0);
         }
       });
+  }
+
+  /** Recipes with a photo go to their own section; the rest are paged 12 at a time. */
+  private browsePage(all: Recipe[], page: number): RecipePage {
+    this.catalogCount.set(all.length);
+    this.photoRecipes.set(all.filter(r => hasPhoto(r.recipe_id)));
+    const rest = all.filter(r => !hasPhoto(r.recipe_id));
+    const last = Math.max(1, Math.ceil(rest.length / this.limit));
+    const p = Math.min(page, last);
+    return { page: p, limit: this.limit, total: rest.length, recipes: rest.slice((p - 1) * this.limit, p * this.limit) };
   }
 
   // Navigations that only change the view or the book's page keep the scroll
@@ -198,14 +240,15 @@ export class RecipeList {
     }
   }
 
-  // Apply the filter form: update the URL and let the subscription above fetch.
-  search(): void {
+  // Apply the hero's search: update the URL and let the subscription above fetch.
+  // Like before, a new search starts on its default view (the filmstrip).
+  search(q: RecipeSearch): void {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        ingredient: this.ingredient.trim() || null,
-        tag: this.tag.trim() || null,
-        max_minutes: this.maxMinutes ?? null,
+        ingredient: q.ingredient || null,
+        tag: q.tag || null,
+        max_minutes: q.maxMinutes ?? null,
         page: null,
       },
     });
@@ -223,11 +266,10 @@ export class RecipeList {
     if (page < 1 || page > this.totalPages() || page === this.page()) {
       return;
     }
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page },
-      queryParamsHandling: 'merge',
-    });
+    // Stay on the page and bring the list's heading into view (the hero and
+    // photo section are above it).
+    this.navigateKeepingScroll({ page });
+    document.getElementById('results-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // Page numbers to show around the current page, e.g. [3, 4, 5, 6, 7]

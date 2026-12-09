@@ -18,6 +18,7 @@ import { Icon } from '../icon/icon';
 import { Recipe, averageRating } from '../../models/recipe';
 import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 import { formatMinutes, titleCase } from '../../utils/text';
+import { photoUrl } from '../../utils/recipe-photo';
 
 // Where a card sits for each whole distance from the centre (0 = active card).
 // Fractional distances (while dragging) are interpolated between the columns.
@@ -41,6 +42,8 @@ interface FilmCard {
   ingredients: string;
   tag: string | null;
   counts: string;
+  /** Photo URL, or null: then the panel stays plain green. */
+  photo: string | null;
   url: string;
   ariaLabel: string;
 }
@@ -104,6 +107,7 @@ export class RecipeFilmstrip {
         ingredients: recipe.ingredients.slice(0, 4).join(' · '),
         tag: tag ? tagLabel(tag) : null,
         counts: `${recipe.ingredients.length} ingredients · ${recipe.steps.length} steps`,
+        photo: photoUrl(recipe.recipe_id),
         url: this.router.serializeUrl(this.router.createUrlTree(['/recipes', recipe.recipe_id])),
         ariaLabel:
           `${title}, ${time}` +

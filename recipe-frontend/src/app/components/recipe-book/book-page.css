@@ -155,7 +155,8 @@
 
 /* Optional photo (not used yet). */
 .bp-photo {
-  margin: 0 0 1em;
+  width: 72%;
+  margin: 0 auto 1em;
   padding: 0.5em;
   background: #fff;
   box-shadow: 0 6px 16px rgba(var(--rf-ink-rgb), 0.14);

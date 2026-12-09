@@ -49,12 +49,12 @@ export function ingredientList(recipe: Recipe): { shown: string[]; more: number;
   };
 }
 
-export function methodSteps(recipe: Recipe): { shown: string[]; more: number } {
+export function methodSteps(recipe: Recipe, max = MAX_STEPS): { shown: string[]; more: number } {
   const steps = recipe.steps.map(s => {
     const text = decodeEntities(s).trim();
     return text.charAt(0).toUpperCase() + text.slice(1);
   });
-  return { shown: steps.slice(0, MAX_STEPS), more: Math.max(0, steps.length - MAX_STEPS) };
+  return { shown: steps.slice(0, max), more: Math.max(0, steps.length - max) };
 }
 
 /** A short quote from the first review, cut at a word boundary. */
