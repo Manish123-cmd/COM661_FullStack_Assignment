@@ -17,22 +17,10 @@
                [ngModel]="ing()" (ngModelChange)="ing.set($event)">
       </div>
       <div class="rh-field">
-        <label for="rh-category" class="visually-hidden">Category</label>
-        <select id="rh-category" (change)="cat.set($any($event.target).value)">
-          <option value="" [selected]="!cat()">All categories</option>
-          @for (c of categories(); track c.value) {
-            <option [value]="c.value" [selected]="cat() === c.value">{{ c.label }}</option>
-          }
-        </select>
+        <app-select-menu label="Category" [options]="categories()" [value]="cat()" (valueChange)="cat.set($event)" />
       </div>
       <div class="rh-field">
-        <label for="rh-time" class="visually-hidden">Ready in</label>
-        <select id="rh-time" (change)="setMax($any($event.target).value)">
-          <option value="" [selected]="max() === null">Any time</option>
-          @for (t of times(); track t) {
-            <option [value]="'' + t" [selected]="max() === t">{{ t }} min or less</option>
-          }
-        </select>
+        <app-select-menu label="Ready in" [options]="times()" [value]="max()" (valueChange)="max.set($event)" />
       </div>
       <button rfMagnetic type="submit" class="rh-go">
         <app-icon name="search" [size]="18" /> Search

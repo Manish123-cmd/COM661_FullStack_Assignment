@@ -7,11 +7,27 @@ import { REDUCED_MOTION_OK, SplitText, fontsReady, gsap } from '../../animation/
 import { tagLabel } from '../../config/hidden-tags';
 import { Magnetic } from '../../directives/magnetic';
 import { Icon } from '../icon/icon';
+import { SelectMenu, SelectOption } from '../select-menu/select-menu';
 
-/** Categories offered in the search bar (recipe tags). */
-const CATEGORIES = [
-  'main-dish', 'desserts', 'salads', 'soups-stews', 'breads', 'beverages', 'vegetarian', 'easy', 'healthy', 'low-carb',
-];
+/** Categories offered in the search bar: recipe tag -> name shown. */
+const CATEGORIES: Record<string, string> = {
+  'main-dish': 'Main dishes',
+  desserts: 'Desserts',
+  salads: 'Salads',
+  'soups-stews': 'Soups & stews',
+  breads: 'Breads',
+  beverages: 'Drinks',
+  vegetarian: 'Vegetarian',
+  easy: 'Easy',
+  healthy: 'Healthy',
+  'low-carb': 'Low carb',
+};
+
+/** A category's name: ours for the list above, otherwise the tag in sentence case. */
+export function categoryLabel(tag: string): string {
+  const label = CATEGORIES[tag] ?? tagLabel(tag);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 const TIMES = [15, 30, 60];
 
 export interface RecipeSearch {
@@ -27,7 +43,7 @@ export interface RecipeSearch {
  */
 @Component({
   selector: 'app-recipes-hero',
-  imports: [FormsModule, Icon, Magnetic],
+  imports: [FormsModule, Icon, Magnetic, SelectMenu],
   templateUrl: './recipes-hero.html',
   styleUrl: './recipes-hero.css',
 })
@@ -48,22 +64,22 @@ export class RecipesHero {
 
   protected active = computed(() => !!(this.ingredient() || this.tag() || this.maxMinutes() !== null));
   /** The fixed list, plus the applied tag if it came from elsewhere (a tag chip). */
-  protected categories = computed(() => {
-    const list = [...CATEGORIES];
+  protected categories = computed<SelectOption<string>[]>(() => {
+    const tags = Object.keys(CATEGORIES);
     const current = this.tag();
-    if (current && !list.includes(current)) {
-      list.push(current);
+    if (current && !tags.includes(current)) {
+      tags.push(current);
     }
-    return list.map(value => ({ value, label: tagLabel(value) }));
+    return [{ value: '', label: 'All categories' }, ...tags.map(value => ({ value, label: categoryLabel(value) }))];
   });
-  protected times = computed(() => {
+  protected times = computed<SelectOption<number | null>[]>(() => {
     const list = [...TIMES];
     const current = this.maxMinutes();
     if (current !== null && !list.includes(current)) {
       list.push(current);
       list.sort((a, b) => a - b);
     }
-    return list;
+    return [{ value: null, label: 'Any time' }, ...list.map(value => ({ value, label: `${value} min or less` }))];
   });
 
   private title = viewChild.required<ElementRef<HTMLElement>>('title');
@@ -103,10 +119,6 @@ export class RecipesHero {
         mm.add('(prefers-reduced-motion: reduce)', () => root.classList.add('is-in'));
       });
     });
-  }
-
-  protected setMax(value: string): void {
-    this.max.set(value === '' ? null : Number(value));
   }
 
   protected submit(): void {

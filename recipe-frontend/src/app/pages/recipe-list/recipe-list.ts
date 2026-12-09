@@ -13,9 +13,8 @@ import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { RecipeService } from '../../services/recipe.service';
 import { RecipeCatalog } from '../../services/recipe-catalog.service';
-import { RecipesHero, RecipeSearch } from '../../components/recipes-hero/recipes-hero';
+import { RecipesHero, RecipeSearch, categoryLabel } from '../../components/recipes-hero/recipes-hero';
 import { PhotoRecipeGrid } from '../../components/photo-recipe-grid/photo-recipe-grid';
-import { tagLabel } from '../../config/hidden-tags';
 import { hasPhoto } from '../../utils/recipe-photo';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe, RecipePage } from '../../models/recipe';
@@ -60,7 +59,7 @@ export class RecipeList {
       text += ` with ${this.applied().ingredient}`;
     }
     if (this.applied().tag) {
-      text += `${this.applied().ingredient ? ',' : ''} tagged ${tagLabel(this.applied().tag)}`;
+      text += `${this.applied().ingredient ? ',' : ''} in ${categoryLabel(this.applied().tag)}`;
     }
     if (this.applied().max !== null) {
       text += `${this.applied().ingredient || this.applied().tag ? ',' : ''} ready in ${this.applied().max} min or less`;
