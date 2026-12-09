@@ -1,2 +1,5 @@
 .jwt_secret
 __pycache__/
+.env
+.env.*
+!.env.example

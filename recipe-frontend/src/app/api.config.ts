@@ -1,4 +1,5 @@
-// Base URL for every backend call.
-// In development, '/api' is forwarded to Flask on http://localhost:5003
-// by proxy.conf.json, so the browser never makes a cross-origin request.
-export const API_URL = '/api';
+import { environment } from '../environments/environment';
+
+// Base URL for every backend call, from the build's environment:
+// development '/api' (proxied to Flask), production the deployed backend.
+export const API_URL = environment.apiUrl;

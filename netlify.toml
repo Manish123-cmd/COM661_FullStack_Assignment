@@ -1,0 +1,9 @@
+# Netlify build settings for the Angular site (recipe-frontend/).
+# `publish` is relative to `base`.
+[build]
+  base = "recipe-frontend"
+  command = "npm run build"
+  publish = "dist/recipe-frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "22"

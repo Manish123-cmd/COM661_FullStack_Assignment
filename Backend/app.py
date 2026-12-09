@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, request, g
+from flask_cors import CORS
 from bson import ObjectId
 from db import recipes, users
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -8,18 +9,40 @@ from functools import wraps
 from pathlib import Path
 import secrets
 import re
+import os
 app = Flask(__name__)
 
 
-# Create a secret key on the first run and reuse it on later runs.
-secret_file = Path(__file__).parent / ".jwt_secret"
+# Signing key for login tokens. When deployed it comes from the JWT_SECRET
+# environment variable. For local development, if that is not set, a key is
+# created on the first run and kept in .jwt_secret (gitignored).
+def load_jwt_secret():
+    secret = os.environ.get("JWT_SECRET", "").strip()
+    if secret:
+        return secret
 
-if not secret_file.exists():
-    secret_file.write_text(secrets.token_hex(32), encoding="utf-8")
+    secret_file = Path(__file__).parent / ".jwt_secret"
+    if not secret_file.exists():
+        secret_file.write_text(secrets.token_hex(32), encoding="utf-8")
+    return secret_file.read_text(encoding="utf-8").strip()
 
-app.config["JWT_SECRET_KEY"] = secret_file.read_text(
-    encoding="utf-8"
-).strip()
+
+app.config["JWT_SECRET_KEY"] = load_jwt_secret()
+
+# Let the deployed frontend call this API from another origin.
+# CORS_ORIGINS is a comma-separated list, e.g. "https://my-site.netlify.app".
+# (Locally the Angular dev server proxies /api, so no cross-origin call is made.)
+cors_origins = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ORIGINS", "http://localhost:4200").split(",")
+    if origin.strip()
+]
+CORS(
+    app,
+    origins=cors_origins,
+    allow_headers=["Content-Type", "Authorization"],
+    methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+)
 
 # Get recipes with ingredient, tag, time filters and pagination.
 @app.route("/guest/recipes", methods=["GET"])
@@ -740,6 +763,7 @@ def get_analytics():
         "tag_summary": tag_summary
     }), 200
 
-# Start the Flask development server on port 5003.
+# Start the Flask development server (port 5003 unless PORT is set).
+# When deployed, gunicorn serves the app instead: gunicorn app:app
 if __name__ == "__main__":
-    app.run(debug=True, port=5003)
+    app.run(debug=True, port=int(os.environ.get("PORT", 5003)))
