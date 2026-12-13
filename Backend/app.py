@@ -1,10 +1,8 @@
 from flask import Flask, jsonify, request, g
 from flask_cors import CORS
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from bson import ObjectId
 from db import recipes, users
-from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
 import datetime
@@ -16,16 +14,32 @@ import re
 import os
 app = Flask(__name__)
 
-# Render sits behind one proxy: take the client IP from X-Forwarded-For,
-# so rate limits apply per visitor rather than to the proxy.
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
-
 # Reject request bodies over 100 KB (see the 413 handler below).
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024
 
+
+# The visitor's IP, used as the rate-limit key.
+#
+# On Render a request goes visitor -> Cloudflare -> Render's internal proxy -> app.
+# request.remote_addr is that internal proxy (e.g. 10.29.x.x), the same for
+# every visitor, so limiting on it would make all users share one count.
+# Cloudflare puts the address it received the request from in True-Client-IP and
+# CF-Connecting-IP (checked in Render's logs: both held the real visitor IP).
+# The left-most X-Forwarded-For entry is not used: a client can send that header
+# itself, and proxies only append to it. Locally (no Cloudflare) neither header
+# is set, so remote_addr is used.
+def client_ip():
+    for header in ("True-Client-IP", "CF-Connecting-IP"):
+        value = request.headers.get(header, "").strip()
+        if value:
+            return value
+    return request.remote_addr or "unknown"
+
+
 # Rate limits per client IP, kept in memory (reset when the server restarts).
+# This needs a single server process: gunicorn --workers 1 (see Procfile).
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=client_ip,
     app=app,
     storage_uri="memory://",
 )
@@ -41,20 +55,6 @@ NUTRITION_KEYS = {
     "calories", "total_fat_pdv", "sugar_pdv", "sodium_pdv",
     "protein_pdv", "saturated_fat_pdv", "carbohydrates_pdv",
 }
-
-
-# TEMPORARY (remove once the client-IP header is confirmed): log which headers
-# carry the visitor's IP on Render. Only for POST /auth/login; never the body.
-@app.before_request
-def log_client_ip_headers():
-    if request.method == "POST" and request.path == "/auth/login":
-        app.logger.warning(
-            "IP-DEBUG xff=%r cf_connecting_ip=%r true_client_ip=%r remote_addr=%r",
-            request.headers.get("X-Forwarded-For"),
-            request.headers.get("CF-Connecting-IP"),
-            request.headers.get("True-Client-IP"),
-            request.remote_addr,
-        )
 
 
 @app.errorhandler(429)

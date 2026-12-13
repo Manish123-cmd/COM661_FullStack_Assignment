@@ -52,8 +52,11 @@ jobs:
 
       - run: pip install -r requirement.txt
 
-      # No backend unit tests yet: this at least catches syntax errors.
+      # Catches syntax errors in the modules the tests don't import.
       - run: python -m py_compile app.py db.py
+
+      # Rate-limit tests (no database needed).
+      - run: pip install pytest && python -m pytest -q tests
 
       # Known vulnerabilities in the backend's dependencies.
       - run: pip install pip-audit && pip-audit -r requirement.txt
