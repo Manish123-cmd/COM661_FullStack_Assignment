@@ -43,6 +43,20 @@ NUTRITION_KEYS = {
 }
 
 
+# TEMPORARY (remove once the client-IP header is confirmed): log which headers
+# carry the visitor's IP on Render. Only for POST /auth/login; never the body.
+@app.before_request
+def log_client_ip_headers():
+    if request.method == "POST" and request.path == "/auth/login":
+        app.logger.warning(
+            "IP-DEBUG xff=%r cf_connecting_ip=%r true_client_ip=%r remote_addr=%r",
+            request.headers.get("X-Forwarded-For"),
+            request.headers.get("CF-Connecting-IP"),
+            request.headers.get("True-Client-IP"),
+            request.remote_addr,
+        )
+
+
 @app.errorhandler(429)
 def too_many_requests(_error):
     return jsonify({"message": "Too many attempts. Try again in a minute."}), 429
