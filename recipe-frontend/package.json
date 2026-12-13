@@ -11,7 +11,8 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "e2e": "playwright test",
-    "images": "node scripts/build-image-manifest.mjs"
+    "images": "node scripts/build-image-manifest.mjs",
+    "sitemap": "node scripts/build-sitemap.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

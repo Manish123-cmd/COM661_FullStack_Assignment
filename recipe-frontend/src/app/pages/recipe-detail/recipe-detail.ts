@@ -1,9 +1,8 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DecimalPipe, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Title } from '@angular/platform-browser';
 import { Subject, catchError, combineLatest, finalize, map, of, startWith, switchMap, tap } from 'rxjs';
 
 import { ReviewCard } from '../../components/review-card/review-card';
@@ -15,13 +14,14 @@ import { ReviewService } from '../../services/review.service';
 import { apiErrorMessage } from '../../services/api-error';
 import { Recipe, Review, averageRating } from '../../models/recipe';
 import { ReviewInput } from '../../models/review';
-import { formatMinutes, titleCase } from '../../utils/text';
+import { formatMinutes } from '../../utils/text';
 import { StarRating } from '../../components/star-rating/star-rating';
 import { Icon } from '../../components/icon/icon';
 import { Reveal } from '../../directives/reveal';
 import { EmptyState } from '../../components/states/empty-state';
 import { ErrorState } from '../../components/states/error-state';
 import { ToastService } from '../../services/toast.service';
+import { SeoService } from '../../services/seo.service';
 import { meaningfulTags, tagLabel } from '../../config/hidden-tags';
 
 @Component({
@@ -37,7 +37,7 @@ export class RecipeDetail {
   private reviewService = inject(ReviewService);
   private adminService = inject(AdminService);
   private location = inject(Location);
-  private title = inject(Title);
+  private seo = inject(SeoService);
   private toast = inject(ToastService);
   protected auth = inject(AuthService);
 
@@ -129,10 +129,15 @@ export class RecipeDetail {
         this.recipe.set(recipe);
         this.loading.set(false);
         if (recipe) {
-          // Browser tab shows the recipe name instead of the generic route title.
-          this.title.setTitle(titleCase(recipe.name));
+          // Title, description, canonical, og:* and schema.org JSON-LD for this recipe.
+          this.seo.applyRecipe(recipe);
+        } else if (this.notFound()) {
+          this.seo.markNotFound();
         }
       });
+
+    // The JSON-LD describes this recipe only: remove it when leaving the page.
+    inject(DestroyRef).onDestroy(() => this.seo.removeRecipeJsonLd());
   }
 
   // Go back within the app; if the page was opened directly (no earlier page

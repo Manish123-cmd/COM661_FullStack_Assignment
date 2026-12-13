@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my-reviews
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://com661-fullstack-assignment.netlify.app/sitemap.xml

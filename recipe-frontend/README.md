@@ -27,6 +27,10 @@ to publish (Netlify "Publish directory", Vercel "Output directory").
 `npm run build` first refreshes the recipe photo list
 (`scripts/build-image-manifest.mjs`).
 
+`public/sitemap.xml` is generated from `Backend/recipes_110_with_tags.json` by
+`npm run sitemap` and committed, so the build never calls the backend. Re-run it
+when the seed data changes. `public/robots.txt` points crawlers to it.
+
 Deep links such as `/recipes/123` work after a refresh on the host thanks to
 `public/_redirects` (Netlify) and `vercel.json` (Vercel), which send every
 route to `index.html`.
