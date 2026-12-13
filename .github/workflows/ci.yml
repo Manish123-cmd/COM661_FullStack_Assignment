@@ -26,6 +26,9 @@ jobs:
 
       - run: npm ci
 
+      # Fail on known high or critical vulnerabilities in dependencies.
+      - run: npm audit --audit-level=high
+
       # Unit tests only (Vitest via ng test). The Playwright e2e suite is not run
       # here: it hits the live site and creates accounts.
       - run: npm test
@@ -51,3 +54,6 @@ jobs:
 
       # No backend unit tests yet: this at least catches syntax errors.
       - run: python -m py_compile app.py db.py
+
+      # Known vulnerabilities in the backend's dependencies.
+      - run: pip install pip-audit && pip-audit -r requirement.txt

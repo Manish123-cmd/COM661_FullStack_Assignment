@@ -9,6 +9,14 @@ export function apiErrorMessage(error: unknown): string {
         (error.status === 500 && typeof error.error === 'string')) {
       return "Can't reach the server. It may be waking up — please try again in a few seconds.";
     }
+    // Rate limit (login 5/min, register 3/min, reviews 20/min per IP).
+    if (error.status === 429) {
+      return 'Too many attempts. Please wait a minute and try again.';
+    }
+    // Request body over the backend's 100 KB limit.
+    if (error.status === 413) {
+      return 'That is too much text to send at once. Please shorten it and try again.';
+    }
     // Flask always replies with { "message": "..." } on errors.
     if (error.error && typeof error.error.message === 'string') {
       return error.error.message;

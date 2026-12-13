@@ -1,16 +1,129 @@
 from flask import Flask, jsonify, request, g
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from bson import ObjectId
 from db import recipes, users
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
 import datetime
+import math
 from functools import wraps
 from pathlib import Path
 import secrets
 import re
 import os
 app = Flask(__name__)
+
+# Render sits behind one proxy: take the client IP from X-Forwarded-For,
+# so rate limits apply per visitor rather than to the proxy.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+
+# Reject request bodies over 100 KB (see the 413 handler below).
+app.config["MAX_CONTENT_LENGTH"] = 100 * 1024
+
+# Rate limits per client IP, kept in memory (reset when the server restarts).
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    storage_uri="memory://",
+)
+
+# Input limits (checked with 400 responses).
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.\-@]{3,30}$")
+PASSWORD_MIN, PASSWORD_MAX = 8, 128
+COMMENT_MAX = 2000
+RECIPE_NAME_MAX = 200
+LIST_ITEM_MAX = 500
+LIST_ITEMS_MAX = 100
+NUTRITION_KEYS = {
+    "calories", "total_fat_pdv", "sugar_pdv", "sodium_pdv",
+    "protein_pdv", "saturated_fat_pdv", "carbohydrates_pdv",
+}
+
+
+@app.errorhandler(429)
+def too_many_requests(_error):
+    return jsonify({"message": "Too many attempts. Try again in a minute."}), 429
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"message": "Request is too large (maximum 100 KB)."}), 413
+
+
+# Shared checks for the admin create/update recipe body.
+# Returns an error message, or None when the fields are valid.
+def recipe_body_error(data):
+    name = data.get("name")
+    minutes = data.get("minutes")
+
+    if not isinstance(name, str) or not name.strip():
+        return "Recipe name is required"
+
+    if len(name.strip()) > RECIPE_NAME_MAX:
+        return f"Recipe name must be at most {RECIPE_NAME_MAX} characters"
+
+    if type(minutes) is not int or minutes < 0:
+        return "minutes must be a non-negative integer"
+
+    # Check that these fields contain lists of non-empty strings.
+    for field in ["ingredients", "steps", "tags"]:
+        value = data.get(field)
+
+        if not isinstance(value, list):
+            return f"{field} must be a list"
+
+        if field != "tags" and not value:
+            return f"{field} cannot be empty"
+
+        if len(value) > LIST_ITEMS_MAX:
+            return f"{field} can have at most {LIST_ITEMS_MAX} items"
+
+        for item in value:
+            if not isinstance(item, str) or not item.strip():
+                return f"{field} must contain non-empty strings"
+
+            if len(item) > LIST_ITEM_MAX:
+                return f"Each item in {field} must be at most {LIST_ITEM_MAX} characters"
+
+    nutrition = data.get("nutrition")
+
+    if not isinstance(nutrition, dict):
+        return "nutrition must be a JSON object"
+
+    unknown = set(nutrition) - NUTRITION_KEYS
+    if unknown:
+        return "nutrition has unknown fields: " + ", ".join(sorted(unknown))
+
+    for key, value in nutrition.items():
+        # bool is a subclass of int in Python, so rule it out explicitly.
+        if (
+            type(value) not in (int, float)
+            or not math.isfinite(value)
+            or value < 0
+        ):
+            return f"nutrition.{key} must be a number of at least 0"
+
+    return None
+
+
+# Shared checks for a review body. Returns an error message or None.
+def review_body_error(data):
+    rating = data.get("rating")
+    comment = data.get("comment")
+
+    if type(rating) is not int or rating < 1 or rating > 5:
+        return "Rating must be a whole number between 1 and 5"
+
+    if not isinstance(comment, str) or not comment.strip():
+        return "Comment is required"
+
+    if len(comment.strip()) > COMMENT_MAX:
+        return f"Comment must be at most {COMMENT_MAX} characters"
+
+    return None
 
 
 # Signing key for login tokens. When deployed it comes from the JWT_SECRET
@@ -165,6 +278,7 @@ def get_one_review(recipe_id, review_id):
 
 # Register a new application user.
 @app.route("/auth/register", methods=["POST"])
+@limiter.limit("3 per minute", methods=["POST"])
 def register():
     data = request.get_json(silent=True)
 
@@ -177,12 +291,22 @@ def register():
     if not isinstance(username, str) or not username.strip():
         return jsonify({"message": "Username is required"}), 400
 
-    if not isinstance(password, str) or len(password) < 8:
+    username = username.strip()
+
+    if not USERNAME_PATTERN.match(username):
         return jsonify({
-            "message": "Password must be at least 8 characters"
+            "message": "Username must be 3–30 characters: letters, numbers, _ . - or @"
         }), 400
 
-    username = username.strip()
+    if not isinstance(password, str) or len(password) < PASSWORD_MIN:
+        return jsonify({
+            "message": f"Password must be at least {PASSWORD_MIN} characters"
+        }), 400
+
+    if len(password) > PASSWORD_MAX:
+        return jsonify({
+            "message": f"Password must be at most {PASSWORD_MAX} characters"
+        }), 400
 
     if users.find_one({"username": username}):
         return jsonify({"message": "Username already exists"}), 409
@@ -282,6 +406,7 @@ def get_user_profile():
 
 # Check the username and password, then create a login token.
 @app.route("/auth/login", methods=["POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     data = request.get_json(silent=True)
 
@@ -293,6 +418,11 @@ def login():
 
     if not isinstance(username, str) or not isinstance(password, str):
         return jsonify({"message": "Username and password are required"}), 400
+
+    # No pattern or minimum here, so existing accounts can always log in;
+    # the cap only stops very long inputs from reaching the password hasher.
+    if len(username) > 100 or len(password) > PASSWORD_MAX:
+        return jsonify({"message": "Invalid username or password"}), 401
 
     user = users.find_one({"username": username.strip()})
 
@@ -333,30 +463,9 @@ def add_recipe():
     if type(recipe_id) is not int or recipe_id < 1:
         return jsonify({"message": "recipe_id must be a positive integer"}), 400
 
-    if not isinstance(name, str) or not name.strip():
-        return jsonify({"message": "Recipe name is required"}), 400
-
-    if type(minutes) is not int or minutes < 0:
-        return jsonify({"message": "minutes must be a non-negative integer"}), 400
-
-    # Check that these fields contain lists of non-empty strings.
-    for field in ["ingredients", "steps", "tags"]:
-        value = data.get(field)
-
-        if not isinstance(value, list):
-            return jsonify({"message": f"{field} must be a list"}), 400
-
-        if field != "tags" and not value:
-            return jsonify({"message": f"{field} cannot be empty"}), 400
-
-        for item in value:
-            if not isinstance(item, str) or not item.strip():
-                return jsonify({
-                    "message": f"{field} must contain non-empty strings"
-                }), 400
-
-    if not isinstance(data.get("nutrition"), dict):
-        return jsonify({"message": "nutrition must be a JSON object"}), 400
+    error = recipe_body_error(data)
+    if error:
+        return jsonify({"message": error}), 400
 
     if recipes.find_one({"recipe_id": recipe_id}):
         return jsonify({"message": "Recipe ID already exists"}), 409
@@ -392,30 +501,9 @@ def update_recipe(recipe_id):
     name = data.get("name")
     minutes = data.get("minutes")
 
-    if not isinstance(name, str) or not name.strip():
-        return jsonify({"message": "Recipe name is required"}), 400
-
-    if type(minutes) is not int or minutes < 0:
-        return jsonify({"message": "minutes must be a non-negative integer"}), 400
-
-    # Check that these fields contain lists of non-empty strings.
-    for field in ["ingredients", "steps", "tags"]:
-        value = data.get(field)
-
-        if not isinstance(value, list):
-            return jsonify({"message": f"{field} must be a list"}), 400
-
-        if field != "tags" and not value:
-            return jsonify({"message": f"{field} cannot be empty"}), 400
-
-        for item in value:
-            if not isinstance(item, str) or not item.strip():
-                return jsonify({
-                    "message": f"{field} must contain non-empty strings"
-                }), 400
-
-    if not isinstance(data.get("nutrition"), dict):
-        return jsonify({"message": "nutrition must be a JSON object"}), 400
+    error = recipe_body_error(data)
+    if error:
+        return jsonify({"message": error}), 400
 
     result = recipes.update_one(
         {"recipe_id": recipe_id},
@@ -450,6 +538,7 @@ def delete_recipe(recipe_id):
 
 # Let a logged-in user add a review to a recipe.
 @app.route("/user/recipes/<int:recipe_id>/reviews", methods=["POST"])
+@limiter.limit("20 per minute", methods=["POST"])
 @jwt_required
 def add_review(recipe_id):
     data = request.get_json(silent=True)
@@ -460,13 +549,9 @@ def add_review(recipe_id):
     rating = data.get("rating")
     comment = data.get("comment")
 
-    if type(rating) is not int or rating < 1 or rating > 5:
-        return jsonify({
-            "message": "Rating must be a whole number between 1 and 5"
-        }), 400
-
-    if not isinstance(comment, str) or not comment.strip():
-        return jsonify({"message": "Comment is required"}), 400
+    error = review_body_error(data)
+    if error:
+        return jsonify({"message": error}), 400
 
     # Take the author's identity from the verified login token.
     review = {
@@ -527,6 +612,7 @@ def get_my_reviews():
     "/user/recipes/<int:recipe_id>/reviews/<string:review_id>",
     methods=["PUT"]
 )
+@limiter.limit("20 per minute", methods=["PUT"])
 @jwt_required
 def update_my_review(recipe_id, review_id):
     data = request.get_json(silent=True)
@@ -537,13 +623,9 @@ def update_my_review(recipe_id, review_id):
     rating = data.get("rating")
     comment = data.get("comment")
 
-    if type(rating) is not int or rating < 1 or rating > 5:
-        return jsonify({
-            "message": "Rating must be a whole number between 1 and 5"
-        }), 400
-
-    if not isinstance(comment, str) or not comment.strip():
-        return jsonify({"message": "Comment is required"}), 400
+    error = review_body_error(data)
+    if error:
+        return jsonify({"message": error}), 400
 
     recipe = recipes.find_one(
         {"recipe_id": recipe_id},

@@ -8,3 +8,13 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Security headers on every page and file.
+# (No Content-Security-Policy yet: it needs testing against GSAP, fonts and the Render API.)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
