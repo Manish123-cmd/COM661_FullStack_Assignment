@@ -1,5 +1,7 @@
 # Recipe Finder (COM661 Full Stack Assignment)
 
+[![CI](https://github.com/Manish123-cmd/COM661_FullStack_Assignment/actions/workflows/ci.yml/badge.svg)](https://github.com/Manish123-cmd/COM661_FullStack_Assignment/actions/workflows/ci.yml)
+
 A recipe site: a Flask + MongoDB REST API (`Backend/`) and an Angular front end
 (`recipe-frontend/`). 110 food.com recipes with reviews; users can register,
 review recipes, and admins manage recipes and reviews.

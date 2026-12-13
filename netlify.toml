@@ -2,7 +2,8 @@
 # `publish` is relative to `base`.
 [build]
   base = "recipe-frontend"
-  command = "npm run build"
+  # Unit tests must pass, or Netlify keeps the previous deploy.
+  command = "npm test && npm run build"
   publish = "dist/recipe-frontend/browser"
 
 [build.environment]

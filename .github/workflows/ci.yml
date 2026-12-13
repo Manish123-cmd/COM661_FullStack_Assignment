@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recipe-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: recipe-frontend/package-lock.json
+
+      - run: npm ci
+
+      # Unit tests only (Vitest via ng test). The Playwright e2e suite is not run
+      # here: it hits the live site and creates accounts.
+      - run: npm test
+
+      - run: npm run build
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: Backend/requirement.txt
+
+      - run: pip install -r requirement.txt
+
+      # No backend unit tests yet: this at least catches syntax errors.
+      - run: python -m py_compile app.py db.py
